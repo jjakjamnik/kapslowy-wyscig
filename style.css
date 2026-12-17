@@ -9,3 +9,7 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
 @media(orientation:portrait){.app{display:none}body:before{content:'OBRÓĆ TELEFON POZIOMO';position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle,#304337,#101a16);color:#c8ed8c;font:700 17px 'DM Mono';letter-spacing:2px;text-align:center;padding:25px}body:after{content:'↻';position:fixed;left:calc(50% - 18px);top:calc(50% + 45px);font-size:32px;color:#e8e4d5;animation:turn 1.8s ease-in-out infinite}@keyframes turn{to{transform:rotate(90deg)}}}
 @media(max-height:430px) and (orientation:landscape){header,.bar,.help{top:5px}header{left:max(7px,env(safe-area-inset-left));padding:4px 8px 4px 5px}.logo{width:27px;height:27px;font-size:10px}header p{display:none}h1{font-size:15px}.bar{right:max(7px,env(safe-area-inset-right));padding:4px 6px}.bar strong{font-size:13px}.bar button{padding:6px 8px;font-size:8px}.help{top:auto;bottom:47px}.racers{bottom:max(5px,env(safe-area-inset-bottom))}.racer{padding:3px 6px}#hint{bottom:47px;padding:5px 10px;font-size:8px}}
 @media(min-aspect-ratio:2.15/1){.racers{width:min(560px,calc(100% - 24px))}}
+
+/* Custom track HUD */
+@media(orientation:landscape){#hint{bottom:60px}.help{top:auto;bottom:54px;left:14px;transform:none}.racers{left:50%;bottom:max(7px,env(safe-area-inset-bottom))}}
+@media(max-height:430px) and (orientation:landscape){.help{left:8px;bottom:42px}.racers{bottom:4px}#hint{bottom:42px}}
