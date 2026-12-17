@@ -5,7 +5,7 @@ const names=['Czerwona Błyskawica','Złoty Orzeł','Niebieski Meteor','Zielona 
 const trackImg=new Image();trackImg.src='assets/plansza/Gemini_Generated_Image_74e5f39e5bd7ee93.jpeg';
 // Oś przejazdu odwzorowana na grafice planszy (start -> pętla zewnętrzna -> finałowa prosta).
 const route=[
-{x:105,y:675},{x:105,y:610},{x:105,y:535},{x:105,y:455},{x:105,y:380},
+{x:140,y:675},{x:140,y:610},{x:135,y:535},{x:130,y:455},{x:125,y:380},
 {x:125,y:325},{x:175,y:292},{x:245,y:278},{x:330,y:278},{x:410,y:278},
 {x:475,y:265},{x:545,y:260},{x:620,y:270},{x:700,y:265},{x:770,y:238},
 {x:845,y:205},{x:925,y:178},{x:1010,y:170},{x:1080,y:190},{x:1140,y:235},
@@ -23,7 +23,7 @@ const obstacles=[
 ];
 const surfaceZones=[{x:220,y:190,rx:72,ry:43,drag:.965},{x:790,y:675,rx:112,ry:66,drag:.974}];
 let caps=[],active=0,drag=null,moving=false,finished=false,raf=0,last=0,cam={x:110,y:620},playerCount=1,playerTypes=['human','human','human','human'],botTimer=0;
-function setup(){if(raf)cancelAnimationFrame(raf);if(botTimer)clearTimeout(botTimer);caps=Array.from({length:playerCount},(_,i)=>({slot:i,name:names[i],color:colors[i],dark:dark[i],type:playerTypes[i],x:112+i*27,y:675+i*4,vx:0,vy:0,angle:0,spin:0,done:false}));active=0;moving=finished=false;drag=null;cam={x:112,y:620};document.querySelector('.app').classList.add('playing');document.getElementById('setupScreen').hidden=true;document.getElementById('hint').textContent='DOTKNIJ KAPSEL, PRZECIĄGNIJ DO TYŁU I PUŚĆ';update();draw();if(caps[active]?.type==='bot')startBotTurn()}
+function setup(){if(raf)cancelAnimationFrame(raf);if(botTimer)clearTimeout(botTimer);caps=Array.from({length:playerCount},(_,i)=>({slot:i,name:names[i],color:colors[i],dark:dark[i],type:playerTypes[i],x:125+i*20,y:675+i*4,vx:0,vy:0,angle:0,spin:0,done:false}));active=0;moving=finished=false;drag=null;cam={x:112,y:620};document.querySelector('.app').classList.add('playing');document.getElementById('setupScreen').hidden=true;document.getElementById('hint').textContent='DOTKNIJ KAPSEL, PRZECIĄGNIJ DO TYŁU I PUŚĆ';update();draw();if(caps[active]?.type==='bot')startBotTurn()}
 function update(){document.getElementById('activeName').textContent=finished?'Wyścig zakończony':(caps[active]?.name||'—');document.getElementById('progress').textContent=caps.filter(c=>c.done).length+' / '+caps.length;document.getElementById('racers').innerHTML=caps.map((c,i)=>'<div class="racer '+(i===active&&!finished?'active':'')+'"><b style="color:'+c.color+'">● '+c.name+'</b><small>'+(c.type==='bot'?'BOT · ':'CZŁOWIEK · ')+(c.done?'META':Math.max(0,Math.round((routeProgress(c)/ (route.length-1))*100))+'% TRASY')+'</small></div>').join('')}
 function routeDistance(x,y){let best=1e9;for(let i=1;i<route.length;i++){const a=route[i-1],b=route[i],dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy)));best=Math.min(best,Math.hypot(x-(a.x+t*dx),y-(a.y+t*dy)))}return best}
 function routeProgress(c){let best=1e9,index=0;for(let i=1;i<route.length;i++){const a=route[i-1],b=route[i],dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((c.x-a.x)*dx+(c.y-a.y)*dy)/(dx*dx+dy*dy))),d=Math.hypot(c.x-(a.x+t*dx),c.y-(a.y+t*dy));if(d<best){best=d;index=i-1+t}}return index}
