@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#263a31"><title>Kapslowy Wyścig</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"></head>
+<body><main class="app"><header><div class="logo">KW</div><div><h1>KAPSLOWY WYŚCIG</h1><p>OSIEDLOWA LIGA · PROTOTYP 0.1</p></div><span class="trackname">BOISKO SZKOLNE</span></header>
+<section class="bar"><div><small>AKTUALNIE GRA</small><strong id="activeName">Czerwona Błyskawica</strong></div><div><small>POSTĘP</small><strong id="progress">0 / 4</strong></div><button id="reset">↻ NOWY WYŚCIG</button></section>
+<div class="track"><canvas id="game" aria-label="Tor wyścigowy kapsli"></canvas><div id="hint">DOTKNIJ KAPSEL, PRZECIĄGNIJ DO TYŁU I PUŚĆ</div></div>
+<section class="help"><div><b>PSTRYKNIJ KAPSEL</b><p>Przeciągnij palec w przeciwnym kierunku do strzału. Dłuższe przeciągnięcie daje mocniejszy strzał.</p></div><div class="power">SIŁA STRZAŁU <strong id="power">—</strong><i><span id="meter"></span></i></div></section><section id="racers" class="racers"></section><footer>MAŁE KAPSY. WIELKIE WYŚCIGI. <span>© 2026</span></footer></main><script src="game.js"></script></body></html>
