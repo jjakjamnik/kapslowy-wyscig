@@ -23,9 +23,9 @@ const obstacles=[
 ];
 // Miękkie nawierzchnie: kałuże i żwir tylko wytracają prędkość — nie blokują kapsla.
 const surfaceZones=[
-{x:220,y:190,rx:72,ry:43,drag:.925,type:'puddle'},
-{x:424,y:520,rx:43,ry:34,drag:.91,type:'puddle'},
-{x:790,y:675,rx:112,ry:66,drag:.955,type:'gravel'}
+{x:220,y:190,rx:72,ry:43,drag:.972,type:'puddle'},
+{x:424,y:520,rx:43,ry:34,drag:.968,type:'puddle'},
+{x:790,y:675,rx:112,ry:66,drag:.979,type:'gravel'}
 ];
 const TRACK_OUT_LIMIT=60;
 let caps=[],active=0,drag=null,moving=false,finished=false,raf=0,last=0,cam={x:110,y:620},playerCount=1,playerTypes=['human','human','human','human'],botTimer=0;
