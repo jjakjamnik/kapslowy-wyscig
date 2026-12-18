@@ -14,13 +14,20 @@ const route=[
 {x:365,y:495},{x:405,y:465},{x:445,y:465},{x:510,y:445},{x:590,y:425},{x:680,y:412},
 {x:770,y:405},{x:855,y:405},{x:930,y:405}
 ];
+// Twarde przeszkody: kapsel odbija się od nich, ale nie jest karany powrotem.
 const obstacles=[
 {x:478,y:137,r:17},{x:520,y:145,r:17},{x:451,y:255,r:17},{x:520,y:263,r:17},{x:562,y:267,r:17},
 {x:420,y:185,r:8},{x:560,y:178,r:8},{x:602,y:190,r:8},{x:600,y:228,r:8},
-{x:806,y:177,w:92,h:54,type:'rect'},{x:424,y:520,r:29},
+{x:806,y:177,w:92,h:54,type:'rect'},
 {x:742,y:678,r:17},{x:780,y:665,r:20},{x:820,y:687,r:16},{x:856,y:660,r:15}
 ];
-const surfaceZones=[{x:220,y:190,rx:72,ry:43,drag:.965},{x:790,y:675,rx:112,ry:66,drag:.974}];
+// Miękkie nawierzchnie: kałuże i żwir tylko wytracają prędkość — nie blokują kapsla.
+const surfaceZones=[
+{x:220,y:190,rx:72,ry:43,drag:.972,type:'puddle'},
+{x:424,y:520,rx:43,ry:34,drag:.968,type:'puddle'},
+{x:790,y:675,rx:112,ry:66,drag:.979,type:'gravel'}
+];
+const TRACK_OUT_LIMIT=60;
 let caps=[],active=0,drag=null,moving=false,finished=false,raf=0,last=0,cam={x:110,y:620},playerCount=1,playerTypes=['human','human','human','human'],botTimer=0;
 function setup(){if(raf)cancelAnimationFrame(raf);if(botTimer)clearTimeout(botTimer);caps=Array.from({length:playerCount},(_,i)=>({slot:i,name:names[i],color:colors[i],dark:dark[i],type:playerTypes[i],x:125+i*20,y:675+i*4,vx:0,vy:0,angle:0,spin:0,done:false}));active=0;moving=finished=false;drag=null;cam={x:112,y:620};document.querySelector('.app').classList.add('playing');document.getElementById('setupScreen').hidden=true;document.getElementById('hint').textContent='DOTKNIJ KAPSEL, PRZECIĄGNIJ DO TYŁU I PUŚĆ';update();draw();if(caps[active]?.type==='bot')startBotTurn()}
 function update(){document.getElementById('activeName').textContent=finished?'Wyścig zakończony':(caps[active]?.name||'—');document.getElementById('progress').textContent=caps.filter(c=>c.done).length+' / '+caps.length;document.getElementById('racers').innerHTML=caps.map((c,i)=>'<div class="racer '+(i===active&&!finished?'active':'')+'"><b style="color:'+c.color+'">● '+c.name+'</b><small>'+(c.type==='bot'?'BOT · ':'CZŁOWIEK · ')+(c.done?'META':Math.max(0,Math.round((routeProgress(c)/ (route.length-1))*100))+'% TRASY')+'</small></div>').join('')}
@@ -46,12 +53,12 @@ function resolveObstacles(c){
    if(d<R&&d>0){nx=dx/d;ny=dy/d;penetration=R-d}
    else if(d===0){const left=Math.abs(c.x-(o.x-o.w/2)),right=Math.abs(o.x+o.w/2-c.x),top=Math.abs(c.y-(o.y-o.h/2)),bottom=Math.abs(o.y+o.h/2-c.y),m=Math.min(left,right,top,bottom);if(m===left){nx=-1;penetration=R+left}else if(m===right){nx=1;penetration=R+right}else if(m===top){ny=-1;penetration=R+top}else{ny=1;penetration=R+bottom}}
   }else{const dx=c.x-o.x,dy=c.y-o.y,d=Math.hypot(dx,dy),min=R+o.r;if(d<min){if(d>0){nx=dx/d;ny=dy/d}else{nx=1;ny=0}penetration=min-d}}
-  if(penetration>0){c.x+=nx*(penetration+.15);c.y+=ny*(penetration+.15);const dot=c.vx*nx+c.vy*ny;if(dot<0){const impulse=1.38*dot;c.vx-=impulse*nx;c.vy-=impulse*ny;c.spin+=dot*.003}}
+  if(penetration>0){c.x+=nx*(penetration+.15);c.y+=ny*(penetration+.15);const dot=c.vx*nx+c.vy*ny;if(dot<0){const impulse=1.22*dot;c.vx-=impulse*nx;c.vy-=impulse*ny;c.spin+=dot*.0025}}
  }
 }
 function surfaceDrag(c){let drag=.987;for(const z of surfaceZones){const q=((c.x-z.x)/z.rx)**2+((c.y-z.y)/z.ry)**2;if(q<1)drag=Math.min(drag,z.drag)}return drag}
 function sendToStart(c){c.x=route[0].x;c.y=route[0].y;c.vx=c.vy=c.spin=0;c.angle=0;document.getElementById('hint').textContent='POZA TOREM! POWRÓT NA START';}
-function tick(t){const dt=Math.min((t-(last||t))/16.67,2);last=t;let still=false;for(const c of caps){if(c.done)continue;const speed=Math.hypot(c.vx,c.vy);if(speed>.085){still=true;c.x+=c.vx*dt;c.y+=c.vy*dt;c.angle+=c.spin*dt;c.spin*=Math.pow(.985,dt);const fr=routeDistance(c.x,c.y)>58?.965:surfaceDrag(c);c.vx*=Math.pow(fr,dt);c.vy*=Math.pow(fr,dt);resolveObstacles(c);if(routeDistance(c.x,c.y)>60){sendToStart(c)}else if(routeProgress(c)>route.length-3&&Math.hypot(c.x-finish.x,c.y-finish.y)<34){c.done=true;c.vx=c.vy=0}}else{c.vx=c.vy=0;c.spin*=.8}}collideCaps();draw();update();if(still||caps.some(c=>Math.hypot(c.vx,c.vy)>.12)){raf=requestAnimationFrame(tick);return}moving=false;if(caps.every(c=>c.done)){finished=true;document.getElementById('hint').textContent='KONIEC WYŚCIGU!';update();return}do{active=(active+1)%caps.length}while(caps[active].done);update();if(!document.getElementById('hint').textContent.includes('POWRÓT NA START'))document.getElementById('hint').textContent='RUCH: '+caps[active].name.toUpperCase()+' — PSTRYKNIJ KAPSEL';focusActive();if(caps[active]?.type==='bot')startBotTurn()}
+function tick(t){const dt=Math.min((t-(last||t))/16.67,2);last=t;let still=false;for(const c of caps){if(c.done)continue;const speed=Math.hypot(c.vx,c.vy);if(speed>.085){still=true;c.x+=c.vx*dt;c.y+=c.vy*dt;c.angle+=c.spin*dt;c.spin*=Math.pow(.985,dt);const fr=surfaceDrag(c);c.vx*=Math.pow(fr,dt);c.vy*=Math.pow(fr,dt);resolveObstacles(c);if(routeDistance(c.x,c.y)>TRACK_OUT_LIMIT){sendToStart(c)}else if(routeProgress(c)>route.length-3&&Math.hypot(c.x-finish.x,c.y-finish.y)<34){c.done=true;c.vx=c.vy=0}}else{c.vx=c.vy=0;c.spin*=.8}}collideCaps();draw();update();if(still||caps.some(c=>Math.hypot(c.vx,c.vy)>.12)){raf=requestAnimationFrame(tick);return}moving=false;if(caps.every(c=>c.done)){finished=true;document.getElementById('hint').textContent='KONIEC WYŚCIGU!';update();return}do{active=(active+1)%caps.length}while(caps[active].done);update();if(!document.getElementById('hint').textContent.includes('POWRÓT NA START'))document.getElementById('hint').textContent='RUCH: '+caps[active].name.toUpperCase()+' — PSTRYKNIJ KAPSEL';focusActive();if(caps[active]?.type==='bot')startBotTurn()}
 function showSetup(){if(raf)cancelAnimationFrame(raf);if(botTimer)clearTimeout(botTimer);moving=false;drag=null;document.querySelector('.app').classList.remove('playing');document.getElementById('setupScreen').hidden=false;document.getElementById('hint').textContent='WYBIERZ GRACZY I ROZPOCZNIJ';draw()}
 function chooseCount(n){playerCount=n;document.querySelectorAll('.count-option').forEach(b=>b.classList.toggle('selected',Number(b.dataset.count)===n));document.querySelectorAll('.player-slot').forEach((row,i)=>row.hidden=i>=n)}
 document.querySelectorAll('.count-option').forEach(b=>b.addEventListener('click',()=>chooseCount(Number(b.dataset.count))));document.getElementById('startRace').addEventListener('click',()=>{playerTypes=Array.from(document.querySelectorAll('.player-slot select')).map(s=>s.value);setup()});document.getElementById('reset').addEventListener('click',showSetup);chooseCount(1);
