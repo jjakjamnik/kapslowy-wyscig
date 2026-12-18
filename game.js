@@ -27,7 +27,7 @@ const surfaceZones=[
 {x:424,y:520,rx:43,ry:34,drag:.968,type:'puddle'},
 {x:790,y:675,rx:112,ry:66,drag:.979,type:'gravel'}
 ];
-const TRACK_OUT_LIMIT=60;
+const TRACK_OUT_LIMIT=95;
 let caps=[],active=0,drag=null,moving=false,finished=false,raf=0,last=0,cam={x:110,y:620},playerCount=1,playerTypes=['human','human','human','human'],botTimer=0;
 function setup(){if(raf)cancelAnimationFrame(raf);if(botTimer)clearTimeout(botTimer);caps=Array.from({length:playerCount},(_,i)=>({slot:i,name:names[i],color:colors[i],dark:dark[i],type:playerTypes[i],x:125+i*20,y:675+i*4,vx:0,vy:0,angle:0,spin:0,done:false}));active=0;moving=finished=false;drag=null;cam={x:112,y:620};document.querySelector('.app').classList.add('playing');document.getElementById('setupScreen').hidden=true;document.getElementById('hint').textContent='DOTKNIJ KAPSEL, PRZECIĄGNIJ DO TYŁU I PUŚĆ';update();draw();if(caps[active]?.type==='bot')startBotTurn()}
 function update(){document.getElementById('activeName').textContent=finished?'Wyścig zakończony':(caps[active]?.name||'—');document.getElementById('progress').textContent=caps.filter(c=>c.done).length+' / '+caps.length;document.getElementById('racers').innerHTML=caps.map((c,i)=>'<div class="racer '+(i===active&&!finished?'active':'')+'"><b style="color:'+c.color+'">● '+c.name+'</b><small>'+(c.type==='bot'?'BOT · ':'CZŁOWIEK · ')+(c.done?'META':Math.max(0,Math.round((routeProgress(c)/ (route.length-1))*100))+'% TRASY')+'</small></div>').join('')}
