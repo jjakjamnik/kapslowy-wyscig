@@ -2,7 +2,7 @@
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const W=1344,H=768,R=8;let finish={x:930,y:405};
 const names=['Czerwona Błyskawica','Złoty Orzeł','Niebieski Meteor','Zielona Żaba'],colors=['#d94c3e','#d6a53c','#367fbd','#45966a'],dark=['#7d211e','#805c1e','#17446d','#205b3b'],labels=['BŁYSK','ORZEŁ','METEOR','ŻABA'];
-const trackImg=new Image();trackImg.src='assets/plansza/Gemini_Generated_Image_74e5f39e5bd7ee93.jpeg';
+const trackImg=new Image();trackImg.src='STAGE1_final.jpeg?v=1';
 // Geometria Stage 1 jest wczytywana z pliku przygotowanego w edytorze.
 let route=[],routeBranches=[],obstacles=[],surfaceZones=[],routeHalfWidth=49,stageLoaded=false;
 async function loadStage(){
