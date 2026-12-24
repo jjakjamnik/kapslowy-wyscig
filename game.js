@@ -41,23 +41,6 @@ function routeProgress(c){
 function screenPoint(e){const r=canvas.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*W,sy=(e.clientY-r.top)/r.height*H,zoom=3.0;return{x:(sx-W/2)/zoom+cam.x,y:(sy-H/2)/zoom+cam.y}}
 const capImg=new Image();
 const skinFiles={bosman:'skins/BOSMAN-skin.png',cocacola:'skins/COCACOLA-skin.png',pepsi:'skins/PEPSI-skin.png',fanta:'skins/FANTA-skin.png',tyskie:'skins/TYSKIE-skin.png',zubr:'skins/ZUBR-skin.png',heineken:'skins/HEINEKEN.png',harnas:'skins/HARNAS.png',lomza:'skins/LOMZA.png',sprite:'skins/SPRITE.png',lech:'skins/LECH.png',tymbark:'skins/TYMBARK.png'};
-function paintCapSheen(context,cx,cy,size){
- context.save();
- context.globalCompositeOperation='source-atop';
- const x=cx-size/2,y=cy-size/2;
- const gloss=context.createLinearGradient(x,y,x+size,y+size);
- gloss.addColorStop(0,'rgba(255,255,255,0)');
- gloss.addColorStop(.24,'rgba(255,255,255,.19)');
- gloss.addColorStop(.39,'rgba(255,255,255,.035)');
- gloss.addColorStop(.62,'rgba(255,255,255,0)');
- gloss.addColorStop(1,'rgba(255,255,255,0)');
- context.fillStyle=gloss;context.fillRect(x,y,size,size);
- const edge=context.createLinearGradient(x,y,x,y+size*.42);
- edge.addColorStop(0,'rgba(255,255,255,.18)');
- edge.addColorStop(1,'rgba(255,255,255,0)');
- context.fillStyle=edge;context.fillRect(x,y,size,size*.48);
- context.restore();
-}
 const skinImages={};
 Object.entries(skinFiles).forEach(([id,src])=>{const img=new Image();img.onload=drawSetupPreviews;img.src=src;skinImages[id]=img});
 function drawSetupPreviews(){
@@ -75,7 +58,6 @@ function drawSetupPreviews(){
    pctx.fillStyle=g;pctx.beginPath();pctx.arc(36,36,29,0,Math.PI*2);pctx.fill();
    pctx.strokeStyle='#e8dfc7';pctx.lineWidth=3;pctx.stroke();
   }
-  paintCapSheen(pctx,36,36,68);
  });
 }
 capImg.onload=()=>{draw();drawSetupPreviews()};
@@ -95,7 +77,6 @@ function drawCap(c,i){
   for(let k=0;k<28;k++){let a=k*Math.PI*2/28;ctx.strokeStyle=k%2?'#59635f':'#f3f1e8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(Math.cos(a)*23,Math.sin(a)*23);ctx.lineTo(Math.cos(a)*27,Math.sin(a)*27);ctx.stroke()}
   let face=ctx.createRadialGradient(-9,-10,1,0,0,23);face.addColorStop(0,'#fff');face.addColorStop(.2,c.color);face.addColorStop(1,c.dark);ctx.fillStyle=face;ctx.beginPath();ctx.arc(0,0,21,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff4d8';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 9px sans-serif';ctx.fillText(labels[c.slot],0,1);
  }
- paintCapSheen(ctx,0,0,68);
  ctx.restore()
 }
 function drawMini(){const mw=245,mh=140,x=W-mw-22,y=22;ctx.save();ctx.fillStyle='#111b18dd';ctx.fillRect(x-5,y-5,mw+10,mh+10);ctx.drawImage(trackImg,x,y,mw,mh);caps.forEach(c=>{ctx.fillStyle=c.color;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x+c.x/W*mw,y+c.y/H*mh,5,0,Math.PI*2);ctx.fill();ctx.stroke()});ctx.strokeStyle='#c8ed8c';ctx.lineWidth=2;ctx.strokeRect(x-5,y-5,mw+10,mh+10);ctx.restore()}
@@ -105,7 +86,47 @@ function pos(e){return screenPoint(e)}
 canvas.addEventListener('pointerdown',e=>{if(finished||moving||caps[active]?.type==='bot')return;const p=pos(e),c=caps[active];if(Math.hypot(p.x-c.x,p.y-c.y)<19){drag=p;canvas.setPointerCapture(e.pointerId);draw()}});
 canvas.addEventListener('pointermove',e=>{if(!drag)return;drag=pos(e);const c=caps[active],power=Math.min(100,Math.hypot(drag.x-c.x,drag.y-c.y)/1.5);document.getElementById('power').textContent=Math.round(power)+'%';document.getElementById('meter').style.width=power+'%';draw()});
 canvas.addEventListener('pointerup',()=>{if(!drag)return;const c=caps[active],dx=c.x-drag.x,dy=c.y-drag.y,len=Math.hypot(dx,dy);drag=null;if(len>8){c.vx=dx/len*Math.min(17,len*.105);c.vy=dy/len*Math.min(17,len*.105);c.spin=(dx+dy)*.002;moving=true;last=0;playShotSound();document.getElementById('hint').textContent='KAPSEL W RUCHU!';raf=requestAnimationFrame(tick)}else draw();document.getElementById('power').textContent='—';document.getElementById('meter').style.width='0%'});
-function startBotTurn(){if(finished||moving||caps[active]?.type!=='bot')return;document.getElementById('hint').textContent='BOT ANALIZUJE TOR…';botTimer=setTimeout(()=>{if(finished||moving||caps[active]?.type!=='bot')return;const c=caps[active],progress=routeProgress(c),target=route[Math.min(route.length-1,Math.floor(progress)+3)]||route[route.length-1],baseAngle=Math.atan2(target.y-c.y,target.x-c.x),angles=[-.78,-.52,-.32,-.16,0,.16,.32,.52,.78],powers=[8,10.5,13,15.5,17],opponents=caps.filter(o=>o!==c&&!o.done),startProgress=progress;let best=null,bestScore=-Infinity;for(const offset of angles)for(const power of powers){const angle=baseAngle+offset;let x=c.x,y=c.y,vx=Math.cos(angle)*power,vy=Math.sin(angle)*power,risk=0,minOpponent=Infinity,leftTrack=false;for(let step=0;step<26;step++){x+=vx;y+=vy;const clearance=routeDistance(x,y);if(clearance>R+0.5){leftTrack=true;break}if(clearance>R-2)risk+=(clearance-(R-2))*.11;for(const o of obstacles){const d=Math.hypot(x-o.x,y-o.y),bound=(o.r||Math.max(o.w||0,o.h||0)/2||17)+R+5;if(d<bound)risk+=(bound-d)*.035}for(const rival of opponents)minOpponent=Math.min(minOpponent,Math.hypot(x-rival.x,y-rival.y));vx*=.987;vy*=.987}if(leftTrack)continue;const endProgress=routeProgress({x,y}),progressGain=endProgress-startProgress;let score=progressGain*18-risk-Math.hypot(target.x-x,target.y-y)*.008;if(minOpponent<34){const ahead=opponents.some(o=>routeProgress(o)>startProgress+.15);score+=ahead?2.4:-(34-minOpponent)*.035}if(progressGain<-.25)score-=4;if(!best||score>bestScore){bestScore=score;best={vx:Math.cos(angle)*power,vy:Math.sin(angle)*power,angle,power}}}const chosen=best||{vx:Math.cos(baseAngle)*7,vy:Math.sin(baseAngle)*7,angle:baseAngle,power:7};c.vx=chosen.vx;c.vy=chosen.vy;c.spin=(chosen.vx-chosen.vy)*.0015;moving=true;last=0;playShotSound();document.getElementById('hint').textContent='BOT: '+c.name.toUpperCase()+' · SIŁA '+Math.round(chosen.power||Math.hypot(c.vx,c.vy));raf=requestAnimationFrame(tick)},720)}
+function startBotTurn(){
+ if(finished||moving||caps[active]?.type!=='bot')return;
+ document.getElementById('hint').textContent='BOT PLANUJE RUCH…';
+ botTimer=setTimeout(()=>{
+  if(finished||moving||caps[active]?.type!=='bot')return;
+  const c=caps[active],progress=routeProgress(c),targetIndex=Math.min(route.length-1,Math.floor(progress)+5),target=route[targetIndex]||route[route.length-1],baseAngle=Math.atan2(target.y-c.y,target.x-c.x);
+  const angles=[-.48,-.32,-.18,-.08,0,.08,.18,.32,.48],powers=[3.8,5.2,6.6,8,9.5,11];
+  const opponents=caps.filter(o=>o!==c&&!o.done);
+  let best=null,bestScore=-Infinity;
+  for(const offset of angles){
+   for(const power of powers){
+    const angle=baseAngle+offset;
+    let x=c.x,y=c.y,vx=Math.cos(angle)*power,vy=Math.sin(angle)*power,risk=0,leftTrack=false,minOpponent=Infinity;
+    for(let step=0;step<38;step++){
+     x+=vx;y+=vy;
+     const clearance=routeDistance(x,y);
+     if(clearance>R+0.5){leftTrack=true;break}
+     if(clearance>-13)risk+=Math.pow(13+clearance,2)*.018;
+     for(const o of obstacles){
+      const bound=(o.r||Math.max(o.w||0,o.h||0)/2||17)+R+7;
+      const d=Math.hypot(x-o.x,y-o.y);
+      if(d<bound)risk+=(bound-d)*.12;
+     }
+     for(const rival of opponents)minOpponent=Math.min(minOpponent,Math.hypot(x-rival.x,y-rival.y));
+     vx*=.987;vy*=.987;
+    }
+    if(leftTrack)continue;
+    const endProgress=routeProgress({x,y}),gain=endProgress-progress,distToTarget=Math.hypot(target.x-x,target.y-y);
+    let score=gain*34-distToTarget*.012-risk-power*.16;
+    if(gain<-.05)score-=5;
+    if(minOpponent<34)score-=(34-minOpponent)*.035;
+    if(!best||score>bestScore){bestScore=score;best={vx:Math.cos(angle)*power,vy:Math.sin(angle)*power,power}}
+   }
+  }
+  const chosen=best||{vx:Math.cos(baseAngle)*4.5,vy:Math.sin(baseAngle)*4.5,power:4.5};
+  c.vx=chosen.vx;c.vy=chosen.vy;c.spin=(chosen.vx-chosen.vy)*.001;
+  moving=true;last=0;playShotSound();
+  document.getElementById('hint').textContent='BOT: '+c.name.toUpperCase()+' · SIŁA '+Math.round(chosen.power);
+  raf=requestAnimationFrame(tick);
+ },900)
+}
 function collideCaps(){for(let i=0;i<caps.length;i++)for(let j=i+1;j<caps.length;j++){const a=caps[i],b=caps[j];if(a.done||b.done)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=R*2;if(!d||d>=min)continue;const nx=dx/d,ny=dy/d,over=min-d;a.x-=nx*over*.5;a.y-=ny*over*.5;b.x+=nx*over*.5;b.y+=ny*over*.5;const av=a.vx*nx+a.vy*ny,bv=b.vx*nx+b.vy*ny,rv=bv-av;if(rv<0){const impulse=-1.55*rv*.5;a.vx-=impulse*nx;a.vy-=impulse*ny;b.vx+=impulse*nx;b.vy+=impulse*ny;a.spin-=impulse*.002;b.spin+=impulse*.002;if(impulse>1.8){const now=performance.now();if(av> -bv){a.lastHitBy=b;a.lastHitAt=now}else{b.lastHitBy=a;b.lastHitAt=now}}}}}
 function rotatePoint(x,y,a){const c=Math.cos(a),s=Math.sin(a);return{x:x*c-y*s,y:x*s+y*c}}
 function pointInPolygon(x,y,pts){let inside=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))inside=!inside}return inside}
