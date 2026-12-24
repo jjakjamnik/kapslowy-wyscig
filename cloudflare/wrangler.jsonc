@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "kapslowy-wyscig-online",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-25",
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ROOMS",
+        "class_name": "RaceRoom"
+      }
+    ]
+  },
+  "exports": {
+    "RaceRoom": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  }
+}
