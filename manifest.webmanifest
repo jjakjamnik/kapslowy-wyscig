@@ -5,5 +5,13 @@
   "display": "standalone",
   "background_color": "#e8e4d5",
   "theme_color": "#263a31",
-  "orientation": "landscape"
+  "orientation": "landscape",
+  "icons": [
+    {
+      "src": "assets/menu/icon.jpeg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
 }
