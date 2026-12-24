@@ -61,7 +61,37 @@ let data=clone(base),mode='route',selected=-1,selectedPoints=new Set(),selectedB
 function normalizeBranches(){data.routeBranches=Array.isArray(data.routeBranches)?data.routeBranches:[];data.routeBranches.forEach(branch=>{const a=data.route[branch.startIndex],b=data.route[branch.endIndex];if(!a||!b)return;if(!Number.isFinite(branch.width))branch.width=Math.max(8,Math.min(22,(data.trackWidth||24)*.45));if(!Array.isArray(branch.points))branch.points=[];if(branch.points.length===0){branch.points=[.2,.4,.6,.8].map(t=>({x:Math.round(a.x+(b.x-a.x)*t),y:Math.round(a.y+(b.y-a.y)*t)}))}})}
 function branchPoints(branch){return[data.route[branch.startIndex],...(branch.points||[]),data.route[branch.endIndex]].filter(Boolean)}
 function segmentDistance(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
-function drawBoundaryLines(points,width){if(!Array.isArray(points)||points.length<2)return;const left=[],right=[];for(let i=0;i<points.length;i++){const prev=points[Math.max(0,i-1)],next=points[Math.min(points.length-1,i+1)],dx=next.x-prev.x,dy=next.y-prev.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;let miter=Number(width)||18;if(i>0&&i<points.length-1){const p=points[i-1],q=points[i],r=points[i+1],l1=Math.hypot(q.x-p.x,q.y-p.y)||1,l2=Math.hypot(r.x-q.x,r.y-q.y)||1,n1={x:-(q.y-p.y)/l1,y:(q.x-p.x)/l1},n2={x:-(r.y-q.y)/l2,y:(r.x-q.x)/l2},mx=n1.x+n2.x,my=n1.y+n2.y,ml=Math.hypot(mx,my)||1,dot=(mx/ml)*n2.x+(my/ml)*n2.y;miter=Math.min((Number(width)||18)*2,Math.abs(dot)>.25?(Number(width)||18)/dot:(Number(width)||18)*2);left.push({x:q.x+(mx/ml)*miter,y:q.y+(my/ml)*miter});right.push({x:q.x-(mx/ml)*miter,y:q.y-(my/ml)*miter});continue}left.push({x:points[i].x+nx*miter,y:points[i].y+ny*miter});right.push({x:points[i].x-nx*miter,y:points[i].y-ny*miter})}ctx.save();ctx.lineCap='round';ctx.lineJoin='round';for(const side of [left,right]){ctx.beginPath();side.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='#ff3030';ctx.lineWidth=3.5;ctx.shadowColor='#220000';ctx.shadowBlur=3;ctx.stroke()}ctx.restore()}
+function drawBoundaryLines(points,width){
+ if(!Array.isArray(points)||points.length<2)return;
+ const half=Number(width)||18;
+ // Bevel joins: dwa offsety przy każdym załamaniu zamiast długiego mitera,
+ // który przy ostrych kątach potrafił przecinać przeciwległą czerwoną granicę.
+ const left=[],right=[];
+ for(let i=0;i<points.length-1;i++){
+  const a=points[i],b=points[i+1],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+  if(len<0.001)continue;
+  const nx=-dy/len,ny=dx/len;
+  const l1={x:a.x+nx*half,y:a.y+ny*half},l2={x:b.x+nx*half,y:b.y+ny*half};
+  const r1={x:a.x-nx*half,y:a.y-ny*half},r2={x:b.x-nx*half,y:b.y-ny*half};
+  if(i===0){left.push(l1);right.push(r1)}
+  left.push(l2);right.push(r2);
+  if(i<points.length-2){
+   const next=points[i+2],ndx=next.x-b.x,ndy=next.y-b.y,nlen=Math.hypot(ndx,ndy);
+   if(nlen>0.001){
+    const nnx=-ndy/nlen,nny=ndx/nlen;
+    left.push({x:b.x+nnx*half,y:b.y+nny*half});
+    right.push({x:b.x-nnx*half,y:b.y-nny*half});
+   }
+  }
+ }
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ for(const side of [left,right]){
+  if(side.length<2)continue;
+  ctx.beginPath();side.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+  ctx.strokeStyle='#ff3030';ctx.lineWidth=3.5;ctx.shadowColor='#220000';ctx.shadowBlur=3;ctx.stroke();
+ }
+ ctx.restore();
+}
 function clone(v){return JSON.parse(JSON.stringify(v))}
 function snap(){history.push(clone(data));if(history.length>40)history.shift()}
 function say(t){document.getElementById('notice').textContent=t}
