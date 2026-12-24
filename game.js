@@ -113,8 +113,8 @@ function startStageMusic(){
 }
 function stopStageMusic(){stageMusic.pause();stageMusic.currentTime=0}
 const eliminationSound=new Audio('music/wnogenoge.mp3');eliminationSound.preload='auto';
-const shotSound=new Audio('music/shot.mp3');shotSound.preload='auto';shotSound.loop=true;shotSound.volume=0.4;
-function playShotSound(){try{if(shotSound.paused){shotSound.currentTime=0;const playback=shotSound.play();if(playback&&playback.catch)playback.catch(error=>console.warn('Nie udało się odtworzyć dźwięku pstryknięcia:',error))}}catch(error){console.warn('Błąd dźwięku pstryknięcia:',error)}}
+const shotSound=new Audio('music/shot.mp3');shotSound.preload='auto';shotSound.loop=false;shotSound.volume=0.4;
+function playShotSound(){try{shotSound.pause();shotSound.currentTime=0;const playback=shotSound.play();if(playback&&playback.catch)playback.catch(error=>console.warn('Nie udało się odtworzyć dźwięku pstryknięcia:',error))}catch(error){console.warn('Błąd dźwięku pstryknięcia:',error)}}
 function stopShotSound(){shotSound.pause();shotSound.currentTime=0}
 function unlockEliminationSound(){try{eliminationSound.muted=true;const p=eliminationSound.play();if(p&&p.then)p.then(()=>{eliminationSound.pause();eliminationSound.currentTime=0;eliminationSound.muted=false}).catch(()=>{eliminationSound.muted=false});}catch(e){eliminationSound.muted=false}}
 function eliminateCaps(c){c.eliminated=true;c.done=true;c.vx=c.vy=c.spin=0;c.lastHitBy=null;c.lastHitAt=0;try{eliminationSound.pause();eliminationSound.currentTime=0;eliminationSound.muted=false;const playback=eliminationSound.play();if(playback&&playback.catch)playback.catch(error=>console.warn('Nie udało się odtworzyć dźwięku zepchnięcia:',error))}catch(e){console.warn('Błąd dźwięku zepchnięcia:',e)}}
