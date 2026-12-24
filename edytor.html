@@ -67,6 +67,7 @@ document.getElementById('zoomIn').onclick=()=>zoom(1.2);
 document.getElementById('zoomOut').onclick=()=>zoom(1/1.2);
 function xy(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
 function nearest(p,arr,limit){let best=-1,dist=limit;arr.forEach((v,i)=>{const d=Math.hypot(p.x-v.x,p.y-v.y);if(d<dist){best=i;dist=d}});return best}
+function vertexPositions(o){const w=o.w||((o.r||17)*2),h=o.h||((o.r||17)*2),a=(o.rotation||0)*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);return(o.points||[]).map((p,i)=>({i,x:o.x+p[0]*w*c-p[1]*h*sn,y:o.y+p[0]*w*sn+p[1]*h*c}))}
 function draw(){ctx.clearRect(0,0,W,H);if(image.complete&&image.naturalWidth)ctx.drawImage(image,0,0,W,H);else{ctx.fillStyle='#56634f';ctx.fillRect(0,0,W,H);ctx.fillStyle='white';ctx.fillText('Ładowanie planszy…',30,40)}
  // Korytarz przejazdu i oś
  if(routeVisible&&data.route.length>1){ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();data.route.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='rgba(35,20,8,.55)';ctx.lineWidth=data.trackWidth*2+5;ctx.stroke();ctx.strokeStyle='rgba(255,215,95,.55)';ctx.lineWidth=data.trackWidth*2;ctx.stroke();ctx.setLineDash([8,8]);ctx.strokeStyle='#fff4c2';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);ctx.restore()}
