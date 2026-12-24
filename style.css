@@ -206,3 +206,19 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
  .player-slot .player-fields{grid-template-columns:1fr 1fr}
  .player-slot .player-name{grid-column:1/-1}
 }
+
+
+/* Wspolne tlo calej gry – ta sama ilustracja co na ekranie wyboru graczy */
+:root{--game-backdrop:url('assets/menu/wybor-gracza.jpeg')}
+.app{
+  background:#29271f var(--game-backdrop) center center/cover fixed no-repeat;
+}
+.main-menu{
+  background:#29271f var(--game-backdrop) center center/cover no-repeat;
+}
+.setup-screen{
+  background:linear-gradient(180deg,#17201818,#17201835),var(--game-backdrop) center center/cover no-repeat;
+}
+.track{
+  background:linear-gradient(180deg,#17201866,#17201888),var(--game-backdrop) center center/cover no-repeat;
+}
