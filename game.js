@@ -133,7 +133,7 @@ const mainMenu=document.getElementById('mainMenu'),menuNotice=document.getElemen
 let menuNoticeTimer=0;
 function showMenuNotice(message){menuNotice.textContent=message;menuNotice.classList.add('visible');clearTimeout(menuNoticeTimer);menuNoticeTimer=setTimeout(()=>menuNotice.classList.remove('visible'),2400)}
 document.getElementById('menuPlay').addEventListener('click',()=>{mainMenu.hidden=true;document.getElementById('setupScreen').hidden=false;document.getElementById('hint').textContent='WYBIERZ GRACZY I ROZPOCZNIJ';requestLandscape()});
-document.getElementById('menuCustomize').addEventListener('click',()=>showMenuNotice('WARSZTAT KAPSLI — JUŻ WKRÓTCE'));
+document.getElementById('menuCustomize').addEventListener('click',()=>{mainMenu.hidden=true;document.getElementById('setupScreen').hidden=false;document.getElementById('hint').textContent='WYBIERZ WZÓR KAPSLI DLA GRACZY';requestLandscape()});
 document.getElementById('menuTracks').addEventListener('click',()=>showMenuNotice('WYBÓR PLANSZY — JUŻ WKRÓTCE'));
 document.getElementById('menuSettings').addEventListener('click',()=>showMenuNotice('USTAWIENIA — JUŻ WKRÓTCE'));
 chooseCount(1);drawSetupPreviews();
