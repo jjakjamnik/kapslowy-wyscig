@@ -466,3 +466,8 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
 @media(max-width:700px){.setup-card{padding:12px!important}.player-table th,.player-table td{padding:5px 3px}.player-table thead th{font-size:7px;letter-spacing:0}.player-table tbody th{font-size:7px}.player-table input,.player-table select{padding:6px 3px;font-size:8px}.player-table tbody th{white-space:normal}}
 @media(max-width:430px){.player-table{font-size:8px}.player-table thead th:nth-child(4),.player-table td:nth-child(4){display:none}.player-table tbody th{width:48px}}
 @media(max-height:500px) and (orientation:landscape){.setup-card{padding:9px 16px!important}.setup-card h2{font-size:23px!important;margin:3px}.setup-sub{margin-bottom:5px}.count-options{margin-bottom:6px}.player-table th,.player-table td{padding:4px}.player-table input,.player-table select{padding:5px;font-size:8px}.start-button{margin-top:7px!important;padding:8px!important}.setup-back{margin-top:5px;padding:6px}}
+
+/* Przywróć natywny układ tabeli po dawnych regułach kart */
+.player-slots{display:table-row-group!important}
+.player-slot{display:table-row!important}
+.player-slot[hidden]{display:none!important}
