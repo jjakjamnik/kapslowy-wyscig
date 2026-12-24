@@ -88,12 +88,80 @@ canvas.addEventListener('pointermove',e=>{if(!drag)return;drag=pos(e);const c=ca
 canvas.addEventListener('pointerup',()=>{if(!drag)return;const c=caps[active],dx=c.x-drag.x,dy=c.y-drag.y,len=Math.hypot(dx,dy);drag=null;if(len>8){c.vx=dx/len*Math.min(17,len*.105);c.vy=dy/len*Math.min(17,len*.105);c.spin=(dx+dy)*.002;moving=true;last=0;playShotSound();document.getElementById('hint').textContent='KAPSEL W RUCHU!';raf=requestAnimationFrame(tick)}else draw();document.getElementById('power').textContent='—';document.getElementById('meter').style.width='0%'});
 function botDifficultyProfile(score){
  const value=Math.max(0,Math.min(99,Number(score)||38));
- if(value<=15)return{name:'DZIECIĘCY',angles:[-.42,-.2,0,.2,.42],powers:[3.8,5.2,6.6],steps:16,noise:3.2,target:3};
- if(value<=30)return{name:'SŁABY',angles:[-.42,-.3,-.15,0,.15,.3,.42],powers:[3.8,5.2,6.6,8],steps:21,noise:2.1,target:4};
- if(value<=45)return{name:'NORMALNY',angles:[-.48,-.32,-.18,-.08,0,.08,.18,.32,.48],powers:[3.8,5.2,6.6,8,9.5],steps:26,noise:1.35,target:5};
- if(value<=65)return{name:'DOBRY',angles:[-.52,-.4,-.3,-.2,-.1,0,.1,.2,.3,.4,.52],powers:[3.8,5.2,6.6,8,9.5,11],steps:32,noise:.72,target:6};
- if(value<=87)return{name:'BARDZO DOBRY',angles:[-.58,-.48,-.38,-.28,-.18,-.09,0,.09,.18,.28,.38,.48,.58],powers:[3.8,5.2,6.6,8,9.5,11,12.5],steps:39,noise:.28,target:7};
- return{name:'MISTRZOWSKI',angles:[-.62,-.54,-.46,-.38,-.3,-.22,-.14,-.07,0,.07,.14,.22,.3,.38,.46,.54,.62],powers:[3.8,5.2,6.6,8,9.5,11,12.5,14],steps:46,noise:.06,target:8};
+ if(value<=15)return{name:'DZIECIĘCY',lookahead:92,angles:[-.9,-.6,-.3,0,.3,.6,.9],powers:[2.4,3.2,4.1,5,6.2,7.6],choicePool:5,noise:1.9};
+ if(value<=30)return{name:'SŁABY',lookahead:108,angles:[-.95,-.7,-.45,-.2,0,.2,.45,.7,.95],powers:[2.3,3.1,4,4.9,5.9,7.1,8.5],choicePool:4,noise:1.15};
+ if(value<=45)return{name:'NORMALNY',lookahead:122,angles:[-1,-.8,-.6,-.4,-.2,0,.2,.4,.6,.8,1],powers:[2.3,3,3.8,4.6,5.5,6.5,7.6,8.9],choicePool:3,noise:.65};
+ if(value<=65)return{name:'DOBRY',lookahead:138,angles:[-1.05,-.85,-.65,-.45,-.25,-.1,0,.1,.25,.45,.65,.85,1.05],powers:[2.2,2.9,3.6,4.4,5.2,6.1,7.1,8.2,9.5],choicePool:2,noise:.3};
+ if(value<=87)return{name:'BARDZO DOBRY',lookahead:152,angles:[-1.1,-.9,-.7,-.5,-.3,-.15,0,.15,.3,.5,.7,.9,1.1],powers:[2.2,2.8,3.5,4.2,5,5.9,6.9,8,9.2,10.5],choicePool:2,noise:.12};
+ return{name:'MISTRZOWSKI',lookahead:168,angles:[-1.15,-.98,-.81,-.64,-.47,-.3,-.15,0,.15,.3,.47,.64,.81,.98,1.15],powers:[2.1,2.7,3.3,4,4.8,5.6,6.5,7.5,8.6,9.8,11],choicePool:1,noise:.025};
+}
+// Cel jest wyznaczany po długości rzeczywistego odcinka, a nie po liczbie punktów.
+// Dzięki temu bot nie przeskakuje ciasnych zakrętów na rzadziej rozstawionych waypointach.
+function botRouteTarget(progress,distance){
+ let index=Math.max(0,Math.min(route.length-2,Math.floor(progress)));
+ let fraction=Math.max(0,Math.min(1,progress-index));
+ let a=route[index],b=route[index+1];
+ let x=a.x+(b.x-a.x)*fraction,y=a.y+(b.y-a.y)*fraction;
+ let remaining=Math.max(0,distance);
+ for(let i=index;i<route.length-1;i++){
+  const p= i===index ? {x,y} : route[i],q=route[i+1],dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy);
+  if(len>=remaining&&len>0){const t=remaining/len;return{x:p.x+dx*t,y:p.y+dy*t}}
+  remaining-=len;x=q.x;y=q.y;
+ }
+ return {...route[route.length-1]};
+}
+function botObstacleRisk(x,y){
+ let risk=0;
+ for(const o of obstacles){
+  const angle=-(Number(o.rotation)||0)*Math.PI/180;
+  const p=rotatePoint(x-o.x,y-o.y,angle);
+  let distance;
+  if(o.shape==='rect'||o.type==='rect'){
+   const dx=Math.max(0,Math.abs(p.x)-(Number(o.w)||40)/2);
+   const dy=Math.max(0,Math.abs(p.y)-(Number(o.h)||30)/2);
+   distance=Math.hypot(dx,dy);
+  }else{
+   distance=Math.hypot(p.x,p.y)-(Number(o.r)||Math.max(Number(o.w)||0,Number(o.h)||0)/2||17);
+  }
+  const margin=R+8-distance;
+  if(margin>0)risk+=margin*margin*.055;
+ }
+ return risk;
+}
+function botSimulateShot(c,angle,power,opponents){
+ const sim={x:c.x,y:c.y,vx:Math.cos(angle)*power,vy:Math.sin(angle)*power,startX:c.startX,startY:c.startY};
+ let risk=0,minOpponent=Infinity,minClearance=Infinity,maxProgress=routeProgress(c),valid=true,steps=0;
+ for(;steps<430;steps++){
+  if(Math.hypot(sim.vx,sim.vy)<=.085)break;
+  sim.x+=sim.vx;sim.y+=sim.vy;
+  const clearance=routeDistance(sim.x,sim.y);
+  if(clearance>R+.5){valid=false;break}
+  minClearance=Math.min(minClearance,clearance);
+  if(clearance>-18)risk+=(clearance+18)*(clearance+18)*.012;
+  risk+=botObstacleRisk(sim.x,sim.y);
+  const p=routeProgress(sim);
+  if(p>maxProgress)maxProgress=p;
+  for(const rival of opponents){
+   const d=Math.hypot(sim.x-rival.x,sim.y-rival.y);
+   if(d<minOpponent)minOpponent=d;
+  }
+  const friction=surfaceDrag(sim);
+  sim.vx*=friction;sim.vy*=friction;
+ }
+ if(steps>=430&&Math.hypot(sim.vx,sim.vy)>.085)risk+=12;
+ if(!valid)return null;
+ const startProgress=routeProgress(c),endProgress=routeProgress(sim);
+ const gain=endProgress-startProgress,maxGain=maxProgress-startProgress;
+ const endClearance=routeDistance(sim.x,sim.y);
+ const nextTarget=botRouteTarget(endProgress,90);
+ const targetDistance=Math.hypot(nextTarget.x-sim.x,nextTarget.y-sim.y);
+ // Prefer a solid gain, but also reward a safe stopping point with room for the next shot.
+ let score=gain*58+maxGain*9-risk-targetDistance*.018;
+ score-=Math.max(0,endClearance+13)*.75;
+ score-=Math.max(0,-42-endClearance)*.035;
+ if(gain<-.08)score-=14;
+ if(minOpponent<34)score-=(34-minOpponent)*.08;
+ return{score,x:sim.x,y:sim.y,vx:Math.cos(angle)*power,vy:Math.sin(angle)*power,power,gain};
 }
 function startBotTurn(){
  if(finished||moving||caps[active]?.type!=='bot')return;
@@ -101,41 +169,32 @@ function startBotTurn(){
  document.getElementById('hint').textContent='BOT PLANUJE RUCH…';
  botTimer=setTimeout(()=>{
   if(finished||moving||caps[active]?.type!=='bot')return;
-  const progress=routeProgress(c),targetIndex=Math.min(route.length-1,Math.floor(progress)+profile.target),target=route[targetIndex]||route[route.length-1],baseAngle=Math.atan2(target.y-c.y,target.x-c.x);
+  const progress=routeProgress(c);
+  const target=botRouteTarget(progress,profile.lookahead);
+  const baseAngle=Math.atan2(target.y-c.y,target.x-c.x);
   const opponents=caps.filter(o=>o!==c&&!o.done);
-  let best=null,bestScore=-Infinity;
+  const candidates=[];
   for(const offset of profile.angles){
    for(const power of profile.powers){
-    const angle=baseAngle+offset;
-    let x=c.x,y=c.y,vx=Math.cos(angle)*power,vy=Math.sin(angle)*power,risk=0,leftTrack=false,minOpponent=Infinity;
-    for(let step=0;step<profile.steps;step++){
-     x+=vx;y+=vy;
-     const clearance=routeDistance(x,y);
-     if(clearance>R+0.5){leftTrack=true;break}
-     if(clearance>-13)risk+=Math.pow(13+clearance,2)*.018;
-     for(const o of obstacles){
-      const bound=(o.r||Math.max(o.w||0,o.h||0)/2||17)+R+7,d=Math.hypot(x-o.x,y-o.y);
-      if(d<bound)risk+=(bound-d)*.12;
-     }
-     for(const rival of opponents)minOpponent=Math.min(minOpponent,Math.hypot(x-rival.x,y-rival.y));
-     vx*=.987;vy*=.987;
-    }
-    if(leftTrack)continue;
-    const endProgress=routeProgress({x,y}),gain=endProgress-progress,distToTarget=Math.hypot(target.x-x,target.y-y);
-    let score=gain*34-distToTarget*.012-risk-power*.16;
-    if(gain<-.05)score-=5;
-    if(minOpponent<34)score-=(34-minOpponent)*.035;
-    score+=(Math.random()-.5)*profile.noise;
-    if(score>bestScore){bestScore=score;best={vx:Math.cos(angle)*power,vy:Math.sin(angle)*power,power}}
+    const candidate=botSimulateShot(c,baseAngle+offset,power,opponents);
+    if(!candidate)continue;
+    candidate.score+=(Math.random()-.5)*profile.noise;
+    candidates.push(candidate);
    }
   }
-  const fallbackPower=profile.powers[Math.min(1,profile.powers.length-1)];
-  const chosen=best||{vx:Math.cos(baseAngle)*fallbackPower,vy:Math.sin(baseAngle)*fallbackPower,power:fallbackPower};
+  candidates.sort((a,b)=>b.score-a.score);
+  let chosen=candidates.length?candidates[Math.floor(Math.random()*Math.min(profile.choicePool,candidates.length))]:null;
+  // Awaryjny, krótki ruch w stronę najbliższego celu zamiast powtarzania nieudanego mocnego strzału.
+  if(!chosen){
+   const safeTarget=botRouteTarget(progress,42);
+   const angle=Math.atan2(safeTarget.y-c.y,safeTarget.x-c.x),power=2.2;
+   chosen={vx:Math.cos(angle)*power,vy:Math.sin(angle)*power};
+  }
   c.vx=chosen.vx;c.vy=chosen.vy;c.spin=(chosen.vx-chosen.vy)*.001;
   moving=true;last=0;playShotSound();
   document.getElementById('hint').textContent='BOT: '+c.name.toUpperCase()+' · '+profile.name;
   raf=requestAnimationFrame(tick);
- },900)
+ },700)
 }
 function collideCaps(){for(let i=0;i<caps.length;i++)for(let j=i+1;j<caps.length;j++){const a=caps[i],b=caps[j];if(a.done||b.done)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=R*2;if(!d||d>=min)continue;const nx=dx/d,ny=dy/d,over=min-d;a.x-=nx*over*.5;a.y-=ny*over*.5;b.x+=nx*over*.5;b.y+=ny*over*.5;const av=a.vx*nx+a.vy*ny,bv=b.vx*nx+b.vy*ny,rv=bv-av;if(rv<0){const impulse=-1.55*rv*.5;a.vx-=impulse*nx;a.vy-=impulse*ny;b.vx+=impulse*nx;b.vy+=impulse*ny;a.spin-=impulse*.002;b.spin+=impulse*.002;if(impulse>1.8){const now=performance.now();if(av> -bv){a.lastHitBy=b;a.lastHitAt=now}else{b.lastHitBy=a;b.lastHitAt=now}}}}}
 function rotatePoint(x,y,a){const c=Math.cos(a),s=Math.sin(a);return{x:x*c-y*s,y:x*s+y*c}}
