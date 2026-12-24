@@ -446,3 +446,23 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
  .player-name,.player-slot select{padding:5px 3px}
  .start-button{margin-top:8px;padding:9px}
 }
+
+
+/* WYBÓR GRACZY — prosta tabela, bez ilustracji i kart */
+.setup-screen{background:linear-gradient(180deg,#17201888,#172018aa)!important;padding:14px!important}
+.setup-card{width:min(1120px,96vw)!important;max-height:95%!important;overflow:auto!important;padding:clamp(18px,3vw,34px)!important;background:linear-gradient(145deg,#f3e7c9,#dfc99f)!important;border:3px solid #765338!important;border-radius:5px!important;box-shadow:0 7px 0 #493522,0 16px 38px #17130dbb!important}
+.setup-kicker{display:inline-block!important}
+.setup-card h2{color:#30291f!important;text-shadow:1px 2px 0 #fff1d0!important}
+.setup-sub,.count-label{color:#66533a!important;text-shadow:none!important}
+.player-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0 4px;color:#34291f;background:#f6edda;border:2px solid #896748}
+.player-table th,.player-table td{padding:9px 8px;border:1px solid #b69a70;text-align:left;vertical-align:middle}
+.player-table thead th{background:#526044;color:#fff4d8;font:700 10px 'DM Mono';letter-spacing:.7px;text-align:center}
+.player-table tbody th{width:120px;background:#e8d5ae;color:#67472f;font:700 10px 'DM Mono';text-align:center;white-space:nowrap}
+.player-table input,.player-table select{width:100%;min-width:0;box-sizing:border-box;padding:8px 7px;color:#34291f;background:#fff9e9;border:1px solid #a68a60;border-radius:3px;font:10px 'DM Mono'}
+.player-table input:focus,.player-table select:focus{outline:2px solid #b75d3e;outline-offset:1px}
+.player-slot[hidden]{display:none!important}
+.start-button{width:100%!important;margin-top:14px!important;padding:13px!important;height:auto!important;color:#fff4d8!important;background:#547a3c!important;border:2px solid #3e5e2c!important;border-radius:3px!important;box-shadow:0 4px 0 #304b23!important;font:700 12px 'DM Mono'!important;letter-spacing:1px!important}
+.setup-back{display:block;width:100%;margin-top:11px;padding:9px 12px;color:#5a432d;background:transparent;border:1px solid #8a6c4a;font:700 10px 'DM Mono';letter-spacing:1px}
+@media(max-width:700px){.setup-card{padding:12px!important}.player-table th,.player-table td{padding:5px 3px}.player-table thead th{font-size:7px;letter-spacing:0}.player-table tbody th{font-size:7px}.player-table input,.player-table select{padding:6px 3px;font-size:8px}.player-table tbody th{white-space:normal}}
+@media(max-width:430px){.player-table{font-size:8px}.player-table thead th:nth-child(4),.player-table td:nth-child(4){display:none}.player-table tbody th{width:48px}}
+@media(max-height:500px) and (orientation:landscape){.setup-card{padding:9px 16px!important}.setup-card h2{font-size:23px!important;margin:3px}.setup-sub{margin-bottom:5px}.count-options{margin-bottom:6px}.player-table th,.player-table td{padding:4px}.player-table input,.player-table select{padding:5px;font-size:8px}.start-button{margin-top:7px!important;padding:8px!important}.setup-back{margin-top:5px;padding:6px}}
