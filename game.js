@@ -40,7 +40,7 @@ function routeProgress(c){
 }
 function screenPoint(e){const r=canvas.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*W,sy=(e.clientY-r.top)/r.height*H,zoom=3.0;return{x:(sx-W/2)/zoom+cam.x,y:(sy-H/2)/zoom+cam.y}}
 const capImg=new Image();
-const skinFiles={bosman:'skins/BOSMAN-skin.png',cocacola:'skins/COCACOLA-skin.png',pepsi:'skins/PEPSI-skin.png',fanta:'skins/FANTA-skin.png',tyskie:'skins/TYSKIE-skin.png',zubr:'skins/ZUBR-skin.png'};
+const skinFiles={bosman:'skins/BOSMAN-skin.png',cocacola:'skins/COCACOLA-skin.png',pepsi:'skins/PEPSI-skin.png',fanta:'skins/FANTA-skin.png',tyskie:'skins/TYSKIE-skin.png',zubr:'skins/ZUBR-skin.png',heineken:'skins/HEINEKEN.png',harnas:'skins/HARNAS.png',lomza:'skins/LOMZA.png',sprite:'skins/SPRITE.png',lech:'skins/LECH.png',tymbark:'skins/TYMBARK.png'};
 function paintCapSheen(context,cx,cy,size){
  context.save();
  context.globalCompositeOperation='source-atop';
