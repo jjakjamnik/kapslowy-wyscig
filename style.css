@@ -33,7 +33,7 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
 .player-slot select{min-width:118px;padding:8px 9px;border-radius:5px;border:1px solid #d7dfca66;background:#263a31;color:#f1eedf;font:10px 'DM Mono'}
 .start-button{width:100%;margin-top:17px;padding:13px;font-size:11px;letter-spacing:1px}
 .app:not(.playing) .game-ui{visibility:hidden}
-@media(max-height:430px) and (orientation:landscape){.setup-card{width:min(590px,90vw);padding:10px 18px}.setup-card h2{font-size:23px;margin:3px 0}.setup-sub{margin-bottom:8px}.count-options{margin-bottom:8px}.count-option{height:32px}.player-slots{grid-template-columns:1fr 1fr}.player-slot{padding:6px}.start-button{margin-top:9px;padding:9px}}
+@media(max-height:430px) and (orientation:landscape){.setup-card{width:min(590px,90vw);padding:10px 18px}.setup-card h2{font-size:23px;margin:3px 0}.setup-sub{margin-bottom:8px}.count-options{margin-bottom:8px}.count-option{height:32px}.player-slots{grid-template-columns:1fr}.player-slot{padding:6px}.start-button{margin-top:9px;padding:9px}}
 
 
 /* Ekran startowy oparty na ilustracji menu */
@@ -58,3 +58,6 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
 
 /* Personalizacja kapsli */
 .player-slot{align-items:center}.player-fields{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}.player-name{width:clamp(105px,19vw,170px);min-width:0;padding:8px 9px;border-radius:5px;border:1px solid #d7dfca66;background:#263a31;color:#f1eedf;font:10px 'DM Mono'}.player-name:focus,.player-slot select:focus{outline:2px solid #c8ed8c;outline-offset:1px}.player-slot .player-color,.player-slot .player-type{min-width:105px}@media(max-width:620px){.player-slot{align-items:stretch;flex-direction:column;gap:6px}.player-fields{display:grid;grid-template-columns:1fr 1fr}.player-name{grid-column:1/-1;width:100%}.player-slot .player-color,.player-slot .player-type{min-width:0;width:100%}}
+
+/* Zawsze pionowa lista graczy, również na krótkich ekranach poziomych */
+.player-slots{display:grid;grid-template-columns:1fr!important}
