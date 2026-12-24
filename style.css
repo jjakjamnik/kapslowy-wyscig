@@ -174,3 +174,35 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
  .player-slot{padding:5px 8px}
  .start-button{margin-top:8px;padding:8px}
 }
+
+
+/* Podgląd rzeczywistego kapsla w konfiguracji graczy */
+.player-slot{
+ display:grid;
+ grid-template-columns:68px minmax(0,1fr);
+ align-items:center;
+ column-gap:10px;
+}
+.player-slot>b{grid-column:1;grid-row:1;color:#8e4b32}
+.player-slot .cap-preview{
+ grid-column:1;grid-row:2;
+ display:block;
+ width:64px;height:64px;
+ justify-self:center;
+ filter:drop-shadow(0 3px 2px #4a321f55);
+}
+.player-slot .player-fields{
+ grid-column:2;grid-row:1 / span 2;
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(105px,.8fr) minmax(105px,.8fr);
+ align-items:center;
+ gap:6px;
+}
+.player-slot .player-name{width:100%;min-width:0}
+.start-button{display:block;width:100%;box-sizing:border-box}
+@media(max-width:620px){
+ .player-slot{grid-template-columns:58px minmax(0,1fr);gap:7px;padding:8px}
+ .player-slot .cap-preview{width:56px;height:56px}
+ .player-slot .player-fields{grid-template-columns:1fr 1fr}
+ .player-slot .player-name{grid-column:1/-1}
+}
