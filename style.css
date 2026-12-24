@@ -66,3 +66,111 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
 /* Tło ekranu wyboru graczy – ilustracja planszy menu */
 .setup-screen{background:linear-gradient(90deg,#101a16a8,#101a1678),url('assets/menu/wybor-gracza.jpeg') center center/cover no-repeat;backdrop-filter:none}
 .setup-card{background:linear-gradient(145deg,#24382de8,#111d18e8);border:1px solid #d9c79b99;box-shadow:0 18px 60px #000b}
+
+
+/* WYBÓR GRACZY – stylistyka podwórkowego boiska i tablicy wyników */
+.setup-screen{
+  background:linear-gradient(180deg,#17201818,#17201835),url('assets/menu/wybor-gracza.jpeg') center center/cover no-repeat;
+  backdrop-filter:none;
+}
+.setup-card{
+  width:min(560px,94vw);
+  padding:clamp(16px,2.6vw,25px);
+  color:#29271f;
+  border:3px solid #765338;
+  border-radius:5px;
+  background:
+    linear-gradient(135deg,#f3e7c9f2,#dfc99ff2),
+    repeating-linear-gradient(0deg,#80623a08 0 2px,transparent 2px 5px);
+  box-shadow:0 7px 0 #493522,0 16px 38px #17130dbb,inset 0 0 0 2px #fff7df99;
+  text-align:center;
+}
+.setup-kicker{
+  display:inline-block;
+  padding:5px 13px;
+  color:#f8edcf;
+  background:#526044;
+  border:2px solid #35442f;
+  font:700 10px 'DM Mono';
+  letter-spacing:2.5px;
+  transform:rotate(-1deg);
+}
+.setup-card h2{
+  margin:9px 0 2px;
+  color:#30291f;
+  font-size:clamp(27px,5vw,39px);
+  letter-spacing:2px;
+  text-shadow:1px 2px 0 #fff1d0;
+}
+.setup-sub{
+  margin:0 0 16px;
+  color:#66533a;
+  font:700 10px 'DM Mono';
+  letter-spacing:1.2px;
+}
+.count-label{
+  color:#665039;
+  font:700 10px 'DM Mono';
+  letter-spacing:1.2px;
+}
+.count-options{gap:9px;margin-bottom:16px}
+.count-option{
+  width:47px;height:42px;
+  color:#3a3023;
+  background:#f4e8ca;
+  border:2px solid #8b704b;
+  border-radius:4px;
+  font:700 18px 'DM Mono';
+  box-shadow:0 3px 0 #80603d;
+}
+.count-option.selected{
+  color:#fff6df;
+  background:#b75d3e;
+  border-color:#87412d;
+  box-shadow:0 3px 0 #713522,inset 0 0 0 2px #ffffff30;
+}
+.player-slots{gap:8px}
+.player-slot{
+  padding:9px 11px;
+  color:#30291f;
+  background:#f6eddaE8;
+  border:2px solid #a68a60;
+  border-radius:4px;
+  box-shadow:0 2px 0 #b49a70;
+}
+.player-slot b{color:#8e4b32;font:700 10px 'DM Mono'}
+.player-slot b span{color:#30291f}
+.player-name,.player-slot select{
+  color:#30291f;
+  background:#fff9e9;
+  border:1px solid #a68a60;
+  border-radius:3px;
+  font:10px 'DM Mono';
+  box-shadow:inset 0 1px 3px #57452a20;
+}
+.player-name:focus,.player-slot select:focus{
+  outline:2px solid #b75d3e;
+  outline-offset:1px;
+}
+.start-button{
+  margin-top:15px;
+  padding:13px;
+  color:#fff5df;
+  background:linear-gradient(#bd6946,#98452f);
+  border:2px solid #783522;
+  border-radius:4px;
+  box-shadow:0 4px 0 #65301f, inset 0 1px 0 #ffffff44;
+  font:700 11px 'DM Mono';
+  letter-spacing:1.2px;
+  text-shadow:0 1px 1px #542719;
+}
+.start-button:active{box-shadow:0 1px 0 #65301f;transform:translateY(3px)}
+@media(max-height:430px) and (orientation:landscape){
+ .setup-card{width:min(590px,90vw);padding:9px 16px}
+ .setup-card h2{font-size:24px;margin:3px 0}
+ .setup-sub{margin-bottom:7px}
+ .count-options{margin-bottom:7px}
+ .count-option{height:31px}
+ .player-slot{padding:5px 8px}
+ .start-button{margin-top:8px;padding:8px}
+}
