@@ -329,3 +329,30 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
  .player-name,.player-slot select{font-size:8px;padding:5px 3px}
  .start-button{height:56px}
 }
+
+
+/* KOREKTA UKŁADU WYBORU GRACZY — układ zgodny z makietą */
+.setup-screen{position:absolute;inset:0;display:grid;place-items:center;padding:1.5vh 2vw;background:url('assets/menu/wybor-gracza.jpeg') center center/cover no-repeat!important;backdrop-filter:none!important}
+.setup-card{width:min(1500px,96vw);height:min(850px,96vh);max-height:96vh;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:clamp(35px,5vh,64px) clamp(55px,7vw,115px) 25px;background:url('assets/menu/DESKA.png') center center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.setup-kicker{margin:0 0 4px;color:#f5e8c9;background:#526044;border:1px solid #293d2a;padding:4px 12px;font-size:10px;letter-spacing:2px}
+.setup-card h2{margin:0;color:#f8e6bd;font-size:clamp(28px,3vw,44px);text-shadow:2px 3px 0 #53351f,0 2px 7px #000}
+.setup-sub{margin:2px 0 10px;color:#f6e8ca;font-size:10px;text-shadow:1px 2px 3px #24170e}
+.count-label{margin:0 0 5px;color:#f6e8ca;text-shadow:1px 2px 3px #24170e}
+.count-options{gap:12px;margin:0 0 18px}
+.count-option{width:58px;height:44px;background:#f4e5c7;color:#44301e;border:2px solid #9a7448;border-radius:4px;font-size:19px;box-shadow:0 2px 3px #28190d}
+.count-option.selected{background:#b9573c;color:#fff0d4;border-color:#e4b17b;box-shadow:0 0 0 2px #5b2b1d}
+.player-slots{flex:1 1 auto;width:100%;min-height:0;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:center;justify-content:center;gap:clamp(12px,2vw,28px)}
+.player-slot{position:relative;width:100%;height:100%;max-height:390px;min-width:0;box-sizing:border-box;display:grid!important;grid-template-columns:1fr!important;grid-template-rows:24px 112px minmax(0,1fr)!important;justify-items:center;align-content:stretch;gap:5px;padding:25px 13px 15px!important;background:transparent url('assets/menu/GRACZE.png') center center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#47331f}
+.player-slot>b{grid-column:1!important;grid-row:1!important;align-self:center;justify-self:center;color:#8d3f2d!important;font:900 12px 'DM Mono'!important;text-shadow:0 1px 2px #fff8}
+.player-slot>b span{color:#65452c!important;margin-left:4px}
+.player-slot .cap-preview{grid-column:1!important;grid-row:2!important;width:clamp(82px,8vw,112px)!important;height:clamp(82px,8vw,112px)!important;object-fit:contain;align-self:center;justify-self:center}
+.player-slot .player-fields{grid-column:1!important;grid-row:3!important;width:100%!important;min-width:0;display:grid!important;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;align-content:start;align-items:center;justify-items:stretch;gap:7px 5px!important}
+.player-slot .player-name{grid-column:1/-1!important;width:100%!important;min-width:0;box-sizing:border-box;text-align:center;padding:8px 5px;background:#fff3d9;border:1px solid #96764d;color:#392b1c;font:11px 'DM Mono'}
+.player-slot .player-color,.player-slot .player-skin,.player-slot .player-type{width:100%!important;min-width:0!important;box-sizing:border-box;padding:7px 4px;background:#f7ecd5;border:1px solid #96764d;border-radius:3px;color:#3e2e1d;font:9px 'DM Mono'}
+.player-slot .player-skin,.player-slot .player-type{grid-column:1/-1}
+.start-button{flex:0 0 auto;width:min(470px,65%)!important;height:86px!important;margin:14px auto 0!important;padding:0!important;background:transparent url('assets/menu/START.png') center center/contain no-repeat!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important}
+.start-button:hover{filter:brightness(1.12);transform:scale(1.02)}
+.start-button:active{transform:scale(.98)}
+@media(max-width:900px){.setup-card{padding:28px 35px 14px}.player-slots{gap:8px}.player-slot{padding:20px 8px 10px!important;grid-template-rows:20px 80px minmax(0,1fr)!important}.player-slot .cap-preview{width:76px!important;height:76px!important}.player-slot .player-fields{gap:4px!important}.player-slot .player-name,.player-slot select{font-size:8px;padding:5px 3px}.start-button{height:65px!important;margin-top:8px!important}}
+@media(max-width:620px){.setup-screen{padding:5px}.setup-card{width:98vw;height:96vh;padding:24px 25px 10px}.setup-card h2{font-size:25px}.setup-sub{font-size:8px;margin-bottom:5px}.count-options{margin-bottom:8px}.count-option{width:38px;height:32px;font-size:15px}.player-slots{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px}.player-slot{max-height:none;padding:14px 8px 8px!important;grid-template-rows:16px 55px minmax(0,1fr)!important}.player-slot .cap-preview{width:52px!important;height:52px!important}.player-slot .player-fields{gap:3px!important}.player-slot .player-name,.player-slot select{font-size:7px;padding:4px 2px}.start-button{width:75%!important;height:48px!important;margin-top:5px!important}}
+@media(max-height:700px) and (min-width:901px){.setup-card{padding-top:22px;padding-bottom:10px}.setup-card h2{font-size:27px}.setup-sub{margin-bottom:4px}.count-options{margin-bottom:8px}.player-slot{max-height:300px;grid-template-rows:18px 78px minmax(0,1fr)!important;padding:17px 10px 8px!important}.player-slot .cap-preview{width:74px!important;height:74px!important}.player-slot .player-fields{gap:4px!important}.player-slot .player-name,.player-slot select{font-size:8px;padding:5px 3px}.start-button{height:58px!important;margin-top:6px!important}}
