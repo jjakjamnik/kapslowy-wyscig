@@ -1,7 +1,21 @@
-# Muzyka do gry Kapslowy Wyścig
+# Audio — Kapslowy Wyścig
 
-Wrzucaj tutaj pliki audio do gry.
+W tym katalogu przechowujemy efekty dźwiękowe i muzykę.
 
-Dźwięk eliminacji kapsla będzie docelowo odtwarzany po tym, jak jeden kapsel zepchnie drugiego poza planszę.
+## Obecny plik
 
-Proponowana nazwa pliku: `eliminacja.mp3`.
+- `wnogenoge.mp3` — dźwięk zepchnięcia kapsla przez przeciwnika.
+
+## Planowane nazwy plików
+
+- `strzal.mp3` — pstryknięcie / wystrzelenie kapsla.
+- `kolizja.mp3` — zderzenie kapsli.
+- `przeszkoda.mp3` — uderzenie w przeszkodę.
+- `powrot.mp3` — powrót kapsla na start.
+- `meta.mp3` — przekroczenie mety.
+- `zwyciestwo.mp3` — zwycięstwo.
+- `klik.mp3` — kliknięcie w menu.
+- `muzyka_menu.mp3` — muzyka menu.
+- `muzyka_wyscig.mp3` — muzyka wyścigu.
+
+Nazwy są ustalone organizacyjnie; pliki będą podłączane do gry dopiero po zakończeniu testów i wykonaniu backupu.
