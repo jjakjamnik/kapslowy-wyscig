@@ -1,16 +1,42 @@
-# Kapslowy Wyścig — prototyp 0.1
+# Kapslowy Wyścig
 
-Mobilny prototyp przeglądarkowy 2.5D. Otwórz `index.html` w przeglądarce lub opublikuj pliki w GitHub Pages.
+Przeglądarkowa gra wyścigowa 2.5D z kapslami. Projekt działa jako strona GitHub Pages i może być instalowany jako PWA.
 
-## Sterowanie
-Dotknij swojego kapsla, przeciągnij palec w przeciwnym kierunku do strzału i puść. Dłuższe przeciągnięcie daje mocniejszy strzał.
+## Uruchomienie
 
-## W prototypie
-- cztery kapsle z metalowym, karbowanym rantem i kolorowym nadrukiem,
-- szkolne boisko jako pierwszy tor,
-- pstrykanie dotykiem i myszką,
-- bezwładność, odbicia od krawędzi i przeszkód,
-- zmiana gracza po zatrzymaniu kapsla,
-- meta i licznik postępu.
+- Gra: https://jjakjamnik.github.io/kapslowy-wyscig/
+- Edytor planszy: https://jjakjamnik.github.io/kapslowy-wyscig/edytor.html
 
-To pierwszy grywalny szkielet — fizykę, kolizje i grafikę będziemy dalej dopracowywać.
+## Najważniejsze pliki
+
+| Plik | Rola |
+|---|---|
+| `index.html` | Menu, ekran gry i ładowanie aplikacji |
+| `game.js` | Rozgrywka, fizyka, kolizje i obsługa planszy |
+| `style.css` | Wygląd gry |
+| `edytor.html` | Niezależny edytor tras i stref |
+| `STAGE01_final.json` | Aktualne dane planszy nr 1 — jedyne źródło geometrii Stage 01 |
+| `STAGE1_final.jpeg` | Aktualna grafika planszy nr 1 |
+| `KAPSEL-final.png` | Bazowa grafika kapsla |
+| `manifest.webmanifest` | Konfiguracja instalacji PWA |
+
+## Zasoby
+
+- `assets/menu/` — grafika menu i ikona aplikacji.
+- `assets/plansza/` — starszy materiał źródłowy planszy; aktywna grafika znajduje się w katalogu głównym.
+- `assets/edytor/` — miejsce na zasoby edytora.
+- `music/` — dźwięki i muzyka gry.
+
+## Edycja planszy
+
+Edytuj planszę w [edytorze](https://jjakjamnik.github.io/kapslowy-wyscig/edytor.html), a gotowy eksport zapisuj jako `STAGE01_final.json`. Nie zmieniaj nazwy pliku bez równoczesnej zmiany odwołań w `game.js` i `edytor.html`.
+
+Zachowuj kopię działającego JSON przed większymi zmianami.
+
+## Backup
+
+Stabilny stan projektu z 24.12.2026 jest zachowany w gałęzi:
+
+`backup/stabilna-wersja-2026-12-24`
+
+Gałąź `main` pozostaje główną wersją publikowaną przez GitHub Pages.
