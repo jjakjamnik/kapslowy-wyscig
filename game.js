@@ -15,7 +15,7 @@ async function loadStage(){
   routeHalfWidth=Math.max(1,Number(data.trackWidth)||49);
   routeBranches=(Array.isArray(data.routeBranches)?data.routeBranches:[]).map(b=>({startIndex:Number(b.startIndex),endIndex:Number(b.endIndex),width:Number(b.width)||22,points:(b.points||[]).map(p=>({x:Number(p.x),y:Number(p.y)}))}));
   obstacles=data.obstacles.map(o=>({...o,type:o.shape==='rect'?'rect':o.shape==='triangle'?'triangle':o.shape==='irregular'?'irregular':o.shape==='circle'?'circle':'circle',r:Number(o.r)||17}));
-  surfaceZones=(Array.isArray(data.surfaceZones)?data.surfaceZones:[]).map(z=>({...z,rx:(Number(z.w)||60)/2,ry:(Number(z.h)||60)/2,drag:z.kind==='oil'?1.001:z.kind==='sand'?.94:.987}));
+  surfaceZones=(Array.isArray(data.surfaceZones)?data.surfaceZones:[]).map(z=>({...z,rx:(Number(z.w)||60)/2,ry:(Number(z.h)||60)/2,drag:z.kind==='oil'?1.001:z.kind==='earth'?.925:z.kind==='sand'?.94:.987}));
   finish={...route[route.length-1]};
   stageLoaded=true;
   draw();
@@ -54,6 +54,11 @@ function pointInPolygon(x,y,pts){let inside=false;for(let i=0,j=pts.length-1;i<p
 function resolveObstacles(c){
  for(const o of obstacles){
   const ang=-(Number(o.rotation)||0)*Math.PI/180,local=rotatePoint(c.x-o.x,c.y-o.y,ang);
+  if(o.effect==='returnToStart'){
+   const holeRadius=Number(o.r)||Math.min(Number(o.w)||48,Number(o.h)||48)/2;
+   if(Math.hypot(local.x,local.y)<R+holeRadius){sendToStart(c);return}
+   continue;
+  }
   let pts=null;
   if(o.type==='triangle')pts=[[-.5,-.5],[.5,.5],[-.5,.5]].map(p=>[p[0]*(o.w||30),p[1]*(o.h||30)]);
   else if(o.type==='irregular'&&Array.isArray(o.points))pts=o.points.map(p=>[p[0]*(o.w||40),p[1]*(o.h||40)]);
