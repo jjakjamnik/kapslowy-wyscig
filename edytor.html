@@ -14,8 +14,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;padding:12p
 button,.filebtn{background:#31483a;border:1px solid #506b57;color:#f5f7f1;border-radius:7px;padding:8px 11px;font-weight:650;cursor:pointer}
 button:hover,.filebtn:hover{background:#405b47}button.active{background:#657e43;border-color:var(--lime);color:white}
 button.danger{background:#663a35;border-color:#87514a}
-.canvas-wrap{width:100%;height:min(72vh,760px);min-height:360px;display:grid;place-items:center;overflow:hidden;background:#0b100d}
-canvas{display:block;max-width:100%;max-height:100%;touch-action:none;cursor:crosshair}
+.canvas-wrap{width:100%;height:min(72vh,760px);min-height:360px;overflow:auto;background:#0b100d}
+canvas{display:block;max-width:none;max-height:none;touch-action:none;cursor:crosshair;margin:0 auto}
 .side{display:flex;flex-direction:column;gap:10px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px}
 h2{font-size:13px;margin:0 0 9px;color:var(--lime);letter-spacing:.08em}
@@ -36,7 +36,7 @@ input[type=range]{width:100%;accent-color:var(--lime)}input[type=number]{width:7
  <div class="toolbar">
   <button id="routeMode" class="active">✥ Trasa</button><button id="obstacleMode">⬟ Przeszkody</button>
   <button id="addPoint">＋ Dodaj punkt</button><button id="deletePoint" class="danger">Usuń zaznaczony</button>
-  <button id="fit">Dopasuj planszę</button>
+  <button id="zoomOut" title="Pomniejsz">−</button><button id="zoomIn" title="Powiększ">＋</button><button id="fit">Dopasuj / 100%</button>
  </div>
  <div class="canvas-wrap"><canvas id="board" width="1344" height="768" aria-label="Plansza i edytowalne punkty trasy"></canvas></div>
 </section>
@@ -56,11 +56,11 @@ const base={
  route:[{x:140,y:675},{x:140,y:610},{x:135,y:535},{x:130,y:455},{x:125,y:380},{x:125,y:325},{x:175,y:292},{x:245,y:278},{x:330,y:278},{x:410,y:278},{x:430,y:300},{x:470,y:310},{x:495,y:285},{x:535,y:305},{x:580,y:300},{x:620,y:270},{x:700,y:265},{x:770,y:238},{x:850,y:230},{x:925,y:178},{x:1010,y:170},{x:1080,y:190},{x:1140,y:235},{x:1170,y:305},{x:1175,y:390},{x:1170,y:475},{x:1145,y:545},{x:1100,y:600},{x:1035,y:642},{x:950,y:665},{x:900,y:625},{x:850,y:620},{x:800,y:625},{x:750,y:630},{x:700,y:645},{x:665,y:680},{x:580,y:668},{x:510,y:648},{x:450,y:615},{x:405,y:570},{x:365,y:545},{x:365,y:495},{x:405,y:465},{x:445,y:465},{x:510,y:445},{x:590,y:425},{x:680,y:412},{x:770,y:405},{x:855,y:405},{x:930,y:405}],
  obstacles:[{x:478,y:137,r:17},{x:520,y:145,r:17},{x:451,y:255,r:17},{x:520,y:263,r:17},{x:562,y:267,r:17},{x:420,y:185,r:8},{x:560,y:178,r:8},{x:602,y:190,r:8},{x:600,y:228,r:8},{x:806,y:177,w:92,h:54,type:'rect'},{x:742,y:678,r:17},{x:780,y:665,r:20},{x:820,y:687,r:16},{x:856,y:660,r:15}]
 };
-let data=clone(base),mode='route',selected=-1,drag=null,addObstacle=false,history=[],scale=1,offsetX=0,offsetY=0;
+let data=clone(base),mode='route',selected=-1,drag=null,addObstacle=false,history=[],scale=1,fitScale=1;
 function clone(v){return JSON.parse(JSON.stringify(v))}
 function snap(){history.push(clone(data));if(history.length>40)history.shift()}
 function say(t){document.getElementById('notice').textContent=t}
-function resize(){const box=canvas.parentElement,ratio=Math.min(box.clientWidth/W,box.clientHeight/H);scale=ratio;canvas.style.width=(W*ratio)+'px';canvas.style.height=(H*ratio)+'px';offsetX=0;offsetY=0;draw()}
+function applyZoom(){canvas.style.width=(W*scale)+'px';canvas.style.height=(H*scale)+'px';draw()}\nfunction resize(){const box=canvas.parentElement;fitScale=Math.min(box.clientWidth/W,box.clientHeight/H);scale=fitScale;applyZoom()}\nfunction zoom(factor){scale=Math.max(fitScale*.5,Math.min(fitScale*3,scale*factor));applyZoom();say('Powiększenie: '+Math.round(scale/fitScale*100)+'% względem dopasowania.')}\ndocument.getElementById('zoomIn').onclick=()=>zoom(1.2);\ndocument.getElementById('zoomOut').onclick=()=>zoom(1/1.2);
 function xy(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
 function nearest(p,arr,limit){let best=-1,dist=limit;arr.forEach((v,i)=>{const d=Math.hypot(p.x-v.x,p.y-v.y);if(d<dist){best=i;dist=d}});return best}
 function draw(){ctx.clearRect(0,0,W,H);if(image.complete&&image.naturalWidth)ctx.drawImage(image,0,0,W,H);else{ctx.fillStyle='#56634f';ctx.fillRect(0,0,W,H);ctx.fillStyle='white';ctx.fillText('Ładowanie planszy…',30,40)}
@@ -87,7 +87,7 @@ document.getElementById('load').onclick=()=>document.getElementById('fileInput')
 document.getElementById('fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.route)||!Array.isArray(d.obstacles))throw Error('Nieprawidłowy plik');snap();data=d;selected=-1;document.getElementById('trackWidth').value=data.trackWidth||24;draw();say('Wczytano geometrię z pliku.')}catch(err){say('Nie udało się wczytać pliku JSON.')}e.target.value=''};
 document.getElementById('undo').onclick=()=>{if(!history.length)return say('Brak zmian do cofnięcia.');data=history.pop();document.getElementById('trackWidth').value=data.trackWidth;selected=-1;draw();say('Cofnięto ostatnią zmianę.')};
 document.getElementById('reset').onclick=()=>{if(!confirm('Przywrócić początkowe punkty i przeszkody?'))return;snap();data=clone(base);document.getElementById('trackWidth').value=data.trackWidth;selected=-1;draw();say('Przywrócono geometrię bazową.')};
-document.getElementById('fit').onclick=resize;
+document.getElementById('fit').onclick=()=>{resize();say('Plansza dopasowana do okna.');};\ncanvas.parentElement.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoom(e.deltaY<0?1.1:1/1.1)}},{passive:false});
 image.onload=draw;window.addEventListener('resize',resize);document.getElementById('trackWidth').value=data.trackWidth;resize();
 })();
 </script>
