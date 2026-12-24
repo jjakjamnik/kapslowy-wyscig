@@ -4,13 +4,14 @@ const W=1344,H=768,R=8;let finish={x:930,y:405};
 const names=['Czerwona Błyskawica','Złoty Orzeł','Niebieski Meteor','Zielona Żaba'],colors=['#d94c3e','#d6a53c','#367fbd','#45966a'],dark=['#7d211e','#805c1e','#17446d','#205b3b'],labels=['BŁYSK','ORZEŁ','METEOR','ŻABA'];
 const trackImg=new Image();trackImg.src='assets/plansza/Gemini_Generated_Image_74e5f39e5bd7ee93.jpeg';
 // Geometria Stage 1 jest wczytywana z pliku przygotowanego w edytorze.
-let route=[],routeBranches=[],obstacles=[],surfaceZones=[],stageLoaded=false;
+let route=[],routeBranches=[],obstacles=[],surfaceZones=[],trackWidth=49,stageLoaded=false;
 async function loadStage(){
  try{
   const response=await fetch('assets/edytor/stage1_preview.json',{cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();
   if(!Array.isArray(data.route)||data.route.length<2||!Array.isArray(data.obstacles))throw new Error('Nieprawidłowy plik trasy');
+  trackWidth=Number(data.trackWidth)||49;
   route=data.route.map(p=>({x:Number(p.x),y:Number(p.y)}));
   routeBranches=(Array.isArray(data.routeBranches)?data.routeBranches:[]).map(b=>({startIndex:Number(b.startIndex),endIndex:Number(b.endIndex),width:Number(b.width)||22,points:(b.points||[]).map(p=>({x:Number(p.x),y:Number(p.y)}))}));
   obstacles=data.obstacles.map(o=>({...o,type:o.shape==='rect'?'rect':o.shape==='triangle'?'triangle':o.shape==='irregular'?'irregular':o.shape==='circle'?'circle':'circle',r:Number(o.r)||17}));
@@ -23,11 +24,22 @@ async function loadStage(){
   document.getElementById('hint').textContent='BŁĄD WCZYTYWANIA PLANSZY — ODŚWIEŻ STRONĘ';
  }
 }
-const TRACK_OUT_LIMIT=95; // starszy, prosty limit odległości od osi toru
 let caps=[],active=0,drag=null,moving=false,finished=false,raf=0,last=0,cam={x:110,y:620},playerCount=1,playerTypes=['human','human','human','human'],playerNames=[...names],playerColors=[...colors],botTimer=0;
 function setup(){if(!stageLoaded){document.getElementById('hint').textContent='WCZYTYWANIE PLANSZY…';return}if(raf)cancelAnimationFrame(raf);if(botTimer)clearTimeout(botTimer);const startA=route[0],startB=route[1],startLen=Math.hypot(startB.x-startA.x,startB.y-startA.y)||1,startTX=(startB.x-startA.x)/startLen,startTY=(startB.y-startA.y)/startLen,startNX=-startTY,startNY=startTX,laneOffsets=[-9,9],rowOffsets=[0,18];caps=Array.from({length:playerCount},(_,i)=>{const lane=laneOffsets[i%2],row=rowOffsets[Math.floor(i/2)],startX=startA.x+startNX*lane-startTX*row,startY=startA.y+startNY*lane-startTY*row;return{slot:i,name:playerNames[i]||('Gracz '+(i+1)),color:playerColors[i]||colors[i],dark:dark[i],skinIndex:[0,1,6,3][i],type:playerTypes[i],startX,startY,x:startX,y:startY,vx:0,vy:0,angle:0,spin:0,done:false,eliminated:false,lastHitBy:null}});active=0;moving=finished=false;drag=null;cam={x:112,y:620};document.querySelector('.app').classList.add('playing');document.getElementById('setupScreen').hidden=true;document.getElementById('hint').textContent='DOTKNIJ KAPSEL, PRZECIĄGNIJ DO TYŁU I PUŚĆ';update();draw();if(caps[active]?.type==='bot')startBotTurn()}
 function update(){document.getElementById('activeName').textContent=finished?'Wyścig zakończony':(caps[active]?.name||'—');document.getElementById('progress').textContent=caps.filter(c=>c.done).length+' / '+caps.length;document.getElementById('racers').innerHTML=caps.map((c,i)=>'<div class="racer '+(i===active&&!finished?'active':'')+'"><b style="color:'+c.color+'">● '+c.name+'</b><small>'+(c.type==='bot'?'BOT · ':'CZŁOWIEK · ')+(c.eliminated?'WYELIMINOWANY':c.done?'META':Math.max(0,Math.round((routeProgress(c)/ (route.length-1))*100))+'% TRASY')+'</small></div>').join('')}
 function routeDistance(x,y){let best=1e9;const paths=[route,...routeBranches.map(b=>[route[b.startIndex],...(b.points||[]),route[b.endIndex]].filter(Boolean))];for(const path of paths)for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1)));best=Math.min(best,Math.hypot(x-(a.x+t*dx),y-(a.y+t*dy)))}return best}
+function outsideTrack(x,y){
+ const paths=[{points:route,width:trackWidth},...routeBranches.map(b=>({points:[route[b.startIndex],...(b.points||[]),route[b.endIndex]].filter(Boolean),width:b.width||22}))];
+ for(const path of paths){
+  const limit=path.width/2+R;
+  for(let i=1;i<path.points.length;i++){
+   const a=path.points[i-1],b=path.points[i],dx=b.x-a.x,dy=b.y-a.y;
+   const t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1)));
+   if(Math.hypot(x-(a.x+t*dx),y-(a.y+t*dy))<=limit)return false;
+  }
+ }
+ return true;
+}
 function routeProgress(c){
  let best=1e9,index=0;
  const paths=[{points:route,start:0,end:route.length-1},...routeBranches.map(b=>({points:[route[b.startIndex],...(b.points||[]),route[b.endIndex]].filter(Boolean),start:b.startIndex,end:b.endIndex}))];
@@ -70,7 +82,7 @@ function sendToStart(c){c.x=Number.isFinite(c.startX)?c.startX:route[0].x;c.y=Nu
 const eliminationSound=new Audio('music/wnogenoge.mp3');eliminationSound.preload='auto';
 function unlockEliminationSound(){try{eliminationSound.muted=true;const p=eliminationSound.play();if(p&&p.then)p.then(()=>{eliminationSound.pause();eliminationSound.currentTime=0;eliminationSound.muted=false}).catch(()=>{eliminationSound.muted=false});}catch(e){eliminationSound.muted=false}}
 function eliminateCaps(c){c.eliminated=true;c.done=true;c.vx=c.vy=c.spin=0;c.lastHitBy=null;c.lastHitAt=0;try{eliminationSound.pause();eliminationSound.currentTime=0;eliminationSound.muted=false;const playback=eliminationSound.play();if(playback&&playback.catch)playback.catch(error=>console.warn('Nie udało się odtworzyć dźwięku zepchnięcia:',error))}catch(e){console.warn('Błąd dźwięku zepchnięcia:',e)}}
-function tick(t){const dt=Math.min((t-(last||t))/16.67,2);last=t;let still=false;for(const c of caps){if(c.done)continue;const speed=Math.hypot(c.vx,c.vy);if(speed>.085){still=true;c.x+=c.vx*dt;c.y+=c.vy*dt;resolveObstacles(c);if(c.lastHitAt&&performance.now()-c.lastHitAt>5000){c.lastHitBy=null;c.lastHitAt=0;}c.angle+=c.spin*dt;c.spin*=Math.pow(.985,dt);const fr=surfaceDrag(c);c.vx*=Math.pow(fr,dt);c.vy*=Math.pow(fr,dt);if(routeProgress(c)>route.length-3&&Math.hypot(c.x-finish.x,c.y-finish.y)<34){c.done=true;c.vx=c.vy=0}}else{c.vx=c.vy=0;c.spin*=.8}}collideCaps();for(const c of caps){if(c.done)continue;if(routeDistance(c.x,c.y)>TRACK_OUT_LIMIT){if(c.lastHitBy&&c.lastHitBy!==c&&c.lastHitAt&&performance.now()-c.lastHitAt<=5000)eliminateCaps(c);else sendToStart(c)}}draw();update();if(still||caps.some(c=>Math.hypot(c.vx,c.vy)>.12)){raf=requestAnimationFrame(tick);return}moving=false;if(caps.every(c=>c.done)){finished=true;document.getElementById('hint').textContent='KONIEC WYŚCIGU!';update();return}do{active=(active+1)%caps.length}while(caps[active].done);update();if(!document.getElementById('hint').textContent.includes('POWRÓT NA START'))document.getElementById('hint').textContent='RUCH: '+caps[active].name.toUpperCase()+' — PSTRYKNIJ KAPSEL';focusActive();if(caps[active]?.type==='bot')startBotTurn()}
+function tick(t){const dt=Math.min((t-(last||t))/16.67,2);last=t;let still=false;for(const c of caps){if(c.done)continue;const speed=Math.hypot(c.vx,c.vy);if(speed>.085){still=true;c.x+=c.vx*dt;c.y+=c.vy*dt;resolveObstacles(c);if(c.lastHitAt&&performance.now()-c.lastHitAt>5000){c.lastHitBy=null;c.lastHitAt=0;}c.angle+=c.spin*dt;c.spin*=Math.pow(.985,dt);const fr=surfaceDrag(c);c.vx*=Math.pow(fr,dt);c.vy*=Math.pow(fr,dt);if(routeProgress(c)>route.length-3&&Math.hypot(c.x-finish.x,c.y-finish.y)<34){c.done=true;c.vx=c.vy=0}}else{c.vx=c.vy=0;c.spin*=.8}}collideCaps();for(const c of caps){if(c.done)continue;if(outsideTrack(c.x,c.y)){if(c.lastHitBy&&c.lastHitBy!==c&&c.lastHitAt&&performance.now()-c.lastHitAt<=5000)eliminateCaps(c);else sendToStart(c)}}draw();update();if(still||caps.some(c=>Math.hypot(c.vx,c.vy)>.12)){raf=requestAnimationFrame(tick);return}moving=false;if(caps.every(c=>c.done)){finished=true;document.getElementById('hint').textContent='KONIEC WYŚCIGU!';update();return}do{active=(active+1)%caps.length}while(caps[active].done);update();if(!document.getElementById('hint').textContent.includes('POWRÓT NA START'))document.getElementById('hint').textContent='RUCH: '+caps[active].name.toUpperCase()+' — PSTRYKNIJ KAPSEL';focusActive();if(caps[active]?.type==='bot')startBotTurn()}
 function showSetup(){if(raf)cancelAnimationFrame(raf);if(botTimer)clearTimeout(botTimer);moving=false;drag=null;document.querySelector('.app').classList.remove('playing');document.getElementById('setupScreen').hidden=false;document.getElementById('hint').textContent='WYBIERZ GRACZY I ROZPOCZNIJ';draw()}
 function chooseCount(n){playerCount=n;document.querySelectorAll('.count-option').forEach(b=>b.classList.toggle('selected',Number(b.dataset.count)===n));document.querySelectorAll('.player-slot').forEach((row,i)=>row.hidden=i>=n)}
 document.querySelectorAll('.count-option').forEach(b=>b.addEventListener('click',()=>chooseCount(Number(b.dataset.count))));document.getElementById('startRace').addEventListener('click',()=>{const rows=[...document.querySelectorAll('.player-slot')];playerTypes=rows.map(row=>row.querySelector('.player-type').value);playerNames=rows.map((row,i)=>row.querySelector('.player-name').value.trim()||('Gracz '+(i+1)));playerColors=rows.map((row,i)=>row.querySelector('.player-color').value||colors[i]);unlockEliminationSound();setup()});document.getElementById('reset').addEventListener('click',showSetup);
