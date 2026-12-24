@@ -1,35 +1,30 @@
 (()=>{'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const W=1344,H=768,R=8,finish={x:930,y:405};
+const W=1344,H=768,R=8;let finish={x:930,y:405};
 const names=['Czerwona Błyskawica','Złoty Orzeł','Niebieski Meteor','Zielona Żaba'],colors=['#d94c3e','#d6a53c','#367fbd','#45966a'],dark=['#7d211e','#805c1e','#17446d','#205b3b'],labels=['BŁYSK','ORZEŁ','METEOR','ŻABA'];
 const trackImg=new Image();trackImg.src='assets/plansza/Gemini_Generated_Image_74e5f39e5bd7ee93.jpeg';
-// Oś przejazdu odwzorowana na grafice planszy (start -> pętla zewnętrzna -> finałowa prosta).
-const route=[
-{x:140,y:675},{x:140,y:610},{x:135,y:535},{x:130,y:455},{x:125,y:380},
-{x:125,y:325},{x:175,y:292},{x:245,y:278},{x:330,y:278},{x:410,y:278},{x:430,y:300},{x:470,y:310},{x:495,y:285},{x:535,y:305},{x:580,y:300},{x:620,y:270},{x:700,y:265},{x:770,y:238},
-{x:850,y:230},{x:925,y:178},{x:1010,y:170},{x:1080,y:190},{x:1140,y:235},
-{x:1170,y:305},{x:1175,y:390},{x:1170,y:475},{x:1145,y:545},{x:1100,y:600},
-{x:1035,y:642},{x:950,y:665},{x:900,y:625},{x:850,y:620},{x:800,y:625},{x:750,y:630},{x:700,y:645},{x:665,y:680},
-{x:580,y:668},{x:510,y:648},{x:450,y:615},{x:405,y:570},{x:365,y:545},
-{x:365,y:495},{x:405,y:465},{x:445,y:465},{x:510,y:445},{x:590,y:425},{x:680,y:412},
-{x:770,y:405},{x:855,y:405},{x:930,y:405}
-];
-// Twarde przeszkody: kapsel odbija się od nich, ale nie jest karany powrotem.
-const obstacles=[
-{x:478,y:137,r:17},{x:520,y:145,r:17},{x:451,y:255,r:17},{x:520,y:263,r:17},{x:562,y:267,r:17},
-{x:420,y:185,r:8},{x:560,y:178,r:8},{x:602,y:190,r:8},{x:600,y:228,r:8},
-{x:806,y:177,w:92,h:54,type:'rect'},
-{x:742,y:678,r:17},{x:780,y:665,r:20},{x:820,y:687,r:16},{x:856,y:660,r:15}
-];
-// Miękkie nawierzchnie: kałuże i żwir tylko wytracają prędkość — nie blokują kapsla.
-const surfaceZones=[
-{x:220,y:190,rx:72,ry:43,drag:.972,type:'puddle'},
-{x:424,y:520,rx:43,ry:34,drag:.968,type:'puddle'},
-{x:790,y:675,rx:112,ry:66,drag:.979,type:'gravel'}
-];
+// Geometria Stage 1 jest wczytywana z pliku przygotowanego w edytorze.
+let route=[],obstacles=[],surfaceZones=[],stageLoaded=false;
+async function loadStage(){
+ try{
+  const response=await fetch('assets/edytor/stage1_preview.json',{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json();
+  if(!Array.isArray(data.route)||data.route.length<2||!Array.isArray(data.obstacles))throw new Error('Nieprawidłowy plik trasy');
+  route=data.route.map(p=>({x:Number(p.x),y:Number(p.y)}));
+  obstacles=data.obstacles.map(o=>({...o,type:o.shape==='rect'?'rect':o.shape==='triangle'?'triangle':o.shape==='irregular'?'irregular':o.shape==='circle'?'circle':'circle',r:Number(o.r)||17}));
+  surfaceZones=(Array.isArray(data.surfaceZones)?data.surfaceZones:[]).map(z=>({...z,rx:(Number(z.w)||60)/2,ry:(Number(z.h)||60)/2,drag:z.kind==='oil'?1.001:z.kind==='sand'?.94:.987}));
+  finish={...route[route.length-1]};
+  stageLoaded=true;
+  draw();
+ }catch(error){
+  console.error('Nie udało się wczytać Stage 1:',error);
+  document.getElementById('hint').textContent='BŁĄD WCZYTYWANIA PLANSZY — ODŚWIEŻ STRONĘ';
+ }
+}
 const TRACK_OUT_LIMIT=95;
 let caps=[],active=0,drag=null,moving=false,finished=false,raf=0,last=0,cam={x:110,y:620},playerCount=1,playerTypes=['human','human','human','human'],botTimer=0;
-function setup(){if(raf)cancelAnimationFrame(raf);if(botTimer)clearTimeout(botTimer);caps=Array.from({length:playerCount},(_,i)=>({slot:i,name:names[i],color:colors[i],dark:dark[i],type:playerTypes[i],x:125+i*20,y:675+i*4,vx:0,vy:0,angle:0,spin:0,done:false}));active=0;moving=finished=false;drag=null;cam={x:112,y:620};document.querySelector('.app').classList.add('playing');document.getElementById('setupScreen').hidden=true;document.getElementById('hint').textContent='DOTKNIJ KAPSEL, PRZECIĄGNIJ DO TYŁU I PUŚĆ';update();draw();if(caps[active]?.type==='bot')startBotTurn()}
+function setup(){if(!stageLoaded){document.getElementById('hint').textContent='WCZYTYWANIE PLANSZY…';return}if(raf)cancelAnimationFrame(raf);if(botTimer)clearTimeout(botTimer);caps=Array.from({length:playerCount},(_,i)=>({slot:i,name:names[i],color:colors[i],dark:dark[i],type:playerTypes[i],x:route[0].x+i*16,y:route[0].y+i*4,vx:0,vy:0,angle:0,spin:0,done:false}));active=0;moving=finished=false;drag=null;cam={x:112,y:620};document.querySelector('.app').classList.add('playing');document.getElementById('setupScreen').hidden=true;document.getElementById('hint').textContent='DOTKNIJ KAPSEL, PRZECIĄGNIJ DO TYŁU I PUŚĆ';update();draw();if(caps[active]?.type==='bot')startBotTurn()}
 function update(){document.getElementById('activeName').textContent=finished?'Wyścig zakończony':(caps[active]?.name||'—');document.getElementById('progress').textContent=caps.filter(c=>c.done).length+' / '+caps.length;document.getElementById('racers').innerHTML=caps.map((c,i)=>'<div class="racer '+(i===active&&!finished?'active':'')+'"><b style="color:'+c.color+'">● '+c.name+'</b><small>'+(c.type==='bot'?'BOT · ':'CZŁOWIEK · ')+(c.done?'META':Math.max(0,Math.round((routeProgress(c)/ (route.length-1))*100))+'% TRASY')+'</small></div>').join('')}
 function routeDistance(x,y){let best=1e9;for(let i=1;i<route.length;i++){const a=route[i-1],b=route[i],dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy)));best=Math.min(best,Math.hypot(x-(a.x+t*dx),y-(a.y+t*dy)))}return best}
 function routeProgress(c){let best=1e9,index=0;for(let i=1;i<route.length;i++){const a=route[i-1],b=route[i],dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((c.x-a.x)*dx+(c.y-a.y)*dy)/(dx*dx+dy*dy))),d=Math.hypot(c.x-(a.x+t*dx),c.y-(a.y+t*dy));if(d<best){best=d;index=i-1+t}}return index}
@@ -44,19 +39,24 @@ canvas.addEventListener('pointermove',e=>{if(!drag)return;drag=pos(e);const c=ca
 canvas.addEventListener('pointerup',()=>{if(!drag)return;const c=caps[active],dx=c.x-drag.x,dy=c.y-drag.y,len=Math.hypot(dx,dy);drag=null;if(len>8){c.vx=dx/len*Math.min(17,len*.105);c.vy=dy/len*Math.min(17,len*.105);c.spin=(dx+dy)*.002;moving=true;last=0;document.getElementById('hint').textContent='KAPSEL W RUCHU!';raf=requestAnimationFrame(tick)}else draw();document.getElementById('power').textContent='—';document.getElementById('meter').style.width='0%'});
 function startBotTurn(){if(finished||moving||caps[active]?.type!=='bot')return;document.getElementById('hint').textContent='BOT WYKONUJE RUCH…';botTimer=setTimeout(()=>{if(finished||moving||caps[active]?.type!=='bot')return;const c=caps[active],p=routeProgress(c),target=route[Math.min(route.length-1,Math.floor(p)+2)],dx=target.x-c.x,dy=target.y-c.y,len=Math.hypot(dx,dy)||1,power=7.5+Math.random()*3;c.vx=dx/len*power;c.vy=dy/len*power;c.spin=(dx-dy)*.0015;moving=true;last=0;document.getElementById('hint').textContent='BOT: '+c.name.toUpperCase();raf=requestAnimationFrame(tick)},650)}
 function collideCaps(){for(let i=0;i<caps.length;i++)for(let j=i+1;j<caps.length;j++){const a=caps[i],b=caps[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=R*2;if(!d||d>=min)continue;const nx=dx/d,ny=dy/d,over=min-d;a.x-=nx*over*.5;a.y-=ny*over*.5;b.x+=nx*over*.5;b.y+=ny*over*.5;const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){const impulse=-1.55*rv*.5;a.vx-=impulse*nx;a.vy-=impulse*ny;b.vx+=impulse*nx;b.vy+=impulse*ny;a.spin-=impulse*.002;b.spin+=impulse*.002}}}
+function rotatePoint(x,y,a){const c=Math.cos(a),s=Math.sin(a);return{x:x*c-y*s,y:x*s+y*c}}
+function pointInPolygon(x,y,pts){let inside=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))inside=!inside}return inside}
 function resolveObstacles(c){
  for(const o of obstacles){
-  let nx=0,ny=0,penetration=0;
-  if(o.type==='rect'){
-   const qx=Math.max(o.x-o.w/2,Math.min(c.x,o.x+o.w/2)),qy=Math.max(o.y-o.h/2,Math.min(c.y,o.y+o.h/2));
-   const dx=c.x-qx,dy=c.y-qy,d=Math.hypot(dx,dy);
-   if(d<R&&d>0){nx=dx/d;ny=dy/d;penetration=R-d}
-   else if(d===0){const left=Math.abs(c.x-(o.x-o.w/2)),right=Math.abs(o.x+o.w/2-c.x),top=Math.abs(c.y-(o.y-o.h/2)),bottom=Math.abs(o.y+o.h/2-c.y),m=Math.min(left,right,top,bottom);if(m===left){nx=-1;penetration=R+left}else if(m===right){nx=1;penetration=R+right}else if(m===top){ny=-1;penetration=R+top}else{ny=1;penetration=R+bottom}}
-  }else{const dx=c.x-o.x,dy=c.y-o.y,d=Math.hypot(dx,dy),min=R+o.r;if(d<min){if(d>0){nx=dx/d;ny=dy/d}else{nx=1;ny=0}penetration=min-d}}
-  if(penetration>0){c.x+=nx*(penetration+.15);c.y+=ny*(penetration+.15);const dot=c.vx*nx+c.vy*ny;if(dot<0){const impulse=1.22*dot;c.vx-=impulse*nx;c.vy-=impulse*ny;c.spin+=dot*.0025}}
+  const ang=-(Number(o.rotation)||0)*Math.PI/180,local=rotatePoint(c.x-o.x,c.y-o.y,ang);
+  let pts=null;
+  if(o.type==='triangle')pts=[[-.5,-.5],[.5,.5],[-.5,.5]].map(p=>[p[0]*(o.w||30),p[1]*(o.h||30)]);
+  else if(o.type==='irregular'&&Array.isArray(o.points))pts=o.points.map(p=>[p[0]*(o.w||40),p[1]*(o.h||40)]);
+  else if(o.type==='rect')pts=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(p=>[p[0]*(o.w||40),p[1]*(o.h||30)]);
+  if(!pts){const d=Math.hypot(local.x,local.y),min=R+(o.r||17);if(d<min){const n=d?{x:local.x/d,y:local.y/d}:{x:1,y:0},world=rotatePoint(n.x,n.y,-ang),push=min-d;c.x+=world.x*(push+.15);c.y+=world.y*(push+.15);const dot=c.vx*world.x+c.vy*world.y;if(dot<0){const impulse=1.22*dot;c.vx-=impulse*world.x;c.vy-=impulse*world.y;c.spin+=dot*.0025}}continue}
+  let best=null,bestD=Infinity,inside=pointInPolygon(local.x,local.y,pts);
+  for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((local.x-a[0])*dx+(local.y-a[1])*dy)/(dx*dx+dy*dy||1))),qx=a[0]+t*dx,qy=a[1]+t*dy,ex=local.x-qx,ey=local.y-qy,d=Math.hypot(ex,ey);if(d<bestD){bestD=d;best={x:ex,y:ey}}}
+  if(inside||bestD<R){let nx,ny,push;if(bestD>0){nx=best.x/bestD;ny=best.y/bestD;push=inside?R+bestD:R-bestD}else{nx=0;ny=-1;push=R}
+   const world=rotatePoint(nx,ny,-ang);c.x+=world.x*(push+.15);c.y+=world.y*(push+.15);const dot=c.vx*world.x+c.vy*world.y;if(dot<0){const impulse=1.22*dot;c.vx-=impulse*world.x;c.vy-=impulse*world.y;c.spin+=dot*.0025}
+  }
  }
 }
-function surfaceDrag(c){let drag=.987;for(const z of surfaceZones){const q=((c.x-z.x)/z.rx)**2+((c.y-z.y)/z.ry)**2;if(q<1)drag=Math.min(drag,z.drag)}return drag}
+function surfaceDrag(c){let drag=.987;for(const z of surfaceZones){const a=-(Number(z.rotation)||0)*Math.PI/180,p=rotatePoint(c.x-z.x,c.y-z.y,a);let inside=false;if(z.shape==='irregular'&&Array.isArray(z.points)){inside=pointInPolygon(p.x,p.y,z.points.map(v=>[v[0]*(z.w||60),v[1]*(z.h||60)]))}else if(z.shape==='rect'){inside=Math.abs(p.x)<(z.w||60)/2&&Math.abs(p.y)<(z.h||60)/2}else{inside=(p.x/(z.rx||30))**2+(p.y/(z.ry||30))**2<1}if(inside)drag=Math.min(drag,z.drag)}return drag}
 function sendToStart(c){c.x=route[0].x;c.y=route[0].y;c.vx=c.vy=c.spin=0;c.angle=0;document.getElementById('hint').textContent='POZA TOREM! POWRÓT NA START';}
 function tick(t){const dt=Math.min((t-(last||t))/16.67,2);last=t;let still=false;for(const c of caps){if(c.done)continue;const speed=Math.hypot(c.vx,c.vy);if(speed>.085){still=true;c.x+=c.vx*dt;c.y+=c.vy*dt;c.angle+=c.spin*dt;c.spin*=Math.pow(.985,dt);const fr=surfaceDrag(c);c.vx*=Math.pow(fr,dt);c.vy*=Math.pow(fr,dt);if(routeProgress(c)>route.length-3&&Math.hypot(c.x-finish.x,c.y-finish.y)<34){c.done=true;c.vx=c.vy=0}}else{c.vx=c.vy=0;c.spin*=.8}}draw();update();if(still||caps.some(c=>Math.hypot(c.vx,c.vy)>.12)){raf=requestAnimationFrame(tick);return}moving=false;if(caps.every(c=>c.done)){finished=true;document.getElementById('hint').textContent='KONIEC WYŚCIGU!';update();return}do{active=(active+1)%caps.length}while(caps[active].done);update();if(!document.getElementById('hint').textContent.includes('POWRÓT NA START'))document.getElementById('hint').textContent='RUCH: '+caps[active].name.toUpperCase()+' — PSTRYKNIJ KAPSEL';focusActive();if(caps[active]?.type==='bot')startBotTurn()}
 function showSetup(){if(raf)cancelAnimationFrame(raf);if(botTimer)clearTimeout(botTimer);moving=false;drag=null;document.querySelector('.app').classList.remove('playing');document.getElementById('setupScreen').hidden=false;document.getElementById('hint').textContent='WYBIERZ GRACZY I ROZPOCZNIJ';draw()}
@@ -65,5 +65,5 @@ document.querySelectorAll('.count-option').forEach(b=>b.addEventListener('click'
 async function requestLandscape(){try{if(screen.orientation?.lock)await screen.orientation.lock('landscape')}catch(e){}}
 document.addEventListener('click',e=>{if(e.target.closest('#game,#reset'))requestLandscape()},{passive:true});
 function resize(){const dpr=Math.min(window.devicePixelRatio||1,2),r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);draw()}
-window.addEventListener('resize',resize);window.addEventListener('orientationchange',()=>setTimeout(resize,180));trackImg.onload=()=>draw();resize();requestLandscape();
+window.addEventListener('resize',resize);window.addEventListener('orientationchange',()=>setTimeout(resize,180));trackImg.onload=()=>draw();resize();loadStage();requestLandscape();
 })();
