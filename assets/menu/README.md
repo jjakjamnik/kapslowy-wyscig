@@ -1,5 +1,6 @@
-# Menu gry
+# Grafiki menu
 
-Folder na grafiki ekranu startowego i pozostałych ekranów menu gry Kapslowy Wyścig.
+- `main_menu.jpeg` — tło menu głównego.
+- `icon.jpeg` — ikona aplikacji i favicon.
 
-Tutaj dodaj grafikę ekranu głównego, np. `menu_glowne.png`.
+Pliki są używane przez `index.html` oraz `manifest.webmanifest`. Zachowuj aktualne nazwy i ścieżki, chyba że równocześnie aktualizujesz odwołania w kodzie.
