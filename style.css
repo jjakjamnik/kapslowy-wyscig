@@ -61,3 +61,8 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
 
 /* Zawsze pionowa lista graczy, również na krótkich ekranach poziomych */
 .player-slots{display:grid;grid-template-columns:1fr!important}
+
+
+/* Tło ekranu wyboru graczy – ilustracja planszy menu */
+.setup-screen{background:linear-gradient(90deg,#101a16a8,#101a1678),url('assets/menu/wybor-gracza.jpeg') center center/cover no-repeat;backdrop-filter:none}
+.setup-card{background:linear-gradient(145deg,#24382de8,#111d18e8);border:1px solid #d9c79b99;box-shadow:0 18px 60px #000b}
