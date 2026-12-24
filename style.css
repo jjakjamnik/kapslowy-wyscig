@@ -485,3 +485,8 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
   background-repeat:no-repeat!important;
   background-attachment:scroll!important;
 }
+
+
+/* POZIOM TRUDNOŚCI BOTÓW */
+.player-table .bot-difficulty{display:block;width:100%;margin-top:5px;padding:7px 6px;box-sizing:border-box;color:#34291f;background:#f2dfb8;border:1px solid #a68a60;border-radius:3px;font:9px 'DM Mono';font-weight:700;}
+.player-table .bot-difficulty[hidden]{display:none!important}
