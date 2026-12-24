@@ -39,13 +39,13 @@ function routeProgress(c){
  return index
 }
 function screenPoint(e){const r=canvas.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*W,sy=(e.clientY-r.top)/r.height*H,zoom=3.0;return{x:(sx-W/2)/zoom+cam.x,y:(sy-H/2)/zoom+cam.y}}
-const capImg=new Image();capImg.src='KAPSEL-final.png?v=1';
+const capImg=new Image();capImg.onload=()=>draw();capImg.onerror=()=>console.error('Nie udało się załadować KAPSEL-final.png');capImg.src='KAPSEL-final.png?v=2';
 function drawCap(c,i){
  ctx.save();ctx.translate(c.x,c.y);ctx.scale(1/3,1/3);ctx.rotate(c.angle);
  ctx.fillStyle='#10191588';ctx.beginPath();ctx.ellipse(5,9,29,21,0,0,Math.PI*2);ctx.fill();
  if(capImg.complete&&capImg.naturalWidth){
-  ctx.drawImage(capImg,-28,-28,56,56);
-  ctx.save();ctx.globalCompositeOperation='source-atop';ctx.globalAlpha=.76;ctx.fillStyle=c.color;ctx.beginPath();ctx.arc(0,0,19.5,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.drawImage(capImg,-34,-34,68,68);
+  ctx.save();ctx.globalCompositeOperation='source-atop';ctx.globalAlpha=.76;ctx.fillStyle=c.color;ctx.beginPath();ctx.arc(0,0,22,0,Math.PI*2);ctx.fill();ctx.restore();
  }else{
   let metal=ctx.createRadialGradient(-10,-12,2,0,0,31);metal.addColorStop(0,'#fff');metal.addColorStop(.3,'#bfc4bc');metal.addColorStop(.65,'#737d78');metal.addColorStop(.85,'#e1e2d6');metal.addColorStop(1,'#434d49');ctx.fillStyle=metal;ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.fill();
   for(let k=0;k<28;k++){let a=k*Math.PI*2/28;ctx.strokeStyle=k%2?'#59635f':'#f3f1e8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(Math.cos(a)*23,Math.sin(a)*23);ctx.lineTo(Math.cos(a)*27,Math.sin(a)*27);ctx.stroke()}
