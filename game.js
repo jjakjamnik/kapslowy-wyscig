@@ -7,7 +7,7 @@ const trackImg=new Image();trackImg.src='STAGE1_final.jpeg?v=1';
 let route=[],routeBranches=[],obstacles=[],surfaceZones=[],routeHalfWidth=49,stageLoaded=false;
 async function loadStage(){
  try{
-  const response=await fetch('assets/edytor/stage1_preview.json',{cache:'no-store'});
+  const response=await fetch('STAGE1_final.json',{cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();
   if(!Array.isArray(data.route)||data.route.length<2||!Array.isArray(data.obstacles))throw new Error('Nieprawidłowy plik trasy');
