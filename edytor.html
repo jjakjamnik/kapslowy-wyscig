@@ -60,7 +60,11 @@ let data=clone(base),mode='route',selected=-1,drag=null,addObstacle=false,histor
 function clone(v){return JSON.parse(JSON.stringify(v))}
 function snap(){history.push(clone(data));if(history.length>40)history.shift()}
 function say(t){document.getElementById('notice').textContent=t}
-function applyZoom(){canvas.style.width=(W*scale)+'px';canvas.style.height=(H*scale)+'px';draw()}\nfunction resize(){const box=canvas.parentElement;fitScale=Math.min(box.clientWidth/W,box.clientHeight/H);scale=fitScale;applyZoom()}\nfunction zoom(factor){scale=Math.max(fitScale*.5,Math.min(fitScale*3,scale*factor));applyZoom();say('Powiększenie: '+Math.round(scale/fitScale*100)+'% względem dopasowania.')}\ndocument.getElementById('zoomIn').onclick=()=>zoom(1.2);\ndocument.getElementById('zoomOut').onclick=()=>zoom(1/1.2);
+function applyZoom(){canvas.style.width=(W*scale)+'px';canvas.style.height=(H*scale)+'px';draw()}
+function resize(){const box=canvas.parentElement;fitScale=Math.min(box.clientWidth/W,box.clientHeight/H);scale=fitScale;applyZoom()}
+function zoom(factor){scale=Math.max(fitScale*.5,Math.min(fitScale*3,scale*factor));applyZoom();say('Powiększenie: '+Math.round(scale/fitScale*100)+'% względem dopasowania.')}
+document.getElementById('zoomIn').onclick=()=>zoom(1.2);
+document.getElementById('zoomOut').onclick=()=>zoom(1/1.2);
 function xy(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
 function nearest(p,arr,limit){let best=-1,dist=limit;arr.forEach((v,i)=>{const d=Math.hypot(p.x-v.x,p.y-v.y);if(d<dist){best=i;dist=d}});return best}
 function draw(){ctx.clearRect(0,0,W,H);if(image.complete&&image.naturalWidth)ctx.drawImage(image,0,0,W,H);else{ctx.fillStyle='#56634f';ctx.fillRect(0,0,W,H);ctx.fillStyle='white';ctx.fillText('Ładowanie planszy…',30,40)}
@@ -87,7 +91,8 @@ document.getElementById('load').onclick=()=>document.getElementById('fileInput')
 document.getElementById('fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.route)||!Array.isArray(d.obstacles))throw Error('Nieprawidłowy plik');snap();data=d;selected=-1;document.getElementById('trackWidth').value=data.trackWidth||24;draw();say('Wczytano geometrię z pliku.')}catch(err){say('Nie udało się wczytać pliku JSON.')}e.target.value=''};
 document.getElementById('undo').onclick=()=>{if(!history.length)return say('Brak zmian do cofnięcia.');data=history.pop();document.getElementById('trackWidth').value=data.trackWidth;selected=-1;draw();say('Cofnięto ostatnią zmianę.')};
 document.getElementById('reset').onclick=()=>{if(!confirm('Przywrócić początkowe punkty i przeszkody?'))return;snap();data=clone(base);document.getElementById('trackWidth').value=data.trackWidth;selected=-1;draw();say('Przywrócono geometrię bazową.')};
-document.getElementById('fit').onclick=()=>{resize();say('Plansza dopasowana do okna.');};\ncanvas.parentElement.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoom(e.deltaY<0?1.1:1/1.1)}},{passive:false});
+document.getElementById('fit').onclick=()=>{resize();say('Plansza dopasowana do okna.');};
+canvas.parentElement.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoom(e.deltaY<0?1.1:1/1.1)}},{passive:false});
 image.onload=draw;window.addEventListener('resize',resize);document.getElementById('trackWidth').value=data.trackWidth;resize();
 })();
 </script>
