@@ -151,9 +151,13 @@ document.querySelectorAll('.count-option').forEach(b=>b.addEventListener('click'
 const mainMenu=document.getElementById('mainMenu'),menuNotice=document.getElementById('menuNotice');
 let menuNoticeTimer=0;
 function showMenuNotice(message){menuNotice.textContent=message;menuNotice.classList.add('visible');clearTimeout(menuNoticeTimer);menuNoticeTimer=setTimeout(()=>menuNotice.classList.remove('visible'),2400)}
-document.getElementById('menuPlay').addEventListener('click',()=>{mainMenu.hidden=true;document.getElementById('setupScreen').hidden=false;document.getElementById('hint').textContent='WYBIERZ GRACZY I ROZPOCZNIJ';requestLandscape()});
-document.getElementById('menuCustomize').addEventListener('click',()=>{mainMenu.hidden=true;document.getElementById('setupScreen').hidden=false;document.getElementById('hint').textContent='WYBIERZ WZÓR KAPSLI DLA GRACZY';requestLandscape()});
-document.getElementById('menuTracks').addEventListener('click',()=>showMenuNotice('WYBÓR PLANSZY — JUŻ WKRÓTCE'));
+function showTrackSelect(){mainMenu.hidden=true;document.getElementById('setupScreen').hidden=true;document.getElementById('trackSelectScreen').hidden=false;requestLandscape()}
+document.getElementById('menuPlay').addEventListener('click',showTrackSelect);
+document.getElementById('menuTracks').addEventListener('click',showTrackSelect);
+let selectedTrack=1;
+document.querySelectorAll('.track-option').forEach(option=>option.addEventListener('click',()=>{const id=Number(option.dataset.track);if(id!==1){showMenuNotice('PLANSZA 2 — JUŻ WKRÓTCE');return}selectedTrack=id;document.querySelectorAll('.track-option').forEach(item=>item.classList.toggle('selected',item===option))}));
+document.getElementById('trackContinue').addEventListener('click',()=>{if(selectedTrack!==1){showMenuNotice('TA PLANSZA NIE JEST JESZCZE GOTOWA');return}document.getElementById('trackSelectScreen').hidden=true;document.getElementById('setupScreen').hidden=false;document.getElementById('hint').textContent='WYBIERZ GRACZY I ROZPOCZNIJ'});
+document.getElementById('trackBack').addEventListener('click',()=>{document.getElementById('trackSelectScreen').hidden=true;mainMenu.hidden=false});
 document.getElementById('menuSettings').addEventListener('click',()=>showMenuNotice('USTAWIENIA — JUŻ WKRÓTCE'));
 chooseCount(1);drawSetupPreviews();
 async function requestLandscape(){try{if(screen.orientation?.lock)await screen.orientation.lock('landscape')}catch(e){}}
