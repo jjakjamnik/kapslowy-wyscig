@@ -39,7 +39,26 @@ function routeProgress(c){
  return index
 }
 function screenPoint(e){const r=canvas.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*W,sy=(e.clientY-r.top)/r.height*H,zoom=3.0;return{x:(sx-W/2)/zoom+cam.x,y:(sy-H/2)/zoom+cam.y}}
-const capImg=new Image();capImg.onload=()=>draw();capImg.onerror=()=>console.error('Nie udało się załadować KAPSEL-final.png');capImg.src='KAPSEL-final.png?v=2';
+const capImg=new Image();
+function drawSetupPreviews(){
+ document.querySelectorAll('.player-slot').forEach(row=>{
+  const preview=row.querySelector('.cap-preview'),picker=row.querySelector('.player-color');
+  if(!preview||!picker)return;
+  const pctx=preview.getContext('2d'),color=picker.value;
+  pctx.clearRect(0,0,72,72);
+  if(capImg.complete&&capImg.naturalWidth){
+   pctx.drawImage(capImg,2,2,68,68);
+   pctx.save();pctx.globalCompositeOperation='source-atop';pctx.globalAlpha=.76;pctx.fillStyle=color;pctx.beginPath();pctx.arc(36,36,22,0,Math.PI*2);pctx.fill();pctx.restore();
+  }else{
+   const g=pctx.createRadialGradient(25,23,2,36,36,31);g.addColorStop(0,'#fff');g.addColorStop(.35,color);g.addColorStop(1,'#343b34');
+   pctx.fillStyle=g;pctx.beginPath();pctx.arc(36,36,29,0,Math.PI*2);pctx.fill();
+   pctx.strokeStyle='#e8dfc7';pctx.lineWidth=3;pctx.stroke();
+  }
+ });
+}
+capImg.onload=()=>{draw();drawSetupPreviews()};
+capImg.onerror=()=>console.error('Nie udało się załadować KAPSEL-final.png');
+capImg.src='KAPSEL-final.png?v=2';
 function drawCap(c,i){
  ctx.save();ctx.translate(c.x,c.y);ctx.scale(1/3,1/3);ctx.rotate(c.angle);
  ctx.fillStyle='#10191588';ctx.beginPath();ctx.ellipse(5,9,29,21,0,0,Math.PI*2);ctx.fill();
@@ -92,7 +111,7 @@ function eliminateCaps(c){c.eliminated=true;c.done=true;c.vx=c.vy=c.spin=0;c.las
 function tick(t){const dt=Math.min((t-(last||t))/16.67,2);last=t;let still=false;for(const c of caps){if(c.done)continue;const speed=Math.hypot(c.vx,c.vy);if(speed>.085){still=true;c.x+=c.vx*dt;c.y+=c.vy*dt;resolveObstacles(c);if(c.lastHitAt&&performance.now()-c.lastHitAt>5000){c.lastHitBy=null;c.lastHitAt=0;}c.angle+=c.spin*dt;c.spin*=Math.pow(.985,dt);const fr=surfaceDrag(c);c.vx*=Math.pow(fr,dt);c.vy*=Math.pow(fr,dt);if(routeProgress(c)>route.length-3&&Math.hypot(c.x-finish.x,c.y-finish.y)<34){c.done=true;c.vx=c.vy=0}}else{c.vx=c.vy=0;c.spin*=.8}}collideCaps();for(const c of caps){if(c.done)continue;if(routeDistance(c.x,c.y)>R+0.5){sendToStart(c)}}draw();update();if(still||caps.some(c=>Math.hypot(c.vx,c.vy)>.12)){raf=requestAnimationFrame(tick);return}moving=false;if(caps.every(c=>c.done)){finished=true;document.getElementById('hint').textContent='KONIEC WYŚCIGU!';update();return}do{active=(active+1)%caps.length}while(caps[active].done);update();if(!document.getElementById('hint').textContent.includes('POWRÓT NA START'))document.getElementById('hint').textContent='RUCH: '+caps[active].name.toUpperCase()+' — PSTRYKNIJ KAPSEL';focusActive();if(caps[active]?.type==='bot')startBotTurn()}
 function showSetup(){if(raf)cancelAnimationFrame(raf);if(botTimer)clearTimeout(botTimer);moving=false;drag=null;document.querySelector('.app').classList.remove('playing');document.getElementById('setupScreen').hidden=false;document.getElementById('hint').textContent='WYBIERZ GRACZY I ROZPOCZNIJ';draw()}
 function chooseCount(n){playerCount=n;document.querySelectorAll('.count-option').forEach(b=>b.classList.toggle('selected',Number(b.dataset.count)===n));document.querySelectorAll('.player-slot').forEach((row,i)=>row.hidden=i>=n)}
-document.querySelectorAll('.count-option').forEach(b=>b.addEventListener('click',()=>chooseCount(Number(b.dataset.count))));document.getElementById('startRace').addEventListener('click',()=>{const rows=[...document.querySelectorAll('.player-slot')];playerTypes=rows.map(row=>row.querySelector('.player-type').value);playerNames=rows.map((row,i)=>row.querySelector('.player-name').value.trim()||('Gracz '+(i+1)));playerColors=rows.map((row,i)=>row.querySelector('.player-color').value||colors[i]);unlockEliminationSound();setup()});document.getElementById('reset').addEventListener('click',showSetup);
+document.querySelectorAll('.count-option').forEach(b=>b.addEventListener('click',()=>chooseCount(Number(b.dataset.count))));document.querySelectorAll('.player-color').forEach(p=>p.addEventListener('change',drawSetupPreviews));document.getElementById('startRace').addEventListener('click',()=>{const rows=[...document.querySelectorAll('.player-slot')];playerTypes=rows.map(row=>row.querySelector('.player-type').value);playerNames=rows.map((row,i)=>row.querySelector('.player-name').value.trim()||('Gracz '+(i+1)));playerColors=rows.map((row,i)=>row.querySelector('.player-color').value||colors[i]);unlockEliminationSound();setup()});document.getElementById('reset').addEventListener('click',showSetup);
 const mainMenu=document.getElementById('mainMenu'),menuNotice=document.getElementById('menuNotice');
 let menuNoticeTimer=0;
 function showMenuNotice(message){menuNotice.textContent=message;menuNotice.classList.add('visible');clearTimeout(menuNoticeTimer);menuNoticeTimer=setTimeout(()=>menuNotice.classList.remove('visible'),2400)}
@@ -100,7 +119,7 @@ document.getElementById('menuPlay').addEventListener('click',()=>{mainMenu.hidde
 document.getElementById('menuCustomize').addEventListener('click',()=>showMenuNotice('WARSZTAT KAPSLI — JUŻ WKRÓTCE'));
 document.getElementById('menuTracks').addEventListener('click',()=>showMenuNotice('WYBÓR PLANSZY — JUŻ WKRÓTCE'));
 document.getElementById('menuSettings').addEventListener('click',()=>showMenuNotice('USTAWIENIA — JUŻ WKRÓTCE'));
-chooseCount(1);
+chooseCount(1);drawSetupPreviews();
 async function requestLandscape(){try{if(screen.orientation?.lock)await screen.orientation.lock('landscape')}catch(e){}}
 document.addEventListener('click',e=>{if(e.target.closest('#game,#reset'))requestLandscape()},{passive:true});
 function resize(){const dpr=Math.min(window.devicePixelRatio||1,2),r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);draw()}
