@@ -222,7 +222,7 @@ function resolveObstacles(c){
   }
  }
 }
-function surfaceDrag(c){let drag=.987;for(const z of surfaceZones){const a=-(Number(z.rotation)||0)*Math.PI/180,p=rotatePoint(c.x-z.x,c.y-z.y,a);let inside=false;if(z.shape==='irregular'&&Array.isArray(z.points)){inside=pointInPolygon(p.x,p.y,z.points.map(v=>[v[0]*(z.w||60),v[1]*(z.h||60)]))}else if(z.shape==='rect'){inside=Math.abs(p.x)<(z.w||60)/2&&Math.abs(p.y)<(z.h||60)/2}else{inside=(p.x/(z.rx||30))**2+(p.y/(z.ry||30))**2<1}if(inside)drag=Math.min(drag,z.drag)}return drag}
+function surfaceDrag(c){let drag=.987;for(const z of surfaceZones){const a=-(Number(z.rotation)||0)*Math.PI/180,p=rotatePoint(c.x-z.x,c.y-z.y,a);let inside=false;if(z.shape==='irregular'&&Array.isArray(z.points)){inside=pointInPolygon(p.x,p.y,z.points.map(v=>[v[0]*(z.w||60),v[1]*(z.h||60)]))}else if(z.shape==='rect'){inside=Math.abs(p.x)<(z.w||60)/2&&Math.abs(p.y)<(z.h||40)/2}else{inside=(p.x/(z.rx||30))**2+(p.y/(z.ry||30))**2<1}if(inside){const multiplier=Math.max(.2,Math.min(2,Number(z.speedMultiplier)||1));const zoneDrag=Number.isFinite(Number(z.drag))?Number(z.drag):Math.pow(.987,1/multiplier);drag=Math.min(drag,zoneDrag)}}return drag}
 function sendToStart(c){c.x=Number.isFinite(c.startX)?c.startX:route[0].x;c.y=Number.isFinite(c.startY)?c.startY:route[0].y;c.vx=c.vy=c.spin=0;c.angle=0;c.lastHitBy=null;c.lastHitAt=0;document.getElementById('hint').textContent='POZA TOREM! POWRÓT NA START';}
 const menuMusic=new Audio('music/menu-music.mp3');
 menuMusic.loop=true;menuMusic.preload='auto';menuMusic.volume=0.42;
