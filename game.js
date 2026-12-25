@@ -260,6 +260,9 @@ document.getElementById('trackBack').addEventListener('click',()=>{document.getE
 document.getElementById('setupBack').addEventListener('click',()=>{document.getElementById('setupScreen').hidden=true;mainMenu.hidden=false;startMenuMusic()});
 document.getElementById('menuSettings').addEventListener('click',()=>{startMenuMusic();showMenuNotice('USTAWIENIA — JUŻ WKRÓTCE')});
 chooseCount(1);drawSetupPreviews();
+document.addEventListener('pointerdown',startMenuMusic,{once:true});
+document.addEventListener('keydown',startMenuMusic,{once:true});
+startMenuMusic();
 async function requestLandscape(){try{if(screen.orientation?.lock)await screen.orientation.lock('landscape')}catch(e){}}
 document.addEventListener('click',e=>{if(e.target.closest('#game,#reset'))requestLandscape()},{passive:true});
 function resize(){const dpr=Math.min(window.devicePixelRatio||1,2),r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);draw()}
