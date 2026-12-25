@@ -535,3 +535,15 @@ header{display:none!important}
  .racers{left:max(8px,env(safe-area-inset-left));right:138px;bottom:max(5px,env(safe-area-inset-bottom));gap:5px}
  .racer.active{transform:translateY(-3px) scale(1.02)}
 }
+
+
+/* Logo Eurosport w prawym górnym rogu HUD wyścigu */
+.eurosport-logo{
+ position:absolute;z-index:7;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));
+ display:block;width:clamp(112px,16vw,205px);height:auto;max-height:22vh;object-fit:contain;
+ pointer-events:none;user-select:none;-webkit-user-drag:none;
+ filter:drop-shadow(0 3px 7px #0008);
+}
+@media(max-height:430px) and (orientation:landscape){
+ .eurosport-logo{top:max(7px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:clamp(95px,14vw,155px);max-height:18vh}
+}
