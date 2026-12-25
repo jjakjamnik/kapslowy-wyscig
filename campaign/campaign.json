@@ -18,7 +18,7 @@
       "order": 2,
       "title": "STÓŁ BILARDOWY",
       "status": "ready",
-      "geometry": "campaign/tracks/02/stage02.json",
+      "geometry": "campaign/tracks/02/NAJNOWSZY02.json",
       "background": "campaign/tracks/02/STAGE02_final.jpeg"
     },
     {
