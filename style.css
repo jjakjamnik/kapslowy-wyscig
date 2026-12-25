@@ -490,3 +490,48 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
 /* POZIOM TRUDNOŚCI BOTÓW */
 .player-table .bot-difficulty{display:block;width:100%;margin-top:5px;padding:7px 6px;box-sizing:border-box;color:#34291f;background:#f2dfb8;border:1px solid #a68a60;border-radius:3px;font:9px 'DM Mono';font-weight:700;}
 .player-table .bot-difficulty[hidden]{display:none!important}
+
+
+/* HUD: czysty ekran wyścigu pod branding Eurosport */
+header{display:none!important}
+.bar{display:none!important}
+.new-race-button{
+ position:absolute;z-index:8;right:max(12px,env(safe-area-inset-right));
+ bottom:max(10px,env(safe-area-inset-bottom));top:auto;
+ min-width:138px;padding:10px 13px;
+ color:#f8f2df;background:#263a31eF;
+ border:1px solid #c8ed8c;border-radius:5px;
+ box-shadow:0 3px 14px #0008;
+ font:700 10px 'DM Mono';letter-spacing:.5px;
+}
+.new-race-button:hover,.new-race-button:focus-visible{
+ background:#c8ed8c;color:#17231f;outline:2px solid #fff4d8;outline-offset:2px;
+}
+.racers{
+ left:max(12px,env(safe-area-inset-left));right:165px;
+ width:auto;max-width:none;transform:none;
+ gap:8px;overflow:visible;
+}
+.racer{position:relative;transition:background .18s,border-color .18s,box-shadow .18s,transform .18s}
+.racer.active{
+ z-index:1;
+ background:linear-gradient(145deg,#f3e7c9,#c8ed8c);
+ border:2px solid #f5b544;
+ box-shadow:0 0 0 2px #f5b54466,0 0 18px #f5b544aa,0 4px 14px #0009;
+ transform:translateY(-5px) scale(1.035);
+}
+.racer.active b{color:#17231f!important;text-shadow:0 1px #fff8}
+.racer.active small{color:#354b35;font-weight:700}
+.racer.active:after{
+ content:'TERAZ GRA';
+ position:absolute;right:5px;top:-9px;
+ padding:2px 5px;border-radius:3px;
+ background:#f5b544;color:#302316;
+ font:700 7px 'DM Mono';letter-spacing:.5px;
+ box-shadow:0 2px 5px #0005;
+}
+@media(max-height:430px) and (orientation:landscape){
+ .new-race-button{right:max(8px,env(safe-area-inset-right));bottom:max(5px,env(safe-area-inset-bottom));padding:7px 9px;min-width:120px;font-size:8px}
+ .racers{left:max(8px,env(safe-area-inset-left));right:138px;bottom:max(5px,env(safe-area-inset-bottom));gap:5px}
+ .racer.active{transform:translateY(-3px) scale(1.02)}
+}
