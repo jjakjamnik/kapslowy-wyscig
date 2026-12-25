@@ -2,12 +2,14 @@
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const W=1344,H=768,R=8;let finish={x:930,y:405};
 const names=['Czerwona Błyskawica','Złoty Orzeł','Niebieski Meteor','Zielona Żaba'],colors=['#d94c3e','#d6a53c','#367fbd','#45966a'],dark=['#7d211e','#805c1e','#17446d','#205b3b'],labels=['BŁYSK','ORZEŁ','METEOR','ŻABA'];
-const trackImg=new Image();trackImg.src='STAGE1_final.jpeg?v=1';
+const trackImg=new Image();trackImg.src='STAGE1_final.jpeg?v=1';let currentTrackId=1;const stageFiles={1:{background:'STAGE1_final.jpeg',geometry:'STAGE01_final.json',name:'BOISKO SZKOLNE'},2:{background:'campaign/tracks/02/STAGE02_final.jpeg',geometry:'campaign/tracks/02/STAGE02_final.json',name:'STÓŁ BILARDOWY'}};
 // Geometria Stage 1 jest wczytywana z pliku przygotowanego w edytorze.
 let route=[],routeBranches=[],obstacles=[],surfaceZones=[],routeHalfWidth=49,stageLoaded=false;
-async function loadStage(){
+async function loadStage(trackId=1){
  try{
-  const response=await fetch('STAGE01_final.json',{cache:'no-store'});
+  const stage=stageFiles[trackId]||stageFiles[1];currentTrackId=trackId;trackImg.src=stage.background+'?v=20261225-01';
+  if(!trackImg.complete||!trackImg.naturalWidth)await new Promise(resolve=>{trackImg.onload=resolve;trackImg.onerror=resolve});
+  const response=await fetch(stage.geometry,{cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();
   if(!Array.isArray(data.route)||data.route.length<2||!Array.isArray(data.obstacles))throw new Error('Nieprawidłowy plik trasy');
@@ -18,10 +20,11 @@ async function loadStage(){
   surfaceZones=(Array.isArray(data.surfaceZones)?data.surfaceZones:[]).map(z=>({...z,rx:(Number(z.w)||60)/2,ry:(Number(z.h)||60)/2,drag:z.kind==='oil'?1.001:z.kind==='earth'?.925:z.kind==='sand'?.94:.987}));
   finish={...route[route.length-1]};
   stageLoaded=true;
-  draw();
+  document.querySelector('.trackname').textContent=stage.name;
+  draw();return true;
  }catch(error){
-  console.error('Nie udało się wczytać Stage 1:',error);
-  document.getElementById('hint').textContent='BŁĄD WCZYTYWANIA PLANSZY — ODŚWIEŻ STRONĘ';
+  console.error('Nie udało się wczytać planszy '+trackId+':',error);
+  document.getElementById('hint').textContent='BŁĄD WCZYTYWANIA PLANSZY — ODŚWIEŻ STRONĘ';return false;
  }
 }
 // Powrót następuje dopiero, gdy cały okrąg kapsla minie granicę korytarza.
@@ -254,8 +257,8 @@ function showTrackSelect(){document.getElementById('setupScreen').hidden=true;do
 document.getElementById('menuPlay').addEventListener('click',showPlayerSetup);
 document.getElementById('menuTracks').addEventListener('click',showPlayerSetup);
 let selectedTrack=1;
-document.querySelectorAll('.track-option').forEach(option=>option.addEventListener('click',()=>{const id=Number(option.dataset.track);if(id!==1){showMenuNotice('PLANSZA 2 — JUŻ WKRÓTCE');return}selectedTrack=id;document.querySelectorAll('.track-option').forEach(item=>item.classList.toggle('selected',item===option))}));
-document.getElementById('trackContinue').addEventListener('click',()=>{if(selectedTrack!==1){showMenuNotice('TA PLANSZA NIE JEST JESZCZE GOTOWA');return}document.getElementById('trackSelectScreen').hidden=true;unlockEliminationSound();startStageMusic();setup()});
+document.querySelectorAll('.track-option').forEach(option=>option.addEventListener('click',()=>{selectedTrack=Number(option.dataset.track);document.querySelectorAll('.track-option').forEach(item=>item.classList.toggle('selected',item===option))}));
+document.getElementById('trackContinue').addEventListener('click',async()=>{document.getElementById('trackContinue').disabled=true;document.getElementById('trackContinue').textContent='WCZYTYWANIE PLANSZY…';const ok=await loadStage(selectedTrack);document.getElementById('trackContinue').disabled=false;document.getElementById('trackContinue').textContent='ROZPOCZNIJ WYŚCIG　▶';if(!ok){showMenuNotice('NIE UDAŁO SIĘ WCZYTAĆ PLANSZY');return}document.getElementById('trackSelectScreen').hidden=true;unlockEliminationSound();startStageMusic();setup()});
 document.getElementById('trackBack').addEventListener('click',()=>{document.getElementById('trackSelectScreen').hidden=true;document.getElementById('setupScreen').hidden=false});
 document.getElementById('setupBack').addEventListener('click',()=>{document.getElementById('setupScreen').hidden=true;mainMenu.hidden=false;startMenuMusic()});
 document.getElementById('menuSettings').addEventListener('click',()=>{startMenuMusic();showMenuNotice('USTAWIENIA — JUŻ WKRÓTCE')});
