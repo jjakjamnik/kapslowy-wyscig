@@ -231,14 +231,21 @@ function startMenuMusic(){
  catch(error){console.warn('Błąd muzyki menu:',error)}
 }
 function stopMenuMusic(){menuMusic.pause();menuMusic.currentTime=0}
-const stageMusic=new Audio('music/STAGE01_music.mp3');
-stageMusic.loop=true;stageMusic.preload='auto';stageMusic.volume=0.42;
-function startStageMusic(){
+const stageMusic={
+ 1:new Audio('music/STAGE01_music.mp3'),
+ 2:new Audio('music/STAGE02-music.mp3')
+};
+Object.values(stageMusic).forEach(music=>{music.loop=true;music.preload='auto';music.volume=0.42});
+let activeStageMusic=null;
+function startStageMusic(trackNumber=1){
  stopMenuMusic();
- try{stageMusic.currentTime=0;const playback=stageMusic.play();if(playback&&playback.catch)playback.catch(error=>console.warn('Nie udało się uruchomić muzyki planszy:',error))}
+ stopStageMusic();
+ const music=stageMusic[Number(trackNumber)]||stageMusic[1];
+ activeStageMusic=music;
+ try{music.currentTime=0;const playback=music.play();if(playback&&playback.catch)playback.catch(error=>console.warn('Nie udało się uruchomić muzyki planszy:',error))}
  catch(error){console.warn('Błąd muzyki planszy:',error)}
 }
-function stopStageMusic(){stageMusic.pause();stageMusic.currentTime=0}
+function stopStageMusic(){Object.values(stageMusic).forEach(music=>{music.pause();music.currentTime=0});activeStageMusic=null}
 const eliminationSound=new Audio('music/wnogenoge.mp3');eliminationSound.preload='auto';
 const shotSound=new Audio('music/shot.mp3');shotSound.preload='auto';shotSound.loop=false;shotSound.volume=0.4;
 function playShotSound(){try{shotSound.pause();shotSound.currentTime=0;const playback=shotSound.play();if(playback&&playback.catch)playback.catch(error=>console.warn('Nie udało się odtworzyć dźwięku pstryknięcia:',error))}catch(error){console.warn('Błąd dźwięku pstryknięcia:',error)}}
@@ -258,7 +265,7 @@ document.getElementById('menuPlay').addEventListener('click',showPlayerSetup);
 document.getElementById('menuTracks').addEventListener('click',showPlayerSetup);
 let selectedTrack=1;
 document.querySelectorAll('.track-option').forEach(option=>option.addEventListener('click',()=>{selectedTrack=Number(option.dataset.track);document.querySelectorAll('.track-option').forEach(item=>item.classList.toggle('selected',item===option))}));
-document.getElementById('trackContinue').addEventListener('click',async()=>{document.getElementById('trackContinue').disabled=true;document.getElementById('trackContinue').textContent='WCZYTYWANIE PLANSZY…';const ok=await loadStage(selectedTrack);document.getElementById('trackContinue').disabled=false;document.getElementById('trackContinue').textContent='ROZPOCZNIJ WYŚCIG　▶';if(!ok){showMenuNotice('NIE UDAŁO SIĘ WCZYTAĆ PLANSZY');return}document.getElementById('trackSelectScreen').hidden=true;unlockEliminationSound();startStageMusic();setup()});
+document.getElementById('trackContinue').addEventListener('click',async()=>{document.getElementById('trackContinue').disabled=true;document.getElementById('trackContinue').textContent='WCZYTYWANIE PLANSZY…';const ok=await loadStage(selectedTrack);document.getElementById('trackContinue').disabled=false;document.getElementById('trackContinue').textContent='ROZPOCZNIJ WYŚCIG　▶';if(!ok){showMenuNotice('NIE UDAŁO SIĘ WCZYTAĆ PLANSZY');return}document.getElementById('trackSelectScreen').hidden=true;unlockEliminationSound();startStageMusic(selectedTrack);setup()});
 document.getElementById('trackBack').addEventListener('click',()=>{document.getElementById('trackSelectScreen').hidden=true;document.getElementById('setupScreen').hidden=false});
 document.getElementById('setupBack').addEventListener('click',()=>{document.getElementById('setupScreen').hidden=true;mainMenu.hidden=false;startMenuMusic()});
 document.getElementById('menuSettings').addEventListener('click',()=>{startMenuMusic();showMenuNotice('USTAWIENIA — JUŻ WKRÓTCE')});
