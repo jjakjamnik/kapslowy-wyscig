@@ -288,8 +288,38 @@
       "rotation": 0
     },
     {
+      "x": 80,
+      "y": 80,
+      "r": 23,
+      "effect": "returnToStart"
+    },
+    {
+      "x": 670,
+      "y": 80,
+      "r": 23,
+      "effect": "returnToStart"
+    },
+    {
       "x": 1260,
-      "y": 78,
+      "y": 80,
+      "r": 23,
+      "effect": "returnToStart"
+    },
+    {
+      "x": 80,
+      "y": 690,
+      "r": 23,
+      "effect": "returnToStart"
+    },
+    {
+      "x": 670,
+      "y": 690,
+      "r": 23,
+      "effect": "returnToStart"
+    },
+    {
+      "x": 1260,
+      "y": 690,
       "r": 23,
       "effect": "returnToStart"
     }
