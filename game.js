@@ -2,7 +2,7 @@
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const W=1344,H=768,R=8;let finish={x:930,y:405};
 const names=['Czerwona Błyskawica','Złoty Orzeł','Niebieski Meteor','Zielona Żaba'],colors=['#d94c3e','#d6a53c','#367fbd','#45966a'],dark=['#7d211e','#805c1e','#17446d','#205b3b'],labels=['BŁYSK','ORZEŁ','METEOR','ŻABA'];
-const trackImg=new Image();trackImg.src='STAGE1_final.jpeg?v=1';let currentTrackId=1;const stageFiles={1:{background:'STAGE1_final.jpeg',geometry:'STAGE01_final.json',name:'BOISKO SZKOLNE'},2:{background:'campaign/tracks/02/STAGE02_final.jpeg',geometry:'campaign/tracks/02/stage02.json',name:'STÓŁ BILARDOWY'}};
+const trackImg=new Image();trackImg.src='STAGE1_final.jpeg?v=1';let currentTrackId=1;const stageFiles={1:{background:'STAGE1_final.jpeg',geometry:'STAGE01_final.json',name:'BOISKO SZKOLNE'},2:{background:'campaign/tracks/02/STAGE02_final.jpeg',geometry:'campaign/tracks/02/NAJNOWSZY02.json',name:'STÓŁ BILARDOWY'}};
 // Geometria Stage 1 jest wczytywana z pliku przygotowanego w edytorze.
 let route=[],routeBranches=[],obstacles=[],surfaceZones=[],routeHalfWidth=49,stageLoaded=false;
 async function loadStage(trackId=1){
