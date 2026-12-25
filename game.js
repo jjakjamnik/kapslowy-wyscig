@@ -221,9 +221,17 @@ function resolveObstacles(c){
 }
 function surfaceDrag(c){let drag=.987;for(const z of surfaceZones){const a=-(Number(z.rotation)||0)*Math.PI/180,p=rotatePoint(c.x-z.x,c.y-z.y,a);let inside=false;if(z.shape==='irregular'&&Array.isArray(z.points)){inside=pointInPolygon(p.x,p.y,z.points.map(v=>[v[0]*(z.w||60),v[1]*(z.h||60)]))}else if(z.shape==='rect'){inside=Math.abs(p.x)<(z.w||60)/2&&Math.abs(p.y)<(z.h||60)/2}else{inside=(p.x/(z.rx||30))**2+(p.y/(z.ry||30))**2<1}if(inside)drag=Math.min(drag,z.drag)}return drag}
 function sendToStart(c){c.x=Number.isFinite(c.startX)?c.startX:route[0].x;c.y=Number.isFinite(c.startY)?c.startY:route[0].y;c.vx=c.vy=c.spin=0;c.angle=0;c.lastHitBy=null;c.lastHitAt=0;document.getElementById('hint').textContent='POZA TOREM! POWRÓT NA START';}
+const menuMusic=new Audio('music/menu-music.mp3');
+menuMusic.loop=true;menuMusic.preload='auto';menuMusic.volume=0.42;
+function startMenuMusic(){
+ try{if(!menuMusic.paused)return;const playback=menuMusic.play();if(playback&&playback.catch)playback.catch(error=>console.warn('Nie udało się uruchomić muzyki menu:',error))}
+ catch(error){console.warn('Błąd muzyki menu:',error)}
+}
+function stopMenuMusic(){menuMusic.pause();menuMusic.currentTime=0}
 const stageMusic=new Audio('music/STAGE01_music.mp3');
 stageMusic.loop=true;stageMusic.preload='auto';stageMusic.volume=0.42;
 function startStageMusic(){
+ stopMenuMusic();
  try{stageMusic.currentTime=0;const playback=stageMusic.play();if(playback&&playback.catch)playback.catch(error=>console.warn('Nie udało się uruchomić muzyki planszy:',error))}
  catch(error){console.warn('Błąd muzyki planszy:',error)}
 }
@@ -235,13 +243,13 @@ function stopShotSound(){shotSound.pause();shotSound.currentTime=0}
 function unlockEliminationSound(){try{eliminationSound.muted=true;const p=eliminationSound.play();if(p&&p.then)p.then(()=>{eliminationSound.pause();eliminationSound.currentTime=0;eliminationSound.muted=false}).catch(()=>{eliminationSound.muted=false});}catch(e){eliminationSound.muted=false}}
 function eliminateCaps(c){c.eliminated=true;c.done=true;c.vx=c.vy=c.spin=0;c.lastHitBy=null;c.lastHitAt=0;try{eliminationSound.pause();eliminationSound.currentTime=0;eliminationSound.muted=false;const playback=eliminationSound.play();if(playback&&playback.catch)playback.catch(error=>console.warn('Nie udało się odtworzyć dźwięku zepchnięcia:',error))}catch(e){console.warn('Błąd dźwięku zepchnięcia:',e)}}
 function tick(t){const dt=Math.min((t-(last||t))/16.67,2);last=t;let still=false;for(const c of caps){if(c.done)continue;const speed=Math.hypot(c.vx,c.vy);if(speed>.085){still=true;c.x+=c.vx*dt;c.y+=c.vy*dt;resolveObstacles(c);if(c.lastHitAt&&performance.now()-c.lastHitAt>5000){c.lastHitBy=null;c.lastHitAt=0;}c.angle+=c.spin*dt;c.spin*=Math.pow(.991,dt);const fr=surfaceDrag(c);c.vx*=Math.pow(fr,dt);c.vy*=Math.pow(fr,dt);if(routeProgress(c)>route.length-3&&Math.hypot(c.x-finish.x,c.y-finish.y)<34){c.done=true;c.vx=c.vy=0}}else{c.vx=c.vy=0;c.spin*=.88}}collideCaps();for(const c of caps){if(c.done)continue;if(routeDistance(c.x,c.y)>R+0.5){sendToStart(c)}}draw();update();if(still||caps.some(c=>Math.hypot(c.vx,c.vy)>.12)){raf=requestAnimationFrame(tick);return}moving=false;stopShotSound();if(caps.every(c=>c.done)){finished=true;document.getElementById('hint').textContent='KONIEC WYŚCIGU!';update();return}do{active=(active+1)%caps.length}while(caps[active].done);update();if(!document.getElementById('hint').textContent.includes('POWRÓT NA START'))document.getElementById('hint').textContent='RUCH: '+caps[active].name.toUpperCase()+' — PSTRYKNIJ KAPSEL';focusActive();if(caps[active]?.type==='bot')startBotTurn()}
-function showSetup(){stopShotSound();stopStageMusic();if(raf)cancelAnimationFrame(raf);if(botTimer)clearTimeout(botTimer);moving=false;drag=null;document.querySelector('.app').classList.remove('playing');document.getElementById('setupScreen').hidden=false;document.getElementById('hint').textContent='WYBIERZ GRACZY, A POTEM PLANSZĘ';document.getElementById('trackSelectScreen').hidden=true;mainMenu.hidden=true;draw()}
+function showSetup(){stopShotSound();stopStageMusic();startMenuMusic();if(raf)cancelAnimationFrame(raf);if(botTimer)clearTimeout(botTimer);moving=false;drag=null;document.querySelector('.app').classList.remove('playing');document.getElementById('setupScreen').hidden=false;document.getElementById('hint').textContent='WYBIERZ GRACZY, A POTEM PLANSZĘ';document.getElementById('trackSelectScreen').hidden=true;mainMenu.hidden=true;draw()}
 function chooseCount(n){playerCount=n;document.querySelectorAll('.count-option').forEach(b=>b.classList.toggle('selected',Number(b.dataset.count)===n));document.querySelectorAll('.player-slot').forEach((row,i)=>row.hidden=i>=n)}
 document.querySelectorAll('.count-option').forEach(b=>b.addEventListener('click',()=>chooseCount(Number(b.dataset.count))));document.querySelectorAll('.player-color,.player-skin').forEach(p=>p.addEventListener('change',drawSetupPreviews));function syncBotDifficulty(row){const type=row.querySelector('.player-type'),level=row.querySelector('.bot-difficulty');if(level)level.hidden=type.value!=='bot'}document.querySelectorAll('.player-slot').forEach(row=>{syncBotDifficulty(row);row.querySelector('.player-type')?.addEventListener('change',()=>syncBotDifficulty(row))});document.getElementById('startRace').addEventListener('click',()=>{const rows=[...document.querySelectorAll('.player-slot')].slice(0,playerCount);playerTypes=rows.map(row=>row.querySelector('.player-type').value);playerDifficulties=rows.map(row=>Number(row.querySelector('.bot-difficulty')?.value)||38);playerNames=rows.map((row,i)=>row.querySelector('.player-name').value.trim()||('Gracz '+(i+1)));playerColors=rows.map((row,i)=>row.querySelector('.player-color').value||colors[i]);playerSkins=rows.map(row=>row.querySelector('.player-skin')?.value||'classic');showTrackSelect()});document.getElementById('reset').addEventListener('click',showSetup);
 const mainMenu=document.getElementById('mainMenu'),menuNotice=document.getElementById('menuNotice');
 let menuNoticeTimer=0;
 function showMenuNotice(message){menuNotice.textContent=message;menuNotice.classList.add('visible');clearTimeout(menuNoticeTimer);menuNoticeTimer=setTimeout(()=>menuNotice.classList.remove('visible'),2400)}
-function showPlayerSetup(){mainMenu.hidden=true;document.getElementById('trackSelectScreen').hidden=true;document.getElementById('setupScreen').hidden=false;requestLandscape()}
+function showPlayerSetup(){startMenuMusic();mainMenu.hidden=true;document.getElementById('trackSelectScreen').hidden=true;document.getElementById('setupScreen').hidden=false;requestLandscape()}
 function showTrackSelect(){document.getElementById('setupScreen').hidden=true;document.getElementById('trackSelectScreen').hidden=false;requestLandscape()}
 document.getElementById('menuPlay').addEventListener('click',showPlayerSetup);
 document.getElementById('menuTracks').addEventListener('click',showPlayerSetup);
@@ -249,8 +257,8 @@ let selectedTrack=1;
 document.querySelectorAll('.track-option').forEach(option=>option.addEventListener('click',()=>{const id=Number(option.dataset.track);if(id!==1){showMenuNotice('PLANSZA 2 — JUŻ WKRÓTCE');return}selectedTrack=id;document.querySelectorAll('.track-option').forEach(item=>item.classList.toggle('selected',item===option))}));
 document.getElementById('trackContinue').addEventListener('click',()=>{if(selectedTrack!==1){showMenuNotice('TA PLANSZA NIE JEST JESZCZE GOTOWA');return}document.getElementById('trackSelectScreen').hidden=true;unlockEliminationSound();startStageMusic();setup()});
 document.getElementById('trackBack').addEventListener('click',()=>{document.getElementById('trackSelectScreen').hidden=true;document.getElementById('setupScreen').hidden=false});
-document.getElementById('setupBack').addEventListener('click',()=>{document.getElementById('setupScreen').hidden=true;mainMenu.hidden=false});
-document.getElementById('menuSettings').addEventListener('click',()=>showMenuNotice('USTAWIENIA — JUŻ WKRÓTCE'));
+document.getElementById('setupBack').addEventListener('click',()=>{document.getElementById('setupScreen').hidden=true;mainMenu.hidden=false;startMenuMusic()});
+document.getElementById('menuSettings').addEventListener('click',()=>{startMenuMusic();showMenuNotice('USTAWIENIA — JUŻ WKRÓTCE')});
 chooseCount(1);drawSetupPreviews();
 async function requestLandscape(){try{if(screen.orientation?.lock)await screen.orientation.lock('landscape')}catch(e){}}
 document.addEventListener('click',e=>{if(e.target.closest('#game,#reset'))requestLandscape()},{passive:true});
