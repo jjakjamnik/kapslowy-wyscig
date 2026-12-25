@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "title": "KAMPANIA",
+  "totalTracks": 8,
+  "unlockRule": "win_previous_track",
+  "initialUnlockedTrack": 1,
+  "tracks": [
+    {
+      "id": 1,
+      "order": 1,
+      "title": "TRASA 01",
+      "status": "ready",
+      "geometry": "STAGE01_final.json",
+      "background": "STAGE1_final.jpeg"
+    },
+    {
+      "id": 2,
+      "order": 2,
+      "title": "TRASA 02",
+      "status": "planned",
+      "geometry": "campaign/tracks/02/STAGE02_final.json",
+      "background": "campaign/tracks/02/STAGE2_final.jpeg"
+    },
+    {
+      "id": 3,
+      "order": 3,
+      "title": "TRASA 03",
+      "status": "planned",
+      "geometry": "campaign/tracks/03/STAGE03_final.json",
+      "background": "campaign/tracks/03/STAGE3_final.jpeg"
+    },
+    {
+      "id": 4,
+      "order": 4,
+      "title": "TRASA 04",
+      "status": "planned",
+      "geometry": "campaign/tracks/04/STAGE04_final.json",
+      "background": "campaign/tracks/04/STAGE4_final.jpeg"
+    },
+    {
+      "id": 5,
+      "order": 5,
+      "title": "TRASA 05",
+      "status": "planned",
+      "geometry": "campaign/tracks/05/STAGE05_final.json",
+      "background": "campaign/tracks/05/STAGE5_final.jpeg"
+    },
+    {
+      "id": 6,
+      "order": 6,
+      "title": "TRASA 06",
+      "status": "planned",
+      "geometry": "campaign/tracks/06/STAGE06_final.json",
+      "background": "campaign/tracks/06/STAGE6_final.jpeg"
+    },
+    {
+      "id": 7,
+      "order": 7,
+      "title": "TRASA 07",
+      "status": "planned",
+      "geometry": "campaign/tracks/07/STAGE07_final.json",
+      "background": "campaign/tracks/07/STAGE7_final.jpeg"
+    },
+    {
+      "id": 8,
+      "order": 8,
+      "title": "TRASA 08",
+      "status": "planned",
+      "geometry": "campaign/tracks/08/STAGE08_final.json",
+      "background": "campaign/tracks/08/STAGE8_final.jpeg"
+    }
+  ]
+}
