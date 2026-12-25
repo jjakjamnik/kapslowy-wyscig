@@ -7,8 +7,8 @@ const trackImg=new Image();trackImg.src='STAGE1_final.jpeg?v=1';let currentTrack
 let route=[],routeBranches=[],obstacles=[],surfaceZones=[],routeHalfWidth=49,stageLoaded=false;
 async function loadStage(trackId=1){
  try{
-  const stage=stageFiles[trackId]||stageFiles[1];currentTrackId=trackId;trackImg.src=stage.background+'?v=20261225-01';
-  if(!trackImg.complete||!trackImg.naturalWidth)await new Promise(resolve=>{trackImg.onload=resolve;trackImg.onerror=resolve});
+  const stage=stageFiles[trackId]||stageFiles[1];currentTrackId=trackId;
+  await new Promise((resolve,reject)=>{trackImg.onload=resolve;trackImg.onerror=()=>reject(new Error('Nie udało się wczytać grafiki '+stage.background));trackImg.src=stage.background+'?v=20261225-01'});
   const response=await fetch(stage.geometry,{cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();
