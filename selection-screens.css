@@ -1,23 +1,18 @@
-/* KAPSLOWY WYŚCIG — czysty układ ekranów wyboru
-   Wybór graczy: przebudowany od zera. Wybór planszy: zachowany wizualnie. */
+/* KAPSLOWY WYŚCIG — ekrany wyboru, jeden kanoniczny arkusz */
 :root{--kw-paper:#f2e7c9;--kw-ink:#26352c;--kw-green:#365b43;--kw-gold:#e5b94f;--kw-red:#a74732;--kw-line:#b99b68}
-.setup-screen,.track-select-screen{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;overflow:auto;padding:clamp(8px,2vh,18px);background:linear-gradient(135deg,rgba(25,39,30,.88),rgba(17,26,21,.94)),url('assets/menu/deska.jpeg') center/cover}
+.setup-screen,.track-select-screen{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;overflow:auto;box-sizing:border-box;padding:clamp(7px,1.8vh,16px);background:linear-gradient(135deg,rgba(25,39,30,.88),rgba(17,26,21,.94)),url('assets/menu/deska.jpeg') center/cover}
 .setup-screen[hidden],.track-select-screen[hidden]{display:none!important}
-
-/* WYBÓR GRACZY — nowy układ kart, bez starych reguł i nadpisywania */
-.setup-screen{z-index:30;box-sizing:border-box}
-.setup-screen .setup-card{position:relative;width:min(1120px,100%);max-height:100%;overflow:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:clamp(12px,2vw,22px);background:linear-gradient(145deg,#f5ebd2,#dfc99f);color:#30291f;border:4px solid #6f4d2e;border-radius:12px;box-shadow:0 12px 35px #0009,inset 0 0 0 2px #fff7}
-.setup-screen .setup-card:before{content:"";position:absolute;inset:6px;border:1px solid #b89a67;border-radius:7px;pointer-events:none}
-.setup-screen .setup-heading{position:relative;text-align:center;flex:0 0 auto}
+.setup-screen .setup-card{width:min(1120px,100%);max-height:100%;overflow:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:clamp(12px,2vw,22px);background:linear-gradient(145deg,#f5ebd2,#dfc99f);color:#30291f;border:4px solid #6f4d2e;border-radius:12px;box-shadow:0 12px 35px #0009,inset 0 0 0 2px #fff7}
+.setup-screen .setup-heading{text-align:center;flex:0 0 auto}
 .setup-screen .setup-kicker{font:700 10px 'DM Mono',monospace;letter-spacing:2px;color:#8a6540}
-.setup-screen .setup-heading h2{margin:5px 0 3px;color:#26382d;font-size:clamp(25px,4vh,36px);line-height:1;font-weight:900;letter-spacing:1px}
+.setup-screen .setup-heading h2{margin:5px 0 3px;color:#26382d;font-size:clamp(24px,4vh,36px);line-height:1;font-weight:900;letter-spacing:1px}
 .setup-screen .setup-sub{margin:5px 0 0;font:700 10px 'DM Mono',monospace;letter-spacing:.7px;color:#806b49}
-.setup-screen .count-picker{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;margin:0 auto 2px;padding:8px 14px;background:#e8d8b8;border:1px solid #c1a477;border-radius:8px}
-.setup-screen .count-label{font:700 11px 'DM Mono',monospace;color:#604c32;letter-spacing:.4px}
+.setup-screen .count-picker{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 auto;padding:8px 14px;background:#e8d8b8;border:1px solid #c1a477;border-radius:8px}
+.setup-screen .count-label{font:700 11px 'DM Mono',monospace;color:#604c32}
 .setup-screen .count-options{display:flex;gap:7px}
-.setup-screen .count-option{width:36px;height:34px;border:1px solid #9c8053;border-radius:6px;background:#fff8e9;color:#3b4c3d;font:900 17px 'Barlow Condensed',sans-serif;cursor:pointer}
+.setup-screen .count-option{width:38px;height:36px;border:1px solid #9c8053;border-radius:6px;background:#fff8e9;color:#3b4c3d;font:900 17px 'Barlow Condensed',sans-serif;cursor:pointer}
 .setup-screen .count-option.selected{background:#365b43;color:#fff4d8;border-color:#263e2e;box-shadow:inset 0 -3px #203729}
-.setup-screen .player-slots{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
+.setup-screen .player-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
 .setup-screen .player-slot{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:#fff9eb;border:2px solid #c6ad7c;border-radius:9px;box-shadow:0 3px 8px #624a2422}
 .setup-screen .player-slot[hidden]{display:none!important}
 .setup-screen .player-card-top{height:32px;min-height:32px;display:flex;align-items:center;gap:9px;padding:0 12px;background:#365b43;color:#fff1d2;border-bottom:2px solid #b18c4f}
@@ -31,16 +26,47 @@
 .setup-screen .player-preview-wrap>small{margin-top:5px;font:8px 'DM Mono',monospace;color:#887451;letter-spacing:.5px}
 .setup-screen .player-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;min-width:0}
 .setup-screen .player-field{display:flex;flex-direction:column;gap:4px;min-width:0}
-.setup-screen .player-field>span{display:block;font:700 9px 'DM Mono',monospace;line-height:1.2;letter-spacing:.35px;color:#70583e;white-space:normal;overflow:visible}
-.setup-screen .player-field input,.setup-screen .player-field select{display:block;width:100%;min-width:0;height:36px;box-sizing:border-box;padding:5px 9px;border:1px solid #b99b68;border-radius:5px;background:#fffdf6;color:#34291f;font:600 13px 'Barlow Condensed',sans-serif;outline:none}
-.setup-screen .player-field select{white-space:normal}
-.setup-screen .player-field input:focus,.setup-screen .player-field select:focus{border-color:#47724f;box-shadow:0 0 0 3px #47724f28}
+.setup-screen .player-field>span{display:block;font:700 9px 'DM Mono',monospace;line-height:1.2;letter-spacing:.35px;color:#70583e}
+.setup-screen .player-field input,.setup-screen .player-field select{display:block;width:100%;min-width:0;height:36px;box-sizing:border-box;padding:5px 9px;border:1px solid #b99b68;border-radius:5px;background:#fffdf6;color:#34291f;font:600 13px 'Barlow Condensed',sans-serif}
 .setup-screen .player-field[hidden],.setup-screen .bot-difficulty-field[hidden],.setup-screen .bot-difficulty[hidden]{display:none!important}
-.setup-screen .setup-actions{position:relative;display:flex;justify-content:center;align-items:center;gap:12px;margin:2px 0 0}
-.setup-screen .start-button,.track-continue{min-height:40px;padding:8px 25px;border:2px solid #25412e;border-radius:6px;background:linear-gradient(#507a52,#365b43);color:#fff3d6;font:900 15px 'Barlow Condensed',sans-serif;letter-spacing:1px;box-shadow:0 3px 0 #203a29;cursor:pointer}
-.setup-screen .start-button:active,.track-continue:active{transform:translateY(2px);box-shadow:0 1px 0 #203a29}
-.setup-screen .setup-back,.track-back{min-height:36px;padding:7px 16px;border:1px solid #a68a5e;border-radius:5px;background:#e6d7b6;color:#58472f;font:800 12px 'Barlow Condensed',sans-serif;letter-spacing:.8px;cursor:pointer}
-
+.setup-screen .player-field input:focus,.setup-screen .player-field select:focus{border-color:#47724f;outline:2px solid #47724f44}
+.setup-screen .setup-actions{display:flex;justify-content:center;align-items:center;gap:12px;margin:2px 0 0}
+.setup-screen .start-button{min-height:42px;padding:8px 25px;border:2px solid #25412e;border-radius:6px;background:linear-gradient(#507a52,#365b43);color:#fff3d6;font:900 15px 'Barlow Condensed',sans-serif;letter-spacing:1px;box-shadow:0 3px 0 #203a29;cursor:pointer}
+.setup-screen .setup-back{min-height:38px;padding:7px 16px;border:1px solid #a68a5e;border-radius:5px;background:#e6d7b6;color:#58472f;font:800 12px 'Barlow Condensed',sans-serif;letter-spacing:.8px;cursor:pointer}
+@media(max-height:520px) and (orientation:landscape){
+ .setup-screen{padding:5px}
+ .setup-screen .setup-card{gap:6px;padding:7px 12px}
+ .setup-screen .setup-heading h2{font-size:clamp(19px,4vh,27px);margin:2px 0}
+ .setup-screen .setup-kicker,.setup-screen .setup-sub{font-size:7px}
+ .setup-screen .count-picker{padding:3px 10px;gap:9px}
+ .setup-screen .count-label{font-size:9px}
+ .setup-screen .count-option{width:30px;height:27px}
+ .setup-screen .player-slots{gap:6px}
+ .setup-screen .player-card-top{height:24px;min-height:24px}
+ .setup-screen .player-card-body{grid-template-columns:58px minmax(0,1fr);gap:7px;padding:6px}
+ .setup-screen .player-preview-stage{width:48px;height:48px}
+ .setup-screen .player-fields{gap:4px 6px}
+ .setup-screen .player-field>span{font-size:7px}
+ .setup-screen .player-field input,.setup-screen .player-field select{height:27px;font-size:11px;padding:3px 5px}
+ .setup-screen .setup-actions{margin:0}
+ .setup-screen .start-button{min-height:29px;padding:4px 20px;font-size:12px}
+ .setup-screen .setup-back{min-height:27px;padding:4px 13px}
+}
+@media(max-width:620px) and (orientation:portrait){
+ .setup-screen{align-items:flex-start}
+ .setup-screen .setup-card{max-height:none;overflow:visible}
+ .setup-screen .player-slots{grid-template-columns:1fr}
+ .setup-screen .player-card-body{grid-template-columns:72px minmax(0,1fr)}
+ .setup-screen .player-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px) and (orientation:portrait){
+ .setup-screen .player-card-body{grid-template-columns:58px minmax(0,1fr);gap:7px;padding:8px}
+ .setup-screen .player-preview-stage{width:50px;height:50px}
+ .setup-screen .player-fields{grid-template-columns:1fr}
+ .setup-screen .player-field input,.setup-screen .player-field select{height:37px;font-size:13px}
+ .setup-screen .count-picker{flex-wrap:wrap}
+ .setup-screen .count-label{text-align:center}
+}
 /* WYBÓR PLANSZY — zachowany dotychczasowy wygląd */
 .track-select-panel{width:min(1000px,100%);max-height:100%;overflow:auto;background:var(--kw-paper);color:var(--kw-ink);border:4px solid #6f4d2e;border-radius:13px;box-shadow:0 12px 35px #0009,inset 0 0 0 2px #fff7;padding:clamp(14px,2.4vw,26px);position:relative;text-align:center}
 .track-select-panel:before{content:"";position:absolute;inset:6px;border:1px solid #b89a67;border-radius:7px;pointer-events:none}
