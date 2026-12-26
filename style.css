@@ -547,3 +547,7 @@ header{display:none!important}
 @media(max-height:430px) and (orientation:landscape){
  .eurosport-logo{top:max(7px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:clamp(120px,17vw,185px);max-height:22vh}
 }
+
+
+/* Podczas wyścigu poza kadrem planszy pokazuj tę samą planszę, nie grafikę menu */
+.track{background-color:#52624b;background-image:none;background-position:center;background-size:cover;background-repeat:no-repeat}
