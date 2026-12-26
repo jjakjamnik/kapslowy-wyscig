@@ -549,5 +549,5 @@ header{display:none!important}
 }
 
 
-/* Podczas wyścigu poza kadrem planszy pokazuj tę samą planszę, nie grafikę menu */
-.track{background-color:#52624b;background-image:none;background-position:center;background-size:cover;background-repeat:no-repeat}
+/* Podczas wyścigu pod pojedynczą planszą nie pokazuj żadnej grafiki tła */
+.track{background:#17231f!important;background-image:none!important}
