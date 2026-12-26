@@ -15,21 +15,23 @@ Przeglądarkowa gra wyścigowa 2.5D z kapslami. Projekt działa jako strona GitH
 | `game.js` | Rozgrywka, fizyka, kolizje i obsługa planszy |
 | `style.css` | Wygląd gry |
 | `edytor.html` | Niezależny edytor tras i stref |
-| `STAGE01_final.json` | Aktualne dane planszy nr 1 — jedyne źródło geometrii Stage 01 |
-| `STAGE1_final.jpeg` | Aktualna grafika planszy nr 1 |
-| `KAPSEL-final.png` | Bazowa grafika kapsla |
+| `campaign/tracks/01/STAGE01_final.json` | Dane geometrii planszy nr 1 |
+| `campaign/tracks/01/STAGE1_final.jpeg` | Grafika planszy nr 1 |
+| `skins/KAPSEL-final.png` | Bazowa grafika kapsla |
 | `manifest.webmanifest` | Konfiguracja instalacji PWA |
 
 ## Zasoby
 
 - `assets/menu/` — grafika menu i ikona aplikacji.
-- `assets/plansza/` — starszy materiał źródłowy planszy; aktywna grafika znajduje się w katalogu głównym.
-- `assets/edytor/` — miejsce na zasoby edytora.
+- `assets/plansza/` — materiał referencyjny wykorzystywany przez edytor.
+- `campaign/tracks/01/` … `campaign/tracks/08/` — komplet plików każdej planszy w osobnym katalogu.
+- `skins/` — bazowy kapsel i warianty skórek.
+- `assets/edytor/` — dodatkowe zasoby edytora (jeśli będą potrzebne).
 - `music/` — dźwięki i muzyka gry.
 
 ## Edycja planszy
 
-Edytuj planszę w [edytorze](https://jjakjamnik.github.io/kapslowy-wyscig/edytor.html), a gotowy eksport zapisuj jako `STAGE01_final.json`. Nie zmieniaj nazwy pliku bez równoczesnej zmiany odwołań w `game.js` i `edytor.html`.
+Edytuj planszę w [edytorze](https://jjakjamnik.github.io/kapslowy-wyscig/edytor.html), a gotowy eksport planszy 1 zapisuj w `campaign/tracks/01/STAGE01_final.json`. Każda kolejna plansza powinna mieć własny katalog w `campaign/tracks/`.
 
 Zachowuj kopię działającego JSON przed większymi zmianami.
 

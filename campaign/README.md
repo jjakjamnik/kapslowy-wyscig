@@ -5,8 +5,8 @@ Wygranie bieżącej trasy odblokowuje następną. Samo ukończenie wyścigu bez 
 
 ## Pliki
 - `campaign.json` — lista ośmiu tras i reguła odblokowywania (na razie dokument konfiguracyjny; gra nie korzysta jeszcze z niego).
-- `tracks/01/` — dokumentacja pierwszej trasy; jej działające pliki pozostają na razie w katalogu głównym repo.
-- `tracks/02/` … `tracks/08/` — katalogi na kolejne plansze.
+- `tracks/01/` — komplet aktywnych plików pierwszej trasy: grafika, geometria i dokumentacja.
+- `tracks/02/` … `tracks/08/` — osobne katalogi kolejnych plansz; gotowe zasoby trafiają do właściwego numeru.
 
 ## Ważne
-Nie przenosić ani nie zmieniać nazw plików pierwszej planszy bez aktualizacji kodu gry i edytora.
+Każda plansza ma własny katalog. Ścieżki do gotowych plików muszą być zgodne z `game.js`, `index.html`, `edytor.html` i `campaign.json`.
