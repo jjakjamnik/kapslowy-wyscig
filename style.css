@@ -1773,7 +1773,7 @@ header{display:none!important}
  position:relative!important;box-sizing:border-box!important;width:100%!important;height:100%!important;
  min-width:0!important;min-height:48px!important;padding:5px 10px!important;
  display:grid!important;
- grid-template-columns:82px 54px minmax(115px,1.35fr) repeat(3,minmax(82px,1fr)) minmax(100px,1fr) minmax(105px,1fr)!important;
+ grid-template-columns:82px 54px minmax(115px,1.35fr) repeat(3,minmax(82px,1fr)) minmax(105px,1fr)!important;
  grid-template-rows:1fr!important;align-items:center!important;column-gap:10px!important;
  border:1px solid #d6c39b!important;border-radius:5px!important;
  background:rgba(247,237,214,.96)!important;color:#352d22!important;
@@ -1865,7 +1865,7 @@ header{display:none!important}
 @media (orientation:landscape) and (max-width:760px){
  .setup-card{padding-left:5px!important;padding-right:5px!important}
  .player-slot{
-  grid-template-columns:54px 38px minmax(90px,1.3fr) repeat(3,minmax(66px,1fr)) minmax(78px,1fr) minmax(82px,1fr)!important;
+  grid-template-columns:54px 38px minmax(90px,1.3fr) repeat(3,minmax(66px,1fr)) minmax(82px,1fr)!important;
   column-gap:4px!important;padding:3px 4px!important;
  }
  .player-card-top strong{font-size:8px!important}
