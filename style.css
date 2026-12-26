@@ -1680,3 +1680,37 @@ header{display:none!important}
  .player-field>span{font-size:5.5px}
  .player-field input,.player-field select{font-size:6px!important;padding:2px!important}
 }
+
+/* PLAYER SELECT Gemini layout correction */
+.setup-card{height:98vh!important;max-height:98vh!important;min-height:0!important;box-sizing:border-box!important;gap:4px!important;padding:6px 12px!important}
+.setup-heading{flex:0 0 42px!important;min-height:0!important;margin:0 auto!important;padding:2px 12px!important}
+.setup-heading h2{font-size:clamp(18px,3vw,32px)!important;line-height:1!important}
+.setup-sub{font-size:clamp(6px,.8vw,9px)!important;margin-top:2px!important}
+.count-picker{flex:0 0 34px!important;min-height:0!important;margin:0 auto!important;padding:2px 10px!important}
+.player-slots{flex:1 1 0!important;min-height:0!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;overflow:visible!important}
+.player-slot{box-sizing:border-box!important;min-width:0!important;min-height:0!important;height:100%!important;display:flex!important;flex-direction:column!important;gap:3px!important;padding:6px 5px!important;overflow:hidden!important;isolation:isolate!important}
+.player-slot[hidden]{display:flex!important;visibility:visible!important;opacity:.35!important;filter:grayscale(1)!important;pointer-events:none!important}
+.player-slot:not([hidden]){opacity:1!important;filter:none!important}
+.player-card-top{flex:0 0 auto!important;min-height:18px!important;gap:4px!important;padding:0 2px!important}
+.player-card-top strong{font-size:clamp(7px,1vw,12px)!important;white-space:nowrap!important}
+.player-card-status{font-size:6px!important;white-space:nowrap!important}
+.player-card-body{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:3px!important;padding:0!important}
+.player-preview-wrap{flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.player-preview-stage{width:clamp(42px,8vh,68px)!important;height:clamp(42px,8vh,68px)!important;max-width:100%!important;overflow:hidden!important}
+.player-slot .cap-preview{width:72%!important;height:72%!important}
+.player-preview-wrap small{display:none!important}
+.player-fields{flex:1 1 auto!important;min-height:0!important;width:100%!important;display:flex!important;flex-direction:column!important;gap:3px!important;align-items:stretch!important}
+.player-field{order:initial!important;display:flex!important;flex:0 0 auto!important;flex-direction:column!important;width:100%!important;min-width:0!important;max-width:100%!important;gap:1px!important;box-sizing:border-box!important}
+.player-name-field{order:1!important}
+.player-field:has(.player-type){order:2!important}
+.player-field:has(.player-color){order:3!important}
+.player-field:has(.player-skin){order:4!important}
+.player-field:has(.bot-difficulty){order:5!important}
+.player-field>span{font-size:clamp(5px,.58vw,7px)!important;line-height:1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.player-field input,.player-field select,.player-name,.player-slot select{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;height:clamp(20px,4vh,28px)!important;padding:2px 4px!important;font-size:clamp(6px,.68vw,8px)!important;text-overflow:ellipsis!important;overflow:hidden!important;white-space:nowrap!important}
+.bot-difficulty-field[hidden],.bot-difficulty[hidden]{display:none!important}
+.setup-actions{flex:0 0 34px!important;min-height:0!important;margin:0!important;gap:12px!important}
+.start-button{height:32px!important;min-height:0!important;width:min(380px,48vw)!important}
+.setup-back{height:30px!important;min-height:0!important;width:min(240px,28vw)!important;display:flex!important;align-items:center!important;justify-content:center!important}
+@media(orientation:landscape) and (max-height:430px){.setup-card{padding:3px 7px!important;gap:2px!important}.setup-heading{flex-basis:32px!important}.setup-sub{display:none!important}.count-picker{flex-basis:26px!important}.count-option{height:21px!important;width:27px!important}.player-slot{padding:3px!important;gap:1px!important}.player-card-top{min-height:14px!important}.player-card-status{display:none!important}.player-preview-stage{width:clamp(34px,7.5vh,46px)!important;height:clamp(34px,7.5vh,46px)!important}.player-fields{gap:1px!important}.player-field>span{font-size:5px!important}.player-field input,.player-field select,.player-name,.player-slot select{height:18px!important;font-size:6px!important;padding:1px 3px!important}.setup-actions{flex-basis:25px!important}.start-button{height:24px!important}.setup-back{height:23px!important}}
+@media(orientation:landscape) and (max-width:760px){.setup-card{padding-left:4px!important;padding-right:4px!important}.player-slots{gap:3px!important}.player-slot{padding:3px!important}.player-card-status{display:none!important}.player-card-top strong{font-size:7px!important}.player-field>span{font-size:5px!important}.player-field input,.player-field select,.player-name,.player-slot select{font-size:6px!important}.count-label{font-size:6px!important}}
