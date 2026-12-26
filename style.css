@@ -551,3 +551,8 @@ header{display:none!important}
 
 /* Podczas wyścigu pod pojedynczą planszą nie pokazuj żadnej grafiki tła */
 .track{background:#17231f!important;background-image:none!important}
+
+
+/* Delikatnie przesuń logo Eurosportu w prawo; wysokość bez zmian */
+.eurosport-logo{right:max(28px,calc(env(safe-area-inset-right) + 14px))}
+@media(max-height:430px) and (orientation:landscape){.eurosport-logo{right:max(18px,calc(env(safe-area-inset-right) + 10px))}}
