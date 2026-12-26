@@ -225,9 +225,12 @@ function resolveObstacles(c){
 }
 function surfaceDrag(c){let drag=.987;for(const z of surfaceZones){const a=-(Number(z.rotation)||0)*Math.PI/180,p=rotatePoint(c.x-z.x,c.y-z.y,a);let inside=false;if(z.shape==='irregular'&&Array.isArray(z.points)){inside=pointInPolygon(p.x,p.y,z.points.map(v=>[v[0]*(z.w||60),v[1]*(z.h||60)]))}else if(z.shape==='rect'){inside=Math.abs(p.x)<(z.w||60)/2&&Math.abs(p.y)<(z.h||40)/2}else{inside=(p.x/(z.rx||30))**2+(p.y/(z.ry||30))**2<1}if(inside){const multiplier=Math.max(.2,Math.min(2,Number(z.speedMultiplier)||1));const zoneDrag=Number.isFinite(Number(z.drag))?Number(z.drag):Math.pow(.987,1/multiplier);drag=Math.min(drag,zoneDrag)}}return drag}
 function sendToStart(c){c.x=Number.isFinite(c.startX)?c.startX:route[0].x;c.y=Number.isFinite(c.startY)?c.startY:route[0].y;c.vx=c.vy=c.spin=0;c.angle=0;c.lastHitBy=null;c.lastHitAt=0;document.getElementById('hint').textContent='POZA TOREM! POWRÓT NA START';}
+const audioSettings=(()=>{const defaults={musicEnabled:true,effectsEnabled:true,musicVolume:.42,effectsVolume:.4};try{const saved=JSON.parse(localStorage.getItem('kwAudioSettings')||'{}');return{musicEnabled:saved.musicEnabled!==false,effectsEnabled:saved.effectsEnabled!==false,musicVolume:Number.isFinite(Number(saved.musicVolume))?Math.max(0,Math.min(1,Number(saved.musicVolume))):defaults.musicVolume,effectsVolume:Number.isFinite(Number(saved.effectsVolume))?Math.max(0,Math.min(1,Number(saved.effectsVolume))):defaults.effectsVolume}}catch(e){return defaults}})();
+function saveAudioSettings(){try{localStorage.setItem('kwAudioSettings',JSON.stringify(audioSettings))}catch(e){}}
 const menuMusic=new Audio('music/menu-music.mp3');
-menuMusic.loop=true;menuMusic.preload='auto';menuMusic.volume=0.42;
+menuMusic.loop=true;menuMusic.preload='auto';menuMusic.volume=audioSettings.musicVolume;
 function startMenuMusic(){
+ if(!audioSettings.musicEnabled)return;
  try{if(!menuMusic.paused)return;const playback=menuMusic.play();if(playback&&playback.catch)playback.catch(error=>console.warn('Nie udało się uruchomić muzyki menu:',error))}
  catch(error){console.warn('Błąd muzyki menu:',error)}
 }
@@ -236,23 +239,25 @@ const stageMusic={
  1:new Audio('music/STAGE01_music.mp3'),
  2:new Audio('music/STAGE02-music.mp3')
 };
-Object.values(stageMusic).forEach(music=>{music.loop=true;music.preload='auto';music.volume=0.42});
+Object.values(stageMusic).forEach(music=>{music.loop=true;music.preload='auto';music.volume=audioSettings.musicVolume});
 let activeStageMusic=null;
 function startStageMusic(trackNumber=1){
  stopMenuMusic();
  stopStageMusic();
  const music=stageMusic[Number(trackNumber)]||stageMusic[1];
  activeStageMusic=music;
+ if(!audioSettings.musicEnabled)return;
  try{music.currentTime=0;const playback=music.play();if(playback&&playback.catch)playback.catch(error=>console.warn('Nie udało się uruchomić muzyki planszy:',error))}
  catch(error){console.warn('Błąd muzyki planszy:',error)}
 }
 function stopStageMusic(){Object.values(stageMusic).forEach(music=>{music.pause();music.currentTime=0});activeStageMusic=null}
-const eliminationSound=new Audio('music/wnogenoge.mp3');eliminationSound.preload='auto';
-const shotSound=new Audio('music/shot.mp3');shotSound.preload='auto';shotSound.loop=false;shotSound.volume=0.4;
-function playShotSound(){try{shotSound.pause();shotSound.currentTime=0;const playback=shotSound.play();if(playback&&playback.catch)playback.catch(error=>console.warn('Nie udało się odtworzyć dźwięku pstryknięcia:',error))}catch(error){console.warn('Błąd dźwięku pstryknięcia:',error)}}
+const eliminationSound=new Audio('music/wnogenoge.mp3');eliminationSound.preload='auto';eliminationSound.volume=audioSettings.effectsVolume;
+const shotSound=new Audio('music/shot.mp3');shotSound.preload='auto';shotSound.loop=false;shotSound.volume=audioSettings.effectsVolume;
+function playShotSound(){if(!audioSettings.effectsEnabled)return;try{shotSound.pause();shotSound.currentTime=0;const playback=shotSound.play();if(playback&&playback.catch)playback.catch(error=>console.warn('Nie udało się odtworzyć dźwięku pstryknięcia:',error))}catch(error){console.warn('Błąd dźwięku pstryknięcia:',error)}}
 function stopShotSound(){shotSound.pause();shotSound.currentTime=0}
-function unlockEliminationSound(){try{eliminationSound.muted=true;const p=eliminationSound.play();if(p&&p.then)p.then(()=>{eliminationSound.pause();eliminationSound.currentTime=0;eliminationSound.muted=false}).catch(()=>{eliminationSound.muted=false});}catch(e){eliminationSound.muted=false}}
-function playKnockbackAndReturn(c){c.eliminated=false;c.done=false;try{eliminationSound.pause();eliminationSound.currentTime=0;eliminationSound.muted=false;const playback=eliminationSound.play();if(playback&&playback.catch)playback.catch(error=>console.warn('Nie udało się odtworzyć dźwięku zepchnięcia:',error))}catch(e){console.warn('Błąd dźwięku zepchnięcia:',e)}sendToStart(c)}
+function unlockEliminationSound(){if(!audioSettings.effectsEnabled)return;try{eliminationSound.muted=true;const p=eliminationSound.play();if(p&&p.then)p.then(()=>{eliminationSound.pause();eliminationSound.currentTime=0;eliminationSound.muted=false}).catch(()=>{eliminationSound.muted=false});}catch(e){eliminationSound.muted=false}}
+function playKnockbackAndReturn(c){c.eliminated=false;c.done=false;if(audioSettings.effectsEnabled){try{eliminationSound.pause();eliminationSound.currentTime=0;eliminationSound.muted=false;const playback=eliminationSound.play();if(playback&&playback.catch)playback.catch(error=>console.warn('Nie udało się odtworzyć dźwięku zepchnięcia:',error))}catch(e){console.warn('Błąd dźwięku zepchnięcia:',e)}}sendToStart(c)}
+
 function tick(t){const dt=Math.min((t-(last||t))/16.67,2);last=t;let still=false;for(const c of caps){if(c.done)continue;const speed=Math.hypot(c.vx,c.vy);if(speed>.085){still=true;c.x+=c.vx*dt;c.y+=c.vy*dt;resolveObstacles(c);if(c.lastHitAt&&performance.now()-c.lastHitAt>5000){c.lastHitBy=null;c.lastHitAt=0;}c.angle+=c.spin*dt;c.spin*=Math.pow(.991,dt);const fr=surfaceDrag(c);c.vx*=Math.pow(fr,dt);c.vy*=Math.pow(fr,dt);if(routeProgress(c)>route.length-3&&Math.hypot(c.x-finish.x,c.y-finish.y)<34){c.done=true;c.vx=c.vy=0}}else{c.vx=c.vy=0;c.spin*=.88}}collideCaps();for(const c of caps){if(c.done)continue;if(routeDistance(c.x,c.y)>R+0.5){if(c.lastHitBy&&c.lastHitAt&&performance.now()-c.lastHitAt<=5000)playKnockbackAndReturn(c);else sendToStart(c)}}draw();update();if(still||caps.some(c=>Math.hypot(c.vx,c.vy)>.12)){raf=requestAnimationFrame(tick);return}moving=false;stopShotSound();if(caps.every(c=>c.done)){finished=true;document.getElementById('hint').textContent='KONIEC WYŚCIGU!';update();return}do{active=(active+1)%caps.length}while(caps[active].done);update();if(!document.getElementById('hint').textContent.includes('POWRÓT NA START'))document.getElementById('hint').textContent='RUCH: '+caps[active].name.toUpperCase()+' — PSTRYKNIJ KAPSEL';focusActive();if(caps[active]?.type==='bot')startBotTurn()}
 function showSetup(){stopShotSound();stopStageMusic();startMenuMusic();if(raf)cancelAnimationFrame(raf);if(botTimer)clearTimeout(botTimer);moving=false;drag=null;document.querySelector('.app').classList.remove('playing');document.getElementById('setupScreen').hidden=false;document.getElementById('hint').textContent='WYBIERZ GRACZY, A POTEM PLANSZĘ';document.getElementById('trackSelectScreen').hidden=true;mainMenu.hidden=true;draw()}
 function chooseCount(n){playerCount=n;document.querySelectorAll('.count-option').forEach(b=>b.classList.toggle('selected',Number(b.dataset.count)===n));document.querySelectorAll('.player-slot').forEach((row,i)=>row.hidden=i>=n)}
@@ -269,7 +274,29 @@ document.querySelectorAll('.track-option').forEach(option=>option.addEventListen
 document.getElementById('trackContinue').addEventListener('click',async()=>{document.getElementById('trackContinue').disabled=true;document.getElementById('trackContinue').textContent='WCZYTYWANIE PLANSZY…';const ok=await loadStage(selectedTrack);document.getElementById('trackContinue').disabled=false;document.getElementById('trackContinue').textContent='ROZPOCZNIJ WYŚCIG　▶';if(!ok){showMenuNotice('NIE UDAŁO SIĘ WCZYTAĆ PLANSZY');return}document.getElementById('trackSelectScreen').hidden=true;unlockEliminationSound();startStageMusic(selectedTrack);setup()});
 document.getElementById('trackBack').addEventListener('click',()=>{document.getElementById('trackSelectScreen').hidden=true;document.getElementById('setupScreen').hidden=false});
 document.getElementById('setupBack').addEventListener('click',()=>{document.getElementById('setupScreen').hidden=true;mainMenu.hidden=false;startMenuMusic()});
-document.getElementById('menuSettings').addEventListener('click',()=>{startMenuMusic();showMenuNotice('USTAWIENIA — JUŻ WKRÓTCE')});
+const settingsScreen=document.getElementById('settingsScreen');
+const musicEnabledControl=document.getElementById('musicEnabled'),effectsEnabledControl=document.getElementById('effectsEnabled');
+const musicVolumeControl=document.getElementById('musicVolume'),effectsVolumeControl=document.getElementById('effectsVolume');
+function refreshAudioSettingsUI(){
+ musicEnabledControl.checked=audioSettings.musicEnabled;effectsEnabledControl.checked=audioSettings.effectsEnabled;
+ musicVolumeControl.value=Math.round(audioSettings.musicVolume*100);effectsVolumeControl.value=Math.round(audioSettings.effectsVolume*100);
+ document.getElementById('musicVolumeValue').textContent=musicVolumeControl.value+'%';
+ document.getElementById('effectsVolumeValue').textContent=effectsVolumeControl.value+'%';
+}
+function setMusicEnabled(enabled){
+ audioSettings.musicEnabled=enabled;saveAudioSettings();
+ if(!enabled){menuMusic.pause();Object.values(stageMusic).forEach(music=>music.pause());return}
+ if(activeStageMusic){try{const playback=activeStageMusic.play();if(playback&&playback.catch)playback.catch(()=>{})}catch(e){}}
+ else startMenuMusic();
+}
+function setEffectsEnabled(enabled){audioSettings.effectsEnabled=enabled;saveAudioSettings()}
+musicEnabledControl.addEventListener('change',()=>setMusicEnabled(musicEnabledControl.checked));
+effectsEnabledControl.addEventListener('change',()=>setEffectsEnabled(effectsEnabledControl.checked));
+musicVolumeControl.addEventListener('input',()=>{audioSettings.musicVolume=Number(musicVolumeControl.value)/100;menuMusic.volume=audioSettings.musicVolume;Object.values(stageMusic).forEach(music=>music.volume=audioSettings.musicVolume);document.getElementById('musicVolumeValue').textContent=musicVolumeControl.value+'%';saveAudioSettings()});
+effectsVolumeControl.addEventListener('input',()=>{audioSettings.effectsVolume=Number(effectsVolumeControl.value)/100;shotSound.volume=audioSettings.effectsVolume;eliminationSound.volume=audioSettings.effectsVolume;document.getElementById('effectsVolumeValue').textContent=effectsVolumeControl.value+'%';saveAudioSettings()});
+document.getElementById('menuSettings').addEventListener('click',()=>{refreshAudioSettingsUI();mainMenu.hidden=true;settingsScreen.hidden=false;startMenuMusic()});
+document.getElementById('settingsBack').addEventListener('click',()=>{settingsScreen.hidden=true;mainMenu.hidden=false;startMenuMusic()});
+refreshAudioSettingsUI();
 chooseCount(1);drawSetupPreviews();
 document.addEventListener('pointerdown',startMenuMusic,{once:true});
 document.addEventListener('keydown',startMenuMusic,{once:true});
