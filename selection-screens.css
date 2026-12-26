@@ -81,3 +81,123 @@
  .player-field>span{font-size:6px}
  .player-field input,.player-field select{font-size:9px}
 }
+
+
+/* FINAL PLAYER SCREEN OVERRIDE — clean horizontal roster table */
+.setup-screen{
+ position:absolute!important;inset:0!important;z-index:30!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ overflow:hidden!important;padding:1vh 1vw!important;
+ background:linear-gradient(135deg,#18251dcc,#18251de8),url('assets/menu/deska.jpeg') center/cover!important;
+}
+.setup-screen[hidden]{display:none!important}
+.setup-screen .setup-card{
+ width:min(1200px,98vw)!important;height:97vh!important;max-height:97vh!important;
+ box-sizing:border-box!important;overflow:hidden!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ gap:5px!important;padding:9px 16px!important;
+ background:linear-gradient(145deg,#f3e7c9,#dfc99f)!important;
+ color:#30291f!important;border:3px solid #765338!important;border-radius:8px!important;
+ box-shadow:0 8px 0 #493522,0 16px 38px #17130dbb!important;text-align:center!important;
+}
+.setup-screen .setup-heading{flex:0 0 auto!important;padding:0 0 3px!important;margin:0!important}
+.setup-screen .setup-kicker{font-size:8px!important;letter-spacing:1.6px!important}
+.setup-screen .setup-card h2{margin:2px 0!important;color:#30291f!important;font-size:clamp(22px,3.5vh,32px)!important;line-height:1!important;text-shadow:1px 2px 0 #fff1d0!important}
+.setup-screen .setup-sub{margin:2px 0 0!important;font-size:7px!important}
+.setup-screen .count-picker{flex:0 0 auto!important;min-height:31px!important;margin:0 auto 2px!important;padding:3px 12px!important;gap:12px!important}
+.setup-screen .count-label{font-size:8px!important}
+.setup-screen .count-options{display:flex!important;gap:5px!important;margin:0!important}
+.setup-screen .count-option{width:29px!important;height:27px!important;padding:0!important;font-size:14px!important}
+.setup-screen .player-slots{
+ flex:1 1 0!important;min-height:0!important;width:100%!important;
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:repeat(4,minmax(0,1fr))!important;gap:5px!important;
+ overflow:hidden!important;text-align:left!important;
+}
+.setup-screen .player-slot{
+ display:grid!important;grid-template-columns:112px minmax(0,1fr)!important;
+ grid-template-rows:minmax(0,1fr)!important;align-items:center!important;
+ min-width:0!important;min-height:0!important;height:auto!important;max-height:none!important;
+ padding:4px 8px!important;gap:8px!important;overflow:hidden!important;
+ background:linear-gradient(100deg,#ead8b4,#fff8e9)!important;
+ border:1px solid #a68a60!important;border-radius:5px!important;
+ box-shadow:0 2px 0 #80604455!important;
+}
+.setup-screen .player-slot[hidden]{display:none!important}
+.setup-screen .player-card-top{
+ grid-column:1!important;grid-row:1!important;display:flex!important;
+ align-items:center!important;justify-content:flex-start!important;gap:7px!important;
+ min-width:0!important;height:auto!important;padding:0 5px!important;
+ background:transparent!important;border:0!important;color:#493522!important;
+}
+.setup-screen .player-number{font-size:11px!important;color:#a74732!important}
+.setup-screen .player-card-top strong{font-size:11px!important;color:#493522!important}
+.setup-screen .player-card-status{display:none!important}
+.setup-screen .player-card-body{
+ grid-column:2!important;grid-row:1!important;display:grid!important;
+ grid-template-columns:54px minmax(0,1fr)!important;align-items:center!important;
+ gap:8px!important;width:100%!important;min-width:0!important;padding:0!important;
+}
+.setup-screen .player-preview-wrap{display:flex!important;align-items:center!important;justify-content:center!important}
+.setup-screen .player-preview-stage{
+ width:48px!important;height:48px!important;min-width:48px!important;
+ border:1px solid #b99b68!important;background:#fff9eb!important;
+}
+.setup-screen .player-slot .cap-preview{display:block!important;width:90%!important;height:90%!important;max-width:44px!important;max-height:44px!important}
+.setup-screen .player-preview-wrap>small{display:none!important}
+.setup-screen .player-fields{
+ display:grid!important;grid-template-columns:1.25fr 1fr 1.15fr 1fr 1.1fr!important;
+ grid-template-rows:auto!important;align-items:center!important;align-content:center!important;
+ gap:5px!important;width:100%!important;min-width:0!important;
+}
+.setup-screen .player-field{display:flex!important;flex-direction:column!important;gap:2px!important;min-width:0!important}
+.setup-screen .player-field>span{display:block!important;font-size:6px!important;line-height:1!important;color:#70583e!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.setup-screen .player-field input,.setup-screen .player-field select{
+ display:block!important;width:100%!important;min-width:0!important;height:27px!important;
+ box-sizing:border-box!important;padding:3px 5px!important;
+ background:#fffdf6!important;color:#34291f!important;border:1px solid #b99b68!important;
+ border-radius:3px!important;font:8px 'DM Mono',monospace!important;
+}
+.setup-screen .player-name-field{grid-column:auto!important}
+.setup-screen .player-field:has(.player-skin),.setup-screen .player-field:has(.player-type),.setup-screen .player-field:has(.bot-difficulty){grid-column:auto!important;grid-row:auto!important}
+.setup-screen .player-field[hidden],.setup-screen .bot-difficulty[hidden]{display:none!important}
+.setup-screen .setup-actions{flex:0 0 auto!important;justify-content:center!important;gap:10px!important;margin:2px 0 0!important}
+.setup-screen .start-button{min-height:32px!important;height:32px!important;margin:0!important;padding:5px 24px!important;font-size:13px!important}
+.setup-screen .setup-back{min-height:29px!important;margin:0!important;padding:5px 15px!important}
+@media (max-width:760px) and (orientation:landscape){
+ .setup-screen .setup-card{padding:5px 7px!important;gap:3px!important}
+ .setup-screen .setup-heading h2{font-size:clamp(18px,4vh,25px)!important}
+ .setup-screen .count-picker{min-height:26px!important;gap:7px!important}
+ .setup-screen .count-label{font-size:6px!important}
+ .setup-screen .count-option{width:25px!important;height:23px!important}
+ .setup-screen .player-slots{gap:3px!important}
+ .setup-screen .player-slot{grid-template-columns:65px minmax(0,1fr)!important;padding:2px 4px!important;gap:4px!important}
+ .setup-screen .player-card-top{gap:3px!important;padding:0 2px!important}
+ .setup-screen .player-number,.setup-screen .player-card-top strong{font-size:8px!important}
+ .setup-screen .player-card-body{grid-template-columns:38px minmax(0,1fr)!important;gap:4px!important}
+ .setup-screen .player-preview-stage{width:34px!important;height:34px!important;min-width:34px!important}
+ .setup-screen .player-fields{gap:3px!important}
+ .setup-screen .player-field>span{font-size:5px!important}
+ .setup-screen .player-field input,.setup-screen .player-field select{height:22px!important;padding:2px!important;font-size:6px!important}
+ .setup-screen .start-button{height:25px!important;min-height:25px!important;font-size:10px!important}
+ .setup-screen .setup-back{height:23px!important;min-height:23px!important;font-size:8px!important}
+}
+@media (max-height:430px) and (orientation:landscape){
+ .setup-screen .setup-card{height:98vh!important;max-height:98vh!important;padding:3px 8px!important;gap:2px!important}
+ .setup-screen .setup-heading h2{font-size:19px!important}
+ .setup-screen .setup-sub{display:none!important}
+ .setup-screen .count-picker{min-height:22px!important}
+ .setup-screen .player-slots{gap:2px!important}
+ .setup-screen .player-slot{padding:1px 4px!important}
+ .setup-screen .player-preview-stage{width:30px!important;height:30px!important;min-width:30px!important}
+ .setup-screen .player-field input,.setup-screen .player-field select{height:19px!important}
+ .setup-screen .setup-actions{margin-top:0!important}
+}
+@media (max-width:620px) and (orientation:portrait){
+ .setup-screen{overflow:auto!important}
+ .setup-screen .setup-card{height:auto!important;min-height:96vh!important;max-height:none!important;overflow:visible!important}
+ .setup-screen .player-slots{grid-template-rows:none!important;grid-template-columns:1fr!important}
+ .setup-screen .player-slot{min-height:100px!important;grid-template-columns:75px minmax(0,1fr)!important}
+ .setup-screen .player-card-body{grid-template-columns:45px minmax(0,1fr)!important}
+ .setup-screen .player-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
