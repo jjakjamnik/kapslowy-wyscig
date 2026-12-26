@@ -2,7 +2,7 @@
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const W=1344,H=768,R=8;let finish={x:930,y:405};
 const names=['Czerwona Błyskawica','Złoty Orzeł','Niebieski Meteor','Zielona Żaba'],colors=['#d94c3e','#d6a53c','#367fbd','#45966a'],dark=['#7d211e','#805c1e','#17446d','#205b3b'],labels=['BŁYSK','ORZEŁ','METEOR','ŻABA'];
-const trackImg=new Image();trackImg.src='campaign/tracks/01/STAGE1_final.jpeg?v=1';let currentTrackId=1;const stageFiles={1:{background:'campaign/tracks/01/STAGE1_final.jpeg',geometry:'campaign/tracks/01/STAGE01_final.json',name:'BOISKO SZKOLNE'},2:{background:'campaign/tracks/02/STAGE02_final.jpeg',geometry:'campaign/tracks/02/NAJNOWSZY02.json',name:'STÓŁ BILARDOWY'}};
+const trackImg=new Image();trackImg.src='STAGE1_final.jpeg?v=1';let currentTrackId=1;const stageFiles={1:{background:'STAGE1_final.jpeg',geometry:'STAGE01_final.json',name:'BOISKO SZKOLNE'},2:{background:'campaign/tracks/02/STAGE02_final.jpeg',geometry:'campaign/tracks/02/NAJNOWSZY02.json',name:'STÓŁ BILARDOWY'}};
 // Geometria Stage 1 jest wczytywana z pliku przygotowanego w edytorze.
 let route=[],routeBranches=[],obstacles=[],surfaceZones=[],routeHalfWidth=49,stageLoaded=false;
 async function loadStage(trackId=1){
@@ -64,8 +64,8 @@ function drawSetupPreviews(){
  });
 }
 capImg.onload=()=>{draw();drawSetupPreviews()};
-capImg.onerror=()=>console.error('Nie udało się załadować skins/KAPSEL-final.png');
-capImg.src='skins/KAPSEL-final.png?v=2';
+capImg.onerror=()=>console.error('Nie udało się załadować KAPSEL-final.png');
+capImg.src='KAPSEL-final.png?v=2';
 function drawCap(c,i){
  ctx.save();ctx.translate(c.x,c.y);ctx.scale(1/3,1/3);ctx.rotate(c.angle);
  ctx.fillStyle='#10191588';ctx.beginPath();ctx.ellipse(5,9,29,21,0,0,Math.PI*2);ctx.fill();
