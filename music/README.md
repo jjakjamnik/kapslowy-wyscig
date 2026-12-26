@@ -1,21 +1,16 @@
 # Audio — Kapslowy Wyścig
 
-W tym katalogu przechowujemy efekty dźwiękowe i muzykę.
+Wszystkie pliki muzyczne i efekty dźwiękowe przechowujemy w tym katalogu.
 
-## Obecny plik
+## Muzyka
 
-- `wnogenoge.mp3` — dźwięk zepchnięcia kapsla przez przeciwnika.
+- `menu-music.mp3` — muzyka menu głównego.
+- `STAGE01_music.mp3` — muzyka planszy 1, boisko szkolne.
+- `STAGE02-music.mp3` — muzyka planszy 2, stół bilardowy.
 
-## Planowane nazwy plików
+## Efekty rozgrywki
 
-- `strzal.mp3` — pstryknięcie / wystrzelenie kapsla.
-- `kolizja.mp3` — zderzenie kapsli.
-- `przeszkoda.mp3` — uderzenie w przeszkodę.
-- `powrot.mp3` — powrót kapsla na start.
-- `meta.mp3` — przekroczenie mety.
-- `zwyciestwo.mp3` — zwycięstwo.
-- `klik.mp3` — kliknięcie w menu.
-- `muzyka_menu.mp3` — muzyka menu.
-- `muzyka_wyscig.mp3` — muzyka wyścigu.
+- `shot.mp3` — pstryknięcie / strzał kapsla.
+- `wnogenoge.mp3` — efekt wybicia kapsla przez przeciwnika.
 
-Nazwy są ustalone organizacyjnie; pliki będą podłączane do gry dopiero po zakończeniu testów i wykonaniu backupu.
+Pliki są podłączone w `game.js`. Nowe nagrania dodawaj tutaj i aktualizuj ten spis.

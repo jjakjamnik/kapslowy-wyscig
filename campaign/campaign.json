@@ -10,8 +10,8 @@
       "order": 1,
       "title": "TRASA 01",
       "status": "ready",
-      "geometry": "STAGE01_final.json",
-      "background": "STAGE1_final.jpeg"
+      "geometry": "campaign/tracks/01/STAGE01_final.json",
+      "background": "campaign/tracks/01/STAGE1_final.jpeg"
     },
     {
       "id": 2,

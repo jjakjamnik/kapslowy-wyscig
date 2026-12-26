@@ -1,11 +1,9 @@
-# Trasa 02 — do przygotowania
+# Trasa 02 — Stół bilardowy
 
-Docelowe pliki tej planszy:
+Aktywne pliki planszy:
 
-- `STAGE2_final.jpeg` — pełna grafika planszy i tła, 1344 × 768 px (taki sam obszar gry jak pierwsza plansza).
-- `STAGE02_final.json` — geometria wyeksportowana z edytora: trasa, szerokość toru, przeszkody, strefy nawierzchni i ewentualne skróty.
+- Grafika tła: `STAGE02_final.jpeg`
+- Geometria: `NAJNOWSZY02.json`
+- Muzyka planszy: `music/STAGE02-music.mp3` (wspólny katalog audio projektu).
 
-Opcjonalnie, jeśli plansza dostanie własną muzykę:
-- `STAGE02_music.mp3`
-
-Nie dodawaj tutaj plików pierwszej planszy. Każda plansza ma własny komplet zasobów.
+Pliki planszy przechowujemy tutaj. Nazwy muszą pozostać zgodne z odwołaniami w `game.js`, `index.html` i `campaign/campaign.json`.

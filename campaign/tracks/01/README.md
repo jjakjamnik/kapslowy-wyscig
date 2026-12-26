@@ -1,8 +1,8 @@
 # Trasa 01 — Boisko szkolne
 
-Pierwsza plansza jest już przygotowana i pozostaje w dotychczasowych lokalizacjach, żeby nie naruszyć działającej gry:
+Komplet aktywnych plików pierwszej planszy:
 
-- Grafika tła: `/STAGE1_final.jpeg`
-- Geometria: `/STAGE01_final.json`
+- Grafika tła: `STAGE1_final.jpeg`
+- Geometria: `STAGE01_final.json`
 
-Kolejne trasy będą przechowywane w osobnych katalogach.
+Oba pliki są przechowywane w tym katalogu. Gra, wybór planszy i edytor korzystają z tych samych ścieżek.
