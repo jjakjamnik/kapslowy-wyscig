@@ -1545,3 +1545,138 @@ header{display:none!important}
  .start-button{width:62%!important;min-height:27px!important;font-size:8px!important}
  .setup-back{width:32%!important;min-height:25px!important;font-size:7px!important}
 }
+
+
+/* FINAL PLAYER SELECT — actual HTML structure, landscape-first */
+.setup-screen{
+ position:absolute!important;z-index:40!important;inset:0!important;
+ display:grid!important;place-items:center!important;
+ padding:1.5vh 1.5vw!important;overflow:hidden!important;
+ background:#211b14 url('assets/menu/PLAYER_SELECT_BG.jpeg') center/cover no-repeat!important;
+ backdrop-filter:none!important;
+}
+.setup-screen[hidden]{display:none!important}
+.setup-card{
+ width:97vw!important;height:97vh!important;max-width:1600px!important;max-height:900px!important;
+ min-height:0!important;overflow:hidden!important;box-sizing:border-box!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ justify-content:flex-start!important;gap:clamp(4px,1vh,10px)!important;
+ padding:clamp(10px,2vh,22px) clamp(14px,2.4vw,36px)!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ color:#f5e8cb!important;text-align:center!important;
+ background:transparent url('assets/menu/DESKA.png') center/100% 100% no-repeat!important;
+}
+.setup-heading{
+ flex:0 0 auto;min-height:clamp(54px,13vh,104px);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ padding:8px 18px 10px;
+ background:url('assets/menu/PLAYER_HEADER.png') center/100% 100% no-repeat;
+}
+.setup-kicker{display:none!important}
+.setup-heading h2{
+ margin:0!important;color:#fff0ce!important;
+ font-size:clamp(22px,3.3vw,42px)!important;line-height:1!important;letter-spacing:2px!important;
+ text-shadow:2px 3px 0 #4a2d19,0 2px 8px #000!important;
+}
+.setup-sub{margin:4px 0 0!important;color:#f8e9c9!important;font:700 clamp(7px,1vw,11px) 'DM Mono'!important;letter-spacing:1px!important;text-shadow:1px 2px 3px #24170e!important}
+.count-picker{
+ flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,28px);
+ min-height:clamp(46px,10vh,76px);padding:5px 18px;
+ background:url('assets/menu/PLAYER_CONTROLS.png') center/100% 100% no-repeat;
+}
+.count-label{margin:0!important;color:#fff0ce!important;font:700 clamp(8px,1vw,12px) 'DM Mono'!important;text-shadow:1px 2px 3px #24170e}
+.count-options{display:flex!important;align-items:center;justify-content:center;gap:8px!important;margin:0!important}
+.count-option{width:clamp(32px,4vw,48px)!important;height:clamp(30px,5vh,42px)!important;padding:0!important;border:2px solid #765338!important;border-radius:4px!important;background:#f4e5c7!important;color:#44301e!important;font:900 clamp(14px,1.6vw,19px) 'DM Mono'!important;box-shadow:0 3px 0 #54351f!important}
+.count-option.selected{background:#b9573c!important;color:#fff0d4!important;border-color:#f0c28a!important;box-shadow:0 0 0 2px #5b2b1d,0 3px 0 #54351f!important}
+.player-slots{
+ flex:1 1 0!important;width:100%!important;min-height:0!important;
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ align-items:stretch!important;justify-content:center!important;gap:clamp(5px,1.2vw,18px)!important;
+}
+.player-slot{
+ position:relative!important;min-width:0!important;min-height:0!important;width:100%!important;height:100%!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+ gap:clamp(3px,.7vh,8px)!important;padding:clamp(9px,1.6vh,18px) clamp(6px,.8vw,13px)!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;color:#392b1c!important;
+ background:transparent url('assets/menu/PLAYER_CARD.png') center/100% 100% no-repeat!important;
+}
+.player-slot[hidden]{display:none!important}
+.player-card-top{
+ flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:3px;
+ min-height:20px;color:#68472e;font:900 clamp(8px,1vw,12px) 'DM Mono';
+}
+.player-number{color:#8e3f2d;font-weight:900}
+.player-card-top strong{font-size:clamp(9px,1.15vw,14px);white-space:nowrap}
+.player-card-status{font-size:clamp(6px,.65vw,8px);color:#557044;white-space:nowrap}
+.player-card-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;gap:clamp(3px,.7vh,8px)}
+.player-preview-wrap{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px}
+.player-preview-stage{
+ width:clamp(66px,10vh,112px);height:clamp(66px,10vh,112px);max-width:100%;
+ display:grid;place-items:center;
+ background:url('assets/menu/CAPSULE_FRAME.png') center/contain no-repeat;
+}
+.player-slot .cap-preview{display:block!important;width:74%!important;height:74%!important;max-width:100%;filter:drop-shadow(0 3px 2px #4a321f66)}
+.player-preview-wrap small{font:700 clamp(6px,.65vw,8px) 'DM Mono';color:#765338;letter-spacing:.5px}
+.player-fields{
+ width:100%!important;min-width:0!important;display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:start!important;
+ align-items:center!important;gap:clamp(3px,.7vh,7px)!important;
+}
+.player-field{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}
+.player-field>span{font:700 clamp(6px,.65vw,8px) 'DM Mono';color:#68472e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-name-field{grid-column:1/-1}
+.player-field input,.player-field select{
+ display:block;width:100%!important;min-width:0!important;max-width:100%;height:clamp(25px,4.4vh,36px);
+ box-sizing:border-box!important;padding:4px 5px!important;border:1px solid #96764d!important;border-radius:3px!important;
+ background:#fff3dc!important;color:#392b1c!important;font:clamp(7px,.8vw,10px) 'DM Mono'!important;
+}
+.player-field input{text-align:center}
+.player-field input:focus,.player-field select:focus{outline:2px solid #b75d3e!important;outline-offset:1px}
+.bot-difficulty-field[hidden]{display:none!important}
+.player-slot:focus-within:before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:url('assets/menu/PLAYER_ACTIVE.png') center/100% 100% no-repeat;z-index:0;
+}
+.player-slot>*{position:relative;z-index:1}
+.setup-actions{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,22px);min-height:clamp(42px,8vh,68px)}
+.start-button{
+ flex:0 0 auto!important;width:min(380px,52vw)!important;height:clamp(42px,8vh,68px)!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent url('assets/menu/START.png') center/contain no-repeat!important;
+ box-shadow:none!important;color:transparent!important;font-size:0!important;
+}
+.start-button:hover{filter:brightness(1.12);transform:scale(1.015)}
+.start-button:active{transform:scale(.985)}
+.setup-back{
+ flex:0 0 auto;padding:10px 16px!important;background:#4d3928!important;color:#f8e9c9!important;
+ border:1px solid #d6b98b!important;box-shadow:0 3px 0 #291b11!important;font:700 9px 'DM Mono'!important;
+}
+@media (orientation:landscape) and (max-height:520px){
+ .setup-screen{padding:1vh 1vw!important}
+ .setup-card{width:98vw!important;height:98vh!important;padding:5px 16px!important;gap:3px!important}
+ .setup-heading{min-height:42px;padding:3px 12px}
+ .setup-heading h2{font-size:clamp(18px,4vh,27px)!important}
+ .setup-sub{font-size:7px!important;margin-top:2px!important}
+ .count-picker{min-height:35px;padding:2px 10px}
+ .count-option{height:27px!important;width:34px!important}
+ .player-slot{padding:5px 6px!important;gap:2px!important}
+ .player-card-top{min-height:14px}
+ .player-card-top strong{font-size:8px}
+ .player-preview-stage{width:clamp(45px,11vh,68px);height:clamp(45px,11vh,68px)}
+ .player-preview-wrap small{font-size:6px}
+ .player-field>span{font-size:6px}
+ .player-field input,.player-field select{height:clamp(21px,5vh,28px);font-size:7px!important;padding:3px!important}
+ .setup-actions{min-height:32px}
+ .start-button{height:32px!important;width:min(250px,40vw)!important}
+ .setup-back{padding:6px 10px!important;font-size:8px!important}
+}
+@media (orientation:landscape) and (max-width:760px){
+ .setup-card{padding:5px 9px!important}
+ .player-slots{gap:4px!important}
+ .player-slot{padding:5px 4px!important}
+ .player-card-status{display:none}
+ .player-card-top strong{font-size:8px}
+ .player-fields{gap:3px!important}
+ .player-field>span{font-size:5.5px}
+ .player-field input,.player-field select{font-size:6px!important;padding:2px!important}
+}
