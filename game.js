@@ -43,14 +43,17 @@ function routeProgress(c){
 }
 function screenPoint(e){const r=canvas.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*W,sy=(e.clientY-r.top)/r.height*H,zoom=3.0;return{x:(sx-W/2)/zoom+cam.x,y:(sy-H/2)/zoom+cam.y}}
 const capImg=new Image();
-// Osobne grafiki dłoni: wyświetlane wyłącznie podczas celowania przez gracza.
+// Grafiki dłoni są ładowane na żądanie, aby nie pobierać wszystkich dużych PNG przy starcie gry.
 const handImages={};
-for(let power=10;power<=100;power+=10){
- const hand=new Image();
- hand.onload=()=>{if(drag)draw()};
- hand.onerror=()=>console.warn('Nie udało się wczytać grafiki assets/hand/hand'+power+'.png');
- hand.src='assets/hand/hand'+power+'.png';
- handImages[power]=hand;
+function getHandImage(power){
+ if(!handImages[power]){
+  const hand=new Image();
+  hand.onload=()=>{if(drag)draw()};
+  hand.onerror=()=>console.warn('Nie udało się wczytać grafiki assets/hand/hand'+power+'.png');
+  hand.src='assets/hand/hand'+power+'.png';
+  handImages[power]=hand;
+ }
+ return handImages[power];
 }
 const skinFiles={bosman:'skins/BOSMAN-skin.png',cocacola:'skins/COCACOLA-skin.png',pepsi:'skins/PEPSI-skin.png',fanta:'skins/FANTA-skin.png',tyskie:'skins/TYSKIE-skin.png',zubr:'skins/ZUBR-skin.png',heineken:'skins/HEINEKEN.png',harnas:'skins/HARNAS.png',lomza:'skins/LOMZA.png',sprite:'skins/SPRITE.png',lech:'skins/LECH.png',tymbark:'skins/TYMBARK.png'};
 const skinImages={};
@@ -96,7 +99,7 @@ function drawHand(c){
  if(!drag||!c||c.type==='bot')return;
  const rawPower=Math.hypot(drag.x-c.x,drag.y-c.y)/1.5;
  const power=Math.max(10,Math.min(100,Math.round(rawPower/10)*10));
- const img=handImages[power]||handImages[10];
+ const img=getHandImage(power)||getHandImage(10);
  if(!img?.complete||!img.naturalWidth)return;
  // Współrzędne i skala odpowiadają niezależnemu podglądowi dłoni:
  // kapsel znajduje się w punkcie 19,5% / 38% grafiki.
