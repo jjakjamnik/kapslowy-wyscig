@@ -807,3 +807,144 @@ header{display:none!important}
   .player-preview-stage { width: 60px !important; max-width: 60px !important; }
   .player-slot .cap-preview { width: 56px !important; height: 56px !important; max-width: 56px !important; max-height: 56px !important; }
 }
+
+
+/* KARTY GRACZY: PODGLĄD KAPŚLA I WSZYSTKIE POLA W JEDNYM RZĘDZIE */
+@media (max-width: 900px) {
+  .setup-screen {
+    display: block !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 8px max(8px, env(safe-area-inset-left)) !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .setup-card {
+    display: flex !important;
+    flex-direction: column !important;
+    width: min(760px, 100%) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 auto !important;
+    padding: 10px 12px 14px !important;
+    overflow: visible !important;
+  }
+  .setup-card h2 { font-size: clamp(22px, 4vw, 30px) !important; }
+  .setup-sub { margin: 2px 0 7px !important; }
+  .count-options { margin: 0 0 9px !important; }
+  .player-slots {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 7px !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    flex: none !important;
+  }
+  .player-slot {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) !important;
+    grid-template-rows: auto auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    justify-items: stretch !important;
+    align-items: stretch !important;
+    gap: 5px !important;
+    padding: 7px !important;
+  }
+  .player-card-top {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    min-height: 24px !important;
+    padding: 3px 6px !important;
+  }
+  .player-card-body {
+    display: grid !important;
+    grid-template-columns: clamp(64px, 17vw, 94px) minmax(0,1fr) !important;
+    grid-template-rows: auto !important;
+    align-items: center !important;
+    gap: 7px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 2px !important;
+  }
+  .player-preview-wrap {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  .player-preview-stage {
+    width: clamp(60px, 16vw, 88px) !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+  }
+  .player-slot .cap-preview {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 1 !important;
+    max-width: 86px !important;
+    max-height: 86px !important;
+  }
+  .player-preview-wrap small { display: none !important; }
+  .player-fields {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+    align-content: center !important;
+    align-items: end !important;
+    gap: 5px 7px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .player-field {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: 7px !important;
+    line-height: 1.15 !important;
+  }
+  .player-name-field { grid-column: 1 / -1 !important; }
+  .player-name, .player-slot select {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 5px 6px !important;
+    box-sizing: border-box !important;
+    font: 9px 'DM Mono' !important;
+  }
+  .player-field[hidden], .player-slot .bot-difficulty[hidden] { display: none !important; }
+  .start-button {
+    flex: none !important;
+    width: min(440px, 100%) !important;
+    height: auto !important;
+    min-height: 48px !important;
+    margin: 10px auto 0 !important;
+    padding: 10px 12px !important;
+    background: linear-gradient(#bd6946,#98452f) !important;
+    border: 2px solid #783522 !important;
+    color: #fff5df !important;
+    font: 700 11px 'DM Mono' !important;
+  }
+  .setup-back { flex: none !important; min-height: 40px !important; }
+}
+@media (max-width: 380px) {
+  .setup-card { padding: 7px !important; }
+  .player-card-body { grid-template-columns: 58px minmax(0,1fr) !important; gap: 5px !important; }
+  .player-preview-stage { width: 56px !important; }
+  .player-slot .cap-preview { max-width: 54px !important; max-height: 54px !important; }
+  .player-fields { gap: 4px !important; }
+  .player-name, .player-slot select { height: 32px !important; min-height: 32px !important; padding: 4px !important; font-size: 8px !important; }
+  .player-field { font-size: 6px !important; }
+}
