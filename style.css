@@ -1928,3 +1928,84 @@ header{display:none!important}
  .player-field>span{font-size:5.5px!important}
  .player-field input,.player-field select,.player-name,.player-slot select{font-size:6px!important;padding:2px!important}
 }
+
+
+/* PLAYER SELECT — final landscape layout, overrides legacy conflicting rules */
+@media (orientation:landscape) and (max-height:520px){
+ .setup-screen{padding:5px!important}
+ .setup-card{
+  width:min(1120px,98vw)!important;height:98vh!important;max-height:98vh!important;
+  display:flex!important;flex-direction:column!important;gap:5px!important;
+  padding:6px 12px!important;box-sizing:border-box!important;
+ }
+ .setup-heading{flex:0 0 auto!important}
+ .setup-heading h2{font-size:clamp(18px,4.2vh,27px)!important;margin:0!important}
+ .setup-sub{font-size:7px!important;margin:1px 0 3px!important}
+ .count-picker{flex:0 0 auto!important;min-height:27px!important;padding:2px 8px!important;gap:9px!important}
+ .count-option{width:29px!important;height:23px!important;font-size:11px!important}
+ .player-slots{
+  flex:1 1 0!important;min-height:0!important;width:100%!important;
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-rows:minmax(0,1fr)!important;gap:7px!important;padding:2px!important;
+  overflow:hidden!important;align-items:stretch!important;
+ }
+ .player-slot{
+  display:grid!important;grid-template-columns:62px minmax(0,1fr)!important;
+  grid-template-rows:17px minmax(0,1fr)!important;gap:3px 8px!important;
+  min-width:0!important;min-height:0!important;height:auto!important;max-height:none!important;
+  padding:5px 8px!important;overflow:hidden!important;box-sizing:border-box!important;
+  background:linear-gradient(145deg,#f1dfbd,#d7c19a)!important;
+  border:1px solid #92714d!important;border-radius:5px!important;
+  box-shadow:0 2px 0 #876544!important;
+ }
+ .player-slot[hidden]{display:none!important}
+ .player-card-top{
+  grid-column:1/-1!important;grid-row:1!important;display:flex!important;
+  flex-direction:row!important;align-items:center!important;gap:6px!important;
+  min-height:0!important;padding:0!important;
+ }
+ .player-card-top strong{font-size:9px!important;color:#68432d!important}
+ .player-number{font-size:8px!important}
+ .player-card-status{display:none!important}
+ .player-card-body{
+  grid-column:1/-1!important;grid-row:2!important;display:grid!important;
+  grid-template-columns:62px minmax(0,1fr)!important;align-items:center!important;
+  gap:7px!important;min-height:0!important;
+ }
+ .player-preview-wrap{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:1px!important;width:62px!important;min-width:0!important;
+ }
+ .player-preview-stage{width:54px!important;height:54px!important;background:transparent!important}
+ .player-slot .cap-preview{width:50px!important;height:50px!important;max-width:50px!important;max-height:50px!important}
+ .player-preview-wrap small{font-size:5px!important;line-height:1!important;color:#755638!important}
+ .player-fields{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-rows:minmax(0,1fr)!important;align-content:center!important;align-items:center!important;
+  gap:3px 5px!important;min-width:0!important;min-height:0!important;
+ }
+ .player-field{display:flex!important;flex-direction:column!important;gap:1px!important;min-width:0!important}
+ .player-name-field{grid-column:1/-1!important}
+ .player-field>span{display:block!important;font-size:5.5px!important;line-height:1!important;color:#72563a!important;white-space:nowrap!important}
+ .player-field input,.player-field select,.player-name,.player-slot select{
+  display:block!important;width:100%!important;min-width:0!important;height:24px!important;
+  box-sizing:border-box!important;padding:2px 4px!important;font-size:7px!important;
+  color:#34291f!important;background:#fff8e9!important;border:1px solid #a68a60!important;
+  border-radius:3px!important;
+ }
+ .player-field[hidden],.bot-difficulty-field[hidden],.bot-difficulty[hidden]{display:none!important}
+ .setup-actions{flex:0 0 auto!important;min-height:29px!important;margin:0!important;gap:9px!important}
+ .start-button{height:27px!important;min-width:190px!important;margin:0!important;font-size:8px!important}
+ .setup-back{height:25px!important;font-size:7px!important}
+}
+@media (orientation:landscape) and (max-height:390px){
+ .setup-card{padding:3px 8px!important;gap:3px!important}
+ .player-slots{gap:4px!important}
+ .player-slot{grid-template-columns:48px minmax(0,1fr)!important;padding:3px 5px!important;gap:2px 5px!important}
+ .player-card-body{grid-template-columns:48px minmax(0,1fr)!important;gap:5px!important}
+ .player-preview-wrap{width:48px!important}
+ .player-preview-stage{width:42px!important;height:42px!important}
+ .player-slot .cap-preview{width:39px!important;height:39px!important}
+ .player-field>span{font-size:5px!important}
+ .player-field input,.player-field select,.player-name,.player-slot select{height:21px!important;font-size:6px!important;padding:1px 3px!important}
+}
