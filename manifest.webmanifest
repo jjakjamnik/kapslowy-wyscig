@@ -10,7 +10,7 @@
     {
       "src": "assets/menu/icon.webp",
       "sizes": "1024x1024",
-      "type": "image/jpeg",
+      "type": "image/webp",
       "purpose": "any"
     }
   ]
