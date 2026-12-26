@@ -63,13 +63,13 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
 
 
 /* Tło ekranu wyboru graczy – ilustracja planszy menu */
-.setup-screen{background:linear-gradient(90deg,#101a16a8,#101a1678),url('assets/menu/wybor-gracza.jpeg') center center/cover no-repeat;backdrop-filter:none}
+.setup-screen{background:linear-gradient(90deg,#101a16a8,#101a1678),url('assets/menu/wybor-gracza.webp') center center/cover no-repeat;backdrop-filter:none}
 .setup-card{background:linear-gradient(145deg,#24382de8,#111d18e8);border:1px solid #d9c79b99;box-shadow:0 18px 60px #000b}
 
 
 /* WYBÓR GRACZY – stylistyka podwórkowego boiska i tablicy wyników */
 .setup-screen{
-  background:linear-gradient(180deg,#17201818,#17201835),url('assets/menu/wybor-gracza.jpeg') center center/cover no-repeat;
+  background:linear-gradient(180deg,#17201818,#17201835),url('assets/menu/wybor-gracza.webp') center center/cover no-repeat;
   backdrop-filter:none;
 }
 .setup-card{
@@ -208,7 +208,7 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
 
 
 /* Wspolne tlo calej gry – ta sama ilustracja co na ekranie wyboru graczy */
-:root{--game-backdrop:url('assets/menu/wybor-gracza.jpeg')}
+:root{--game-backdrop:url('assets/menu/wybor-gracza.webp')}
 .app{
   background:#29271f var(--game-backdrop) center center/cover fixed no-repeat;
 }
@@ -225,7 +225,7 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
 
 /* NOWY WYBÓR GRACZY — drewniana tablica i karty zawodników */
 .setup-screen{
- background:#26231d url('assets/menu/DESKA.png') center center/cover no-repeat;
+ background:#26231d url('assets/menu/DESKA.webp') center center/cover no-repeat;
  padding:8px;
 }
 .setup-card{
@@ -264,7 +264,7 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
  border:0;
  border-radius:0;
  color:#33291f;
- background:transparent url('assets/menu/GRACZE.png') center center/100% 100% no-repeat;
+ background:transparent url('assets/menu/GRACZE.webp') center center/100% 100% no-repeat;
  box-shadow:none;
 }
 .player-slot b{font:900 10px 'DM Mono';color:#67472f;text-shadow:0 1px #fff8}
@@ -299,7 +299,7 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
  padding:0;
  border:0;
  border-radius:0;
- background:transparent url('assets/menu/START.png') center center/contain no-repeat;
+ background:transparent url('assets/menu/START.webp') center center/contain no-repeat;
  box-shadow:none;
  color:transparent;
  font-size:0;
@@ -331,8 +331,8 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
 
 
 /* KOREKTA UKŁADU WYBORU GRACZY — układ zgodny z makietą */
-.setup-screen{position:absolute;inset:0;display:grid;place-items:center;padding:1.5vh 2vw;background:url('assets/menu/wybor-gracza.jpeg') center center/cover no-repeat!important;backdrop-filter:none!important}
-.setup-card{width:min(1500px,96vw);height:min(850px,96vh);max-height:96vh;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:clamp(35px,5vh,64px) clamp(55px,7vw,115px) 25px;background:url('assets/menu/DESKA.png') center center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.setup-screen{position:absolute;inset:0;display:grid;place-items:center;padding:1.5vh 2vw;background:url('assets/menu/wybor-gracza.webp') center center/cover no-repeat!important;backdrop-filter:none!important}
+.setup-card{width:min(1500px,96vw);height:min(850px,96vh);max-height:96vh;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:clamp(35px,5vh,64px) clamp(55px,7vw,115px) 25px;background:url('assets/menu/DESKA.webp') center center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 .setup-kicker{margin:0 0 4px;color:#f5e8c9;background:#526044;border:1px solid #293d2a;padding:4px 12px;font-size:10px;letter-spacing:2px}
 .setup-card h2{margin:0;color:#f8e6bd;font-size:clamp(28px,3vw,44px);text-shadow:2px 3px 0 #53351f,0 2px 7px #000}
 .setup-sub{margin:2px 0 10px;color:#f6e8ca;font-size:10px;text-shadow:1px 2px 3px #24170e}
@@ -341,7 +341,7 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
 .count-option{width:58px;height:44px;background:#f4e5c7;color:#44301e;border:2px solid #9a7448;border-radius:4px;font-size:19px;box-shadow:0 2px 3px #28190d}
 .count-option.selected{background:#b9573c;color:#fff0d4;border-color:#e4b17b;box-shadow:0 0 0 2px #5b2b1d}
 .player-slots{flex:1 1 auto;width:100%;min-height:0;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:center;justify-content:center;gap:clamp(12px,2vw,28px)}
-.player-slot{position:relative;width:100%;height:100%;max-height:390px;min-width:0;box-sizing:border-box;display:grid!important;grid-template-columns:1fr!important;grid-template-rows:24px 112px minmax(0,1fr)!important;justify-items:center;align-content:stretch;gap:5px;padding:25px 13px 15px!important;background:transparent url('assets/menu/GRACZE.png') center center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#47331f}
+.player-slot{position:relative;width:100%;height:100%;max-height:390px;min-width:0;box-sizing:border-box;display:grid!important;grid-template-columns:1fr!important;grid-template-rows:24px 112px minmax(0,1fr)!important;justify-items:center;align-content:stretch;gap:5px;padding:25px 13px 15px!important;background:transparent url('assets/menu/GRACZE.webp') center center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#47331f}
 .player-slot>b{grid-column:1!important;grid-row:1!important;align-self:center;justify-self:center;color:#8d3f2d!important;font:900 12px 'DM Mono'!important;text-shadow:0 1px 2px #fff8}
 .player-slot>b span{color:#65452c!important;margin-left:4px}
 .player-slot .cap-preview{grid-column:1!important;grid-row:2!important;width:clamp(82px,8vw,112px)!important;height:clamp(82px,8vw,112px)!important;object-fit:contain;align-self:center;justify-self:center}
@@ -349,7 +349,7 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
 .player-slot .player-name{grid-column:1/-1!important;width:100%!important;min-width:0;box-sizing:border-box;text-align:center;padding:8px 5px;background:#fff3d9;border:1px solid #96764d;color:#392b1c;font:11px 'DM Mono'}
 .player-slot .player-color,.player-slot .player-skin,.player-slot .player-type{width:100%!important;min-width:0!important;box-sizing:border-box;padding:7px 4px;background:#f7ecd5;border:1px solid #96764d;border-radius:3px;color:#3e2e1d;font:9px 'DM Mono'}
 .player-slot .player-skin,.player-slot .player-type{grid-column:1/-1}
-.start-button{flex:0 0 auto;width:min(470px,65%)!important;height:86px!important;margin:14px auto 0!important;padding:0!important;background:transparent url('assets/menu/START.png') center center/contain no-repeat!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important}
+.start-button{flex:0 0 auto;width:min(470px,65%)!important;height:86px!important;margin:14px auto 0!important;padding:0!important;background:transparent url('assets/menu/START.webp') center center/contain no-repeat!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important}
 .start-button:hover{filter:brightness(1.12);transform:scale(1.02)}
 .start-button:active{transform:scale(.98)}
 @media(max-width:900px){.setup-card{padding:28px 35px 14px}.player-slots{gap:8px}.player-slot{padding:20px 8px 10px!important;grid-template-rows:20px 80px minmax(0,1fr)!important}.player-slot .cap-preview{width:76px!important;height:76px!important}.player-slot .player-fields{gap:4px!important}.player-slot .player-name,.player-slot select{font-size:8px;padding:5px 3px}.start-button{height:65px!important;margin-top:8px!important}}
@@ -358,7 +358,7 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
 
 
 /* PODMENU WYBORU PLANSZY */
-.track-select-screen{position:absolute;z-index:25;inset:0;display:grid;place-items:center;padding:18px;background:linear-gradient(180deg,#17201818,#17201855),url('assets/menu/wybor-gracza.jpeg') center/cover no-repeat}
+.track-select-screen{position:absolute;z-index:25;inset:0;display:grid;place-items:center;padding:18px;background:linear-gradient(180deg,#17201818,#17201855),url('assets/menu/wybor-gracza.webp') center/cover no-repeat}
 .track-select-screen[hidden]{display:none}
 .track-select-panel{width:min(760px,94vw);max-height:94%;overflow:auto;text-align:center;padding:clamp(18px,3vw,30px);color:#29271f;border:3px solid #765338;border-radius:5px;background:linear-gradient(135deg,#f3e7c9f4,#dfc99ff4);box-shadow:0 7px 0 #493522,0 16px 38px #17130dbb}
 .track-select-kicker{font:10px 'DM Mono';letter-spacing:3px;color:#765338}
@@ -382,7 +382,7 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
 /* WYBÓR GRACZY — spójny panel z wyborem planszy */
 .setup-screen{
  position:absolute;z-index:25;inset:0;display:grid;place-items:center;padding:14px;
- background:linear-gradient(180deg,#17201818,#17201855),url('assets/menu/wybor-gracza.jpeg') center/cover no-repeat;
+ background:linear-gradient(180deg,#17201818,#17201855),url('assets/menu/wybor-gracza.webp') center/cover no-repeat;
  backdrop-filter:none;
 }
 .setup-screen[hidden]{display:none}
@@ -479,7 +479,7 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
   background-color:#29271f!important;
   background-image:
     linear-gradient(180deg,#17201830,#17201868),
-    url('assets/menu/wybor-gracza.jpeg')!important;
+    url('assets/menu/wybor-gracza.webp')!important;
   background-position:center center!important;
   background-size:cover!important;
   background-repeat:no-repeat!important;
@@ -559,7 +559,7 @@ header{display:none!important}
 
 
 /* Ekran ustawień gry — przygotowany pod autorskie udźwiękowienie */
-.settings-screen{position:absolute;z-index:28;inset:0;display:grid;place-items:center;padding:18px;background:linear-gradient(180deg,#17201818,#17201866),url('assets/menu/wybor-gracza.jpeg') center/cover no-repeat}
+.settings-screen{position:absolute;z-index:28;inset:0;display:grid;place-items:center;padding:18px;background:linear-gradient(180deg,#17201818,#17201866),url('assets/menu/wybor-gracza.webp') center/cover no-repeat}
 .settings-screen[hidden]{display:none}
 .settings-panel{width:min(560px,94vw)}
 .settings-group{margin:18px 0 8px;padding:14px 16px;text-align:left;border:1px solid #98764e;border-radius:4px;background:#fff8e9a8}
@@ -694,7 +694,7 @@ header{display:none!important}
     margin: 0 auto !important;
     padding: 12px 16px 14px !important;
     overflow: visible !important;
-    background: linear-gradient(180deg, #342719dd, #21190fe8), url('assets/menu/DESKA.png') center/cover no-repeat !important;
+    background: linear-gradient(180deg, #342719dd, #21190fe8), url('assets/menu/DESKA.webp') center/cover no-repeat !important;
   }
   .setup-kicker { align-self: center; }
   .setup-card h2 { font-size: clamp(22px, 4vh, 30px) !important; line-height: 1.05; }
@@ -1104,7 +1104,7 @@ header{display:none!important}
   padding:clamp(10px,2.5vh,24px)!important;
   background:
     linear-gradient(135deg,#171b13a8,#171b1370),
-    url('assets/menu/wybor-gracza.jpeg') center/cover no-repeat!important;
+    url('assets/menu/wybor-gracza.webp') center/cover no-repeat!important;
   backdrop-filter:none!important;
 }
 .setup-card{
@@ -1229,7 +1229,7 @@ header{display:none!important}
  display:grid!important;place-items:center!important;
  overflow-y:auto!important;overscroll-behavior:contain;
  padding:clamp(8px,2.2vw,24px)!important;
- background:linear-gradient(180deg,#17140fc9,#17140fbb),url('assets/menu/wybor-gracza.jpeg') center/cover no-repeat!important;
+ background:linear-gradient(180deg,#17140fc9,#17140fbb),url('assets/menu/wybor-gracza.webp') center/cover no-repeat!important;
  backdrop-filter:none!important;
 }
 .setup-screen[hidden]{display:none!important}
@@ -1394,7 +1394,7 @@ header{display:none!important}
  position:absolute!important;inset:0!important;z-index:30!important;
  display:grid!important;place-items:center!important;
  overflow:hidden!important;padding:clamp(6px,1.5vw,18px)!important;
- background:linear-gradient(90deg,#17130d66,#17130d44),url('assets/menu/PLAYER_SELECT_BG.jpeg') center/cover no-repeat!important;
+ background:linear-gradient(90deg,#17130d66,#17130d44),url('assets/menu/PLAYER_SELECT_BG.webp') center/cover no-repeat!important;
  backdrop-filter:none!important;
 }
 .setup-screen[hidden]{display:none!important}
@@ -1403,12 +1403,12 @@ header{display:none!important}
  display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
  overflow:hidden!important;padding:clamp(12px,2vh,24px) clamp(18px,2.4vw,36px)!important;
  border:0!important;border-radius:0!important;
- background:url('assets/menu/DESKA.png') center/100% 100% no-repeat!important;
+ background:url('assets/menu/DESKA.webp') center/100% 100% no-repeat!important;
  box-shadow:none!important;color:#38291e!important;
 }
 .setup-heading{
  flex:0 0 auto;width:min(600px,75%);margin:0 auto 6px;padding:4px 20px 10px!important;
- background:url('assets/menu/PLAYER_HEADER.png') center/100% 100% no-repeat!important;
+ background:url('assets/menu/PLAYER_HEADER.webp') center/100% 100% no-repeat!important;
 }
 .setup-kicker,.setup-sub{display:none!important}
 .setup-card h2{
@@ -1419,7 +1419,7 @@ header{display:none!important}
  flex:0 0 auto;display:flex!important;align-items:center!important;justify-content:center!important;
  gap:clamp(8px,1.6vw,22px)!important;flex-wrap:nowrap!important;
  margin:0 auto 9px!important;padding:8px 18px!important;min-height:48px;
- border:0!important;background:url('assets/menu/PLAYER_CONTROLS.png') center/100% 100% no-repeat!important;
+ border:0!important;background:url('assets/menu/PLAYER_CONTROLS.webp') center/100% 100% no-repeat!important;
 }
 .count-label{color:#fff0ca!important;font-size:clamp(8px,1vw,11px)!important;text-shadow:1px 1px 2px #382719}
 .count-options{gap:7px!important;margin:0!important}
@@ -1442,13 +1442,13 @@ header{display:none!important}
  min-width:0!important;min-height:0!important;height:100%!important;max-height:none!important;
  overflow:hidden!important;padding:clamp(12px,2vh,22px) clamp(7px,.9vw,13px) 9px!important;
  border:0!important;border-radius:0!important;
- background:url('assets/menu/PLAYER_CARD.png') center/100% 100% no-repeat!important;
+ background:url('assets/menu/PLAYER_CARD.webp') center/100% 100% no-repeat!important;
  box-shadow:none!important;color:#47301d!important;
 }
 .player-slot[hidden]{display:none!important}
 .player-slot:focus-within:before{
  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
- background:url('assets/menu/PLAYER_ACTIVE.png') center/100% 100% no-repeat;
+ background:url('assets/menu/PLAYER_ACTIVE.webp') center/100% 100% no-repeat;
 }
 .player-card-top,.player-card-body{position:relative;z-index:1}
 .player-card-top{
@@ -1469,7 +1469,7 @@ header{display:none!important}
  display:grid!important;place-items:center!important;
  width:clamp(64px,9vh,104px)!important;max-width:100%!important;aspect-ratio:1!important;
  border:0!important;border-radius:0!important;
- background:url('assets/menu/CAPSULE_FRAME.png') center/contain no-repeat!important;
+ background:url('assets/menu/CAPSULE_FRAME.webp') center/contain no-repeat!important;
  box-shadow:none!important;overflow:visible!important;
 }
 .player-slot .cap-preview{width:74%!important;height:74%!important;max-width:none!important;max-height:none!important}
@@ -1552,7 +1552,7 @@ header{display:none!important}
  position:absolute!important;z-index:40!important;inset:0!important;
  display:grid!important;place-items:center!important;
  padding:1.5vh 1.5vw!important;overflow:hidden!important;
- background:#211b14 url('assets/menu/PLAYER_SELECT_BG.jpeg') center/cover no-repeat!important;
+ background:#211b14 url('assets/menu/PLAYER_SELECT_BG.webp') center/cover no-repeat!important;
  backdrop-filter:none!important;
 }
 .setup-screen[hidden]{display:none!important}
@@ -1564,13 +1564,13 @@ header{display:none!important}
  padding:clamp(10px,2vh,22px) clamp(14px,2.4vw,36px)!important;
  border:0!important;border-radius:0!important;box-shadow:none!important;
  color:#f5e8cb!important;text-align:center!important;
- background:transparent url('assets/menu/DESKA.png') center/100% 100% no-repeat!important;
+ background:transparent url('assets/menu/DESKA.webp') center/100% 100% no-repeat!important;
 }
 .setup-heading{
  flex:0 0 auto;min-height:clamp(54px,13vh,104px);
  display:flex;flex-direction:column;align-items:center;justify-content:center;
  padding:8px 18px 10px;
- background:url('assets/menu/PLAYER_HEADER.png') center/100% 100% no-repeat;
+ background:url('assets/menu/PLAYER_HEADER.webp') center/100% 100% no-repeat;
 }
 .setup-kicker{display:none!important}
 .setup-heading h2{
@@ -1582,7 +1582,7 @@ header{display:none!important}
 .count-picker{
  flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,28px);
  min-height:clamp(46px,10vh,76px);padding:5px 18px;
- background:url('assets/menu/PLAYER_CONTROLS.png') center/100% 100% no-repeat;
+ background:url('assets/menu/PLAYER_CONTROLS.webp') center/100% 100% no-repeat;
 }
 .count-label{margin:0!important;color:#fff0ce!important;font:700 clamp(8px,1vw,12px) 'DM Mono'!important;text-shadow:1px 2px 3px #24170e}
 .count-options{display:flex!important;align-items:center;justify-content:center;gap:8px!important;margin:0!important}
@@ -1598,7 +1598,7 @@ header{display:none!important}
  display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
  gap:clamp(3px,.7vh,8px)!important;padding:clamp(9px,1.6vh,18px) clamp(6px,.8vw,13px)!important;
  border:0!important;border-radius:0!important;box-shadow:none!important;color:#392b1c!important;
- background:transparent url('assets/menu/PLAYER_CARD.png') center/100% 100% no-repeat!important;
+ background:transparent url('assets/menu/PLAYER_CARD.webp') center/100% 100% no-repeat!important;
 }
 .player-slot[hidden]{display:none!important}
 .player-card-top{
@@ -1613,7 +1613,7 @@ header{display:none!important}
 .player-preview-stage{
  width:clamp(66px,10vh,112px);height:clamp(66px,10vh,112px);max-width:100%;
  display:grid;place-items:center;
- background:url('assets/menu/CAPSULE_FRAME.png') center/contain no-repeat;
+ background:url('assets/menu/CAPSULE_FRAME.webp') center/contain no-repeat;
 }
 .player-slot .cap-preview{display:block!important;width:74%!important;height:74%!important;max-width:100%;filter:drop-shadow(0 3px 2px #4a321f66)}
 .player-preview-wrap small{font:700 clamp(6px,.65vw,8px) 'DM Mono';color:#765338;letter-spacing:.5px}
@@ -1635,14 +1635,14 @@ header{display:none!important}
 .bot-difficulty-field[hidden]{display:none!important}
 .player-slot:focus-within:before{
  content:"";position:absolute;inset:0;pointer-events:none;
- background:url('assets/menu/PLAYER_ACTIVE.png') center/100% 100% no-repeat;z-index:0;
+ background:url('assets/menu/PLAYER_ACTIVE.webp') center/100% 100% no-repeat;z-index:0;
 }
 .player-slot>*{position:relative;z-index:1}
 .setup-actions{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,22px);min-height:clamp(42px,8vh,68px)}
 .start-button{
  flex:0 0 auto!important;width:min(380px,52vw)!important;height:clamp(42px,8vh,68px)!important;
  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
- background:transparent url('assets/menu/START.png') center/contain no-repeat!important;
+ background:transparent url('assets/menu/START.webp') center/contain no-repeat!important;
  box-shadow:none!important;color:transparent!important;font-size:0!important;
 }
 .start-button:hover{filter:brightness(1.12);transform:scale(1.015)}

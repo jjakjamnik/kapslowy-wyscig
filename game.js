@@ -2,7 +2,7 @@
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const W=1344,H=768,R=8;let finish={x:930,y:405};
 const names=['Czerwona Błyskawica','Złoty Orzeł','Niebieski Meteor','Zielona Żaba'],colors=['#d94c3e','#d6a53c','#367fbd','#45966a'],dark=['#7d211e','#805c1e','#17446d','#205b3b'],labels=['BŁYSK','ORZEŁ','METEOR','ŻABA'];
-const trackImg=new Image();trackImg.src='STAGE1_final.jpeg?v=1';let currentTrackId=1;const stageFiles={1:{background:'STAGE1_final.jpeg',geometry:'STAGE01_final.json',name:'BOISKO SZKOLNE'},2:{background:'campaign/tracks/02/STAGE02_final.jpeg',geometry:'campaign/tracks/02/NAJNOWSZY02.json',name:'STÓŁ BILARDOWY'},3:{background:'campaign/tracks/03/STAGE03_final.png',geometry:'campaign/tracks/03/STAGE03_final.json',name:'PLANSZA 3'},4:{background:'campaign/tracks/04/STAGE04_final.jpeg',geometry:'campaign/tracks/04/STAGE04_final.json',name:'ŁAWKA W KLASIE'}};
+const trackImg=new Image();trackImg.src='STAGE1_final.webp?v=1';let currentTrackId=1;const stageFiles={1:{background:'STAGE1_final.webp',geometry:'STAGE01_final.json',name:'BOISKO SZKOLNE'},2:{background:'campaign/tracks/02/STAGE02_final.webp',geometry:'campaign/tracks/02/NAJNOWSZY02.json',name:'STÓŁ BILARDOWY'},3:{background:'campaign/tracks/03/STAGE03_final.webp',geometry:'campaign/tracks/03/STAGE03_final.json',name:'PLANSZA 3'},4:{background:'campaign/tracks/04/STAGE04_final.webp',geometry:'campaign/tracks/04/STAGE04_final.json',name:'ŁAWKA W KLASIE'}};
 // Geometria Stage 1 jest wczytywana z pliku przygotowanego w edytorze.
 let route=[],routeBranches=[],obstacles=[],surfaceZones=[],routeHalfWidth=49,stageLoaded=false;
 async function loadStage(trackId=1){
@@ -43,7 +43,7 @@ function routeProgress(c){
 }
 function screenPoint(e){const r=canvas.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*W,sy=(e.clientY-r.top)/r.height*H,zoom=3.0;return{x:(sx-W/2)/zoom+cam.x,y:(sy-H/2)/zoom+cam.y}}
 const capImg=new Image();
-const skinFiles={bosman:'skins/BOSMAN-skin.png',cocacola:'skins/COCACOLA-skin.png',pepsi:'skins/PEPSI-skin.png',fanta:'skins/FANTA-skin.png',tyskie:'skins/TYSKIE-skin.png',zubr:'skins/ZUBR-skin.png',heineken:'skins/HEINEKEN.png',harnas:'skins/HARNAS.png',lomza:'skins/LOMZA.png',sprite:'skins/SPRITE.png',lech:'skins/LECH.png',tymbark:'skins/TYMBARK.png'};
+const skinFiles={bosman:'skins/BOSMAN-skin.webp',cocacola:'skins/COCACOLA-skin.webp',pepsi:'skins/PEPSI-skin.webp',fanta:'skins/FANTA-skin.webp',tyskie:'skins/TYSKIE-skin.webp',zubr:'skins/ZUBR-skin.webp',heineken:'skins/HEINEKEN.webp',harnas:'skins/HARNAS.webp',lomza:'skins/LOMZA.webp',sprite:'skins/SPRITE.webp',lech:'skins/LECH.webp',tymbark:'skins/TYMBARK.webp'};
 const skinImages={};
 const skinLoads={};
 function loadSkin(id){
@@ -76,8 +76,8 @@ function drawSetupPreviews(){
  });
 }
 capImg.onload=()=>{draw();drawSetupPreviews()};
-capImg.onerror=()=>console.error('Nie udało się załadować KAPSEL-final.png');
-capImg.src='KAPSEL-final.png?v=2';
+capImg.onerror=()=>console.error('Nie udało się załadować KAPSEL-final.webp');
+capImg.src='KAPSEL-final.webp?v=2';
 function drawCap(c,i){
  ctx.save();ctx.translate(c.x,c.y);ctx.scale(1/3,1/3);ctx.rotate(c.angle);
  ctx.fillStyle='#10191588';ctx.beginPath();ctx.ellipse(5,9,29,21,0,0,Math.PI*2);ctx.fill();

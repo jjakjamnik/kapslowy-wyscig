@@ -8,7 +8,7 @@
   "orientation": "landscape",
   "icons": [
     {
-      "src": "assets/menu/icon.jpeg",
+      "src": "assets/menu/icon.webp",
       "sizes": "1024x1024",
       "type": "image/jpeg",
       "purpose": "any"

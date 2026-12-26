@@ -11,7 +11,7 @@
       "title": "TRASA 01",
       "status": "ready",
       "geometry": "STAGE01_final.json",
-      "background": "STAGE1_final.jpeg"
+      "background": "STAGE1_final.webp"
     },
     {
       "id": 2,
@@ -19,7 +19,7 @@
       "title": "STÓŁ BILARDOWY",
       "status": "ready",
       "geometry": "campaign/tracks/02/NAJNOWSZY02.json",
-      "background": "campaign/tracks/02/STAGE02_final.jpeg"
+      "background": "campaign/tracks/02/STAGE02_final.webp"
     },
     {
       "id": 3,
