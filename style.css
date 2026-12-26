@@ -1359,3 +1359,31 @@ header{display:none!important}
  .start-button{min-height:36px!important;padding:7px!important}
  .setup-back{min-height:29px!important;padding:5px!important}
 }
+
+
+/* KAPSEL RACING — nowe menu z osobnymi, klikalnymi grafikami */
+.main-menu{background:#33271c}
+.main-menu-art{object-fit:cover;object-position:center;width:100%;height:100%}
+.menu-title-art{position:absolute;z-index:2;top:2.5%;left:50%;transform:translateX(-50%);width:clamp(280px,34vw,610px);max-height:28%;display:flex;justify-content:center;align-items:center;pointer-events:none}
+.menu-title-art img{display:block;width:100%;height:auto;max-height:28vh;object-fit:contain;mix-blend-mode:multiply;filter:brightness(1.8) contrast(1.08)}
+.menu-hotspots{position:absolute;z-index:3;inset:30% 0 3%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,1vh,10px);padding:0 12px}
+.menu-hotspot{position:relative;inset:auto;display:flex;align-items:center;justify-content:center;width:clamp(250px,31vw,470px);height:auto;aspect-ratio:4/1;padding:0;margin:0;border:0;border-radius:8px;background:transparent;box-shadow:none;overflow:visible;cursor:pointer;touch-action:manipulation;transition:transform .14s ease,filter .14s ease}
+.menu-hotspot img{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;filter:brightness(1.8) contrast(1.08);pointer-events:none;user-select:none;-webkit-user-drag:none}
+.menu-hotspot:hover{background:transparent;box-shadow:none;transform:scale(1.035);filter:drop-shadow(0 5px 8px #0008)}
+.menu-hotspot:active{transform:scale(.97);background:transparent;box-shadow:none}
+.menu-hotspot:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.menu-notice{z-index:5;bottom:2%;font-size:clamp(10px,1.1vw,14px)}
+@media(max-aspect-ratio:1.55/1) and (orientation:landscape){
+ .menu-title-art{width:clamp(230px,30vw,420px);top:1%}
+ .menu-hotspots{inset:25% 0 1%;gap:1px}
+ .menu-hotspot{width:clamp(190px,29vw,340px)}
+}
+@media(orientation:portrait){
+ .main-menu{display:block}
+ .main-menu-art{object-fit:cover;object-position:center}
+ .menu-title-art{top:7%;width:84vw;max-height:20%}
+ .menu-title-art img{max-height:19vh}
+ .menu-hotspots{inset:31% 0 4%;gap:clamp(3px,1.1vh,10px);justify-content:center}
+ .menu-hotspot{width:min(78vw,390px);aspect-ratio:4/1}
+ .menu-notice{bottom:1%;max-width:94%}
+}
