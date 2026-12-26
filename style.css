@@ -1087,3 +1087,10 @@ header{display:none!important}
   .player-name, .player-slot select { height: 27px !important; min-height: 27px !important; padding: 3px !important; font-size: 7px !important; }
   .player-field { font-size: 5px !important; }
 }
+
+
+/* FIX: atrybut hidden musi wygrywać z mobilnymi regułami display */
+.setup-screen[hidden],
+.track-select-screen[hidden] {
+  display: none !important;
+}
