@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#263a31">
+<title>Kapslowy Wyścig — test dźwięków</title>
+<style>
+:root{color-scheme:dark;--bg:#18231e;--panel:#263a31;--gold:#e5c779;--muted:#bdc8bf}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px 16px 40px;background:radial-gradient(ellipse at top,#344b3d,var(--bg) 65%);color:#f5f1df;font:16px/1.5 system-ui,sans-serif}
+main{width:min(760px,100%);margin:auto}
+header{text-align:center;margin:10px 0 28px}
+h1{font-size:clamp(25px,6vw,38px);margin:0;color:var(--gold);letter-spacing:.04em}
+header p{color:var(--muted);margin:8px 0}
+.group{margin:18px 0 24px}
+h2{font-size:18px;color:var(--gold);margin:0 0 10px;padding-bottom:7px;border-bottom:1px solid #617568}
+.track{display:flex;align-items:center;gap:12px;background:#263a31;border:1px solid #506657;border-radius:13px;padding:13px;margin:9px 0}
+.info{flex:1;min-width:0}
+.name{font-weight:750;font-size:17px}
+.status{font-size:13px;color:var(--muted);min-height:20px}
+button{border:0;border-radius:10px;padding:11px 16px;font-weight:750;font-size:15px;cursor:pointer;background:var(--gold);color:#20291f;min-width:82px}
+button.stop{background:#d7dfd7}
+button:active{transform:scale(.97)}
+.actions{text-align:center;margin:20px 0}
+.actions button{background:#d7dfd7}
+.note{font-size:13px;color:var(--muted);text-align:center;margin-top:22px}
+@media(max-width:420px){body{padding:18px 12px 30px}.track{padding:11px;gap:8px}button{min-width:72px;padding:10px 12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>TEST DŹWIĘKÓW</h1>
+<p>Kapslowy Wyścig · odsłuch siedmiu nagrań</p>
+</header>
+<section class="group">
+<h2>START — sygnał rozpoczęcia rundy</h2>
+<div class="track" data-file="START1.m4a"><div class="info"><div class="name">START 1</div><div class="status">Gotowy do odsłuchu</div></div><button class="play">▶ Odtwórz</button></div>
+<div class="track" data-file="START2.m4a"><div class="info"><div class="name">START 2</div><div class="status">Gotowy do odsłuchu</div></div><button class="play">▶ Odtwórz</button></div>
+</section>
+<section class="group">
+<h2>JAZDA — dźwięk strzału / ruchu kapsla</h2>
+<div class="track" data-file="JAZDA1.m4a"><div class="info"><div class="name">JAZDA 1</div><div class="status">Gotowy do odsłuchu</div></div><button class="play">▶ Odtwórz</button></div>
+<div class="track" data-file="JAZDA2.m4a"><div class="info"><div class="name">JAZDA 2</div><div class="status">Gotowy do odsłuchu</div></div><button class="play">▶ Odtwórz</button></div>
+<div class="track" data-file="JAZDA3.m4a"><div class="info"><div class="name">JAZDA 3</div><div class="status">Gotowy do odsłuchu</div></div><button class="play">▶ Odtwórz</button></div>
+</section>
+<section class="group">
+<h2>ZBICIE — eliminacja przeciwnika</h2>
+<div class="track" data-file="ZBICIE1.m4a"><div class="info"><div class="name">ZBICIE 1</div><div class="status">Gotowy do odsłuchu</div></div><button class="play">▶ Odtwórz</button></div>
+<div class="track" data-file="ZBICIE2.m4a"><div class="info"><div class="name">ZBICIE 2</div><div class="status">Gotowy do odsłuchu</div></div><button class="play">▶ Odtwórz</button></div>
+</section>
+<div class="actions"><button id="stopAll" type="button">■ Zatrzymaj wszystko</button></div>
+<p class="note">Odtwarzanie jednego nagrania zatrzymuje poprzednie. Ta strona jest tylko testerem — nie zmienia dźwięków ani mechaniki właściwej gry.</p>
+</main>
+<script>
+(() => {
+ const rows=[...document.querySelectorAll('.track')];
+ let active=null;
+ function reset(row){if(!row)return;const audio=row._audio;if(audio){audio.pause();audio.currentTime=0;}row.querySelector('.play').textContent='▶ Odtwórz';row.querySelector('.status').textContent='Gotowy do odsłuchu';}
+ rows.forEach(row=>{
+   const file=row.dataset.file,button=row.querySelector('.play'),status=row.querySelector('.status');
+   const audio=new Audio('music/'+file);audio.preload='none';row._audio=audio;
+   button.addEventListener('click',async()=>{
+     if(active===row&&!audio.paused){reset(row);active=null;return;}
+     if(active&&active!==row)reset(active);
+     active=row;status.textContent='Ładowanie…';
+     try{await audio.play();button.textContent='Ⅱ Pauza';status.textContent='Odtwarzanie';}
+     catch(e){status.textContent='Nie udało się odtworzyć — sprawdź obsługę M4A.';button.textContent='▶ Spróbuj';active=null;}
+   });
+   audio.addEventListener('ended',()=>{reset(row);if(active===row)active=null;});
+   audio.addEventListener('pause',()=>{if(audio.currentTime>0&&active===row){button.textContent='▶ Wznów';status.textContent='Wstrzymano';}});
+   audio.addEventListener('error',()=>{status.textContent='Błąd pliku lub nieobsługiwany format.';button.textContent='▶ Spróbuj';if(active===row)active=null;});
+   button.addEventListener('click',()=>{if(active===row&&audio.paused&&audio.currentTime>0){audio.play().then(()=>{button.textContent='Ⅱ Pauza';status.textContent='Odtwarzanie';}).catch(()=>{});}});
+ });
+ document.getElementById('stopAll').addEventListener('click',()=>{rows.forEach(reset);active=null;});
+})();
+</script>
+</body>
+</html>
