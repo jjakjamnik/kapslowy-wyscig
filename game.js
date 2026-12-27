@@ -24,7 +24,7 @@ async function loadStage(trackId=1){
   draw();return true;
  }catch(error){
   console.error('Nie udało się wczytać planszy '+trackId+':',error);
-  document.getElementById('hint').textContent='BŁĄD WCZYTYWANIA PLANSZY — ODŚWIEŻ STRONĘ';return false;
+  window.lastStageLoadError=error?.message||String(error);document.getElementById('hint').textContent='BŁĄD WCZYTYWANIA PLANSZY: '+window.lastStageLoadError;console.error('Szczegóły błędu planszy:',error);return false;
  }
 }
 // Powrót następuje dopiero, gdy cały okrąg kapsla minie granicę korytarza.
@@ -294,6 +294,8 @@ document.getElementById('trackBack').addEventListener('click',()=>{document.getE
 document.getElementById('setupBack').addEventListener('click',()=>{document.getElementById('setupScreen').hidden=true;mainMenu.hidden=false;startMenuMusic()});
 
 window.startCampaignRace=async function(stage,skin,color,difficulty){
+ const app=document.querySelector('.app');if(app)app.classList.add('playing');
+ document.getElementById('mainMenu').hidden=true;document.getElementById('setupScreen').hidden=true;document.getElementById('trackSelectScreen').hidden=true;
  playerCount=4;
  const available=Object.keys(skinFiles);
  const botSkins=[];
@@ -307,7 +309,7 @@ window.startCampaignRace=async function(stage,skin,color,difficulty){
  playerDifficulties=[38,Number(difficulty)||38,Number(difficulty)||38,Number(difficulty)||38];
  await Promise.all(playerSkins.map(loadSkin));
  const ok=await loadStage(Number(stage)||1);
- if(!ok){showMenuNotice('NIE UDAŁO SIĘ WCZYTAĆ PLANSZY');return}
+ if(!ok)throw new Error(window.lastStageLoadError||'Nie udało się wczytać planszy '+stage+'.');
  startStageMusic(Number(stage)||1);
  setup();
 };
