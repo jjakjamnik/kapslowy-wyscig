@@ -2,13 +2,13 @@
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const W=1344,H=768,R=8;let finish={x:930,y:405};
 const names=['Czerwona Błyskawica','Złoty Orzeł','Niebieski Meteor','Zielona Żaba'],colors=['#d94c3e','#d6a53c','#367fbd','#45966a'],dark=['#7d211e','#805c1e','#17446d','#205b3b'],labels=['BŁYSK','ORZEŁ','METEOR','ŻABA'];
-const trackImg=new Image();trackImg.src='STAGE1_final.webp?v=1';let currentTrackId=1;const stageFiles={1:{background:'STAGE1_final.webp',geometry:'STAGE01_final.json',name:'BOISKO SZKOLNE'},2:{background:'campaign/tracks/02/STAGE02_final.webp',geometry:'campaign/tracks/02/NAJNOWSZY02.json',name:'STÓŁ BILARDOWY'},3:{background:'campaign/tracks/03/STAGE03_final.jpeg',geometry:'campaign/tracks/03/STAGE03_final.json',name:'PLANSZA 3'},4:{background:'campaign/tracks/04/STAGE04_final.webp',geometry:'campaign/tracks/04/STAGE04_final.json',name:'ŁAWKA W KLASIE'}};
+const trackImg=new Image();trackImg.src='STAGE1_final.webp?v=1';let currentTrackId=1;const stageFiles={1:{background:'STAGE1_final.webp',geometry:'STAGE01_final.json',name:'BOISKO SZKOLNE'},2:{background:'campaign/tracks/02/STAGE02_final.webp',geometry:'campaign/tracks/02/NAJNOWSZY02.json',name:'STÓŁ BILARDOWY'},3:{background:'campaign/tracks/03/STAGE03_nowyfinal.webp',geometry:'campaign/tracks/03/STAGE03_final.json',name:'PLANSZA 3'},4:{background:'campaign/tracks/04/STAGE04_final.webp',geometry:'campaign/tracks/04/STAGE04_final.json',name:'ŁAWKA W KLASIE'}};
 // Geometria Stage 1 jest wczytywana z pliku przygotowanego w edytorze.
 let route=[],routeBranches=[],obstacles=[],surfaceZones=[],routeHalfWidth=49,stageLoaded=false;
 async function loadStage(trackId=1){
  try{
   const stage=stageFiles[trackId]||stageFiles[1];currentTrackId=trackId;const trackSurface=document.querySelector('.track');if(trackSurface){trackSurface.style.backgroundImage='none';}
-  await new Promise((resolve,reject)=>{trackImg.onload=resolve;trackImg.onerror=()=>reject(new Error('Nie udało się wczytać grafiki '+stage.background));trackImg.src=stage.background+'?v=20261225-01'});
+  await new Promise((resolve,reject)=>{trackImg.onload=resolve;trackImg.onerror=()=>reject(new Error('Nie udało się wczytać grafiki '+stage.background));trackImg.src=stage.background+'?v=20261227-hd'});
   const response=await fetch(stage.geometry,{cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();
