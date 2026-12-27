@@ -43,7 +43,7 @@ function routeProgress(c){
 }
 function screenPoint(e){const r=canvas.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*W,sy=(e.clientY-r.top)/r.height*H,zoom=3.0;return{x:(sx-W/2)/zoom+cam.x,y:(sy-H/2)/zoom+cam.y}}
 const capImg=new Image();
-const skinFiles={bosman:'skins/BOSMAN-skin.webp',cocacola:'skins/COCACOLA-skin.webp',pepsi:'skins/PEPSI-skin.webp',fanta:'skins/FANTA-skin.webp',tyskie:'skins/TYSKIE-skin.webp',zubr:'skins/ZUBR-skin.webp',heineken:'skins/HEINEKEN.webp',harnas:'skins/HARNAS.webp',lomza:'skins/LOMZA.webp',sprite:'skins/SPRITE.webp',lech:'skins/LECH.webp',tymbark:'skins/TYMBARK.webp'};
+const skinFiles={bosman:'skins/BOSMAN-skin.webp',cocacola:'skins/COCACOLA-skin.webp',pepsi:'skins/PEPSI-skin.webp',fanta:'skins/FANTA-skin.webp',tyskie:'skins/TYSKIE.png',zubr:'skins/ZUBR-skin.webp',heineken:'skins/HEINEKEN.webp',harnas:'skins/HARNAS.webp',lomza:'skins/LOMZA.webp',sprite:'skins/SPRITE.webp',lech:'skins/LECH.webp',tymbark:'skins/TYMBARK.webp',barcelona:'skins/BARCELONA.png',bayern:'skins/BAYERN.png',carlsberg:'skins/CARLSBERG.png',debowe:'skins/DEBOWE.png',kozel:'skins/KOZEL.png',mu:'skins/MU.png',okocim:'skins/OKOCIM.png',pogon:'skins/POGON.png',real:'skins/REAL.png',tatra:'skins/TATRA.png',zywiec:'skins/ZYWIEC.png'};
 const skinImages={};
 const skinLoads={};
 function loadSkin(id){
