@@ -299,7 +299,7 @@ window.startCampaignRace=async function(stage,skin,color,difficulty){
  const botSkins=[];
  while(botSkins.length<3){const id=available[Math.floor(Math.random()*available.length)];if(!botSkins.includes(id))botSkins.push(id)}
  playerTypes=['human','bot','bot','bot'];
- playerNames=['Gracz',...botSkins.map(id=>skinDefaultNames[id]||id.toUpperCase())];
+ playerNames=[skin==='classic'?'Gracz':(skinDefaultNames[skin]||'Gracz'),...botSkins.map(id=>skinDefaultNames[id]||id.toUpperCase())];
  playerColors=[color||'#d94c3e','#d6a53c','#367fbd','#45966a'];
  playerSkins=[skin||'classic',...botSkins];
  playerDifficulties=[38,Number(difficulty)||38,Number(difficulty)||38,Number(difficulty)||38];
