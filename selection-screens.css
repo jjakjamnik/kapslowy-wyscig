@@ -162,3 +162,31 @@
 .setup-screen .setup-back{border-color:#75a9d0;color:#17466d}
 .track-option.selected{border-color:#237bc0;box-shadow:0 0 0 2px #237bc044,0 4px 10px #49351b24}
 .track-option-number{background:#123b67;color:#e5f4ff}
+
+
+/* Niebieska, chłodna kolorystyka ekranów wyboru graczy i plansz */
+:root{--kw-paper:#dcecf8;--kw-ink:#173b5b;--kw-green:#246da5;--kw-gold:#83bce8;--kw-line:#8eb8d8}
+.setup-screen .setup-card{background:linear-gradient(145deg,#eaf5fc,#c8e0f2);color:#173b5b;border-color:#285d83;box-shadow:0 12px 35px #0009,inset 0 0 0 2px #ffffff99}
+.setup-screen .setup-heading h2{color:#174a73}
+.setup-screen .setup-kicker,.setup-screen .setup-sub{color:#426d8e}
+.setup-screen .count-picker{background:#c9e0f1;border-color:#8eb8d8}
+.setup-screen .count-label{color:#315b7a}
+.setup-screen .count-option{background:#f0f7fc;color:#204a6b;border-color:#8eb8d8}
+.setup-screen .player-slot{background:#edf6fc;border-color:#91b9d8}
+.setup-screen .player-card-top{background:#286f9f;color:#f1f8ff;border-bottom-color:#8eb8d8}
+.setup-screen .player-preview-stage{background:radial-gradient(circle,#fff 0,#d8eafa 70%,#a8c9e4 100%);border-color:#86b4d8}
+.setup-screen .player-field>span{color:#365f7d}
+.setup-screen .player-field input,.setup-screen .player-field select{background:#f8fcff;color:#173b5b;border-color:#8eb8d8}
+.setup-screen .setup-back{background:#c8dfef;color:#214d6e;border-color:#83afd0}
+.track-select-panel{background:linear-gradient(145deg,#e8f4fc,#c9e1f2);color:#173b5b;border-color:#285d83}
+.track-select-panel:before{border-color:#8eb8d8}
+.track-select-kicker{color:#426d8e}
+.track-select-panel h2{color:#174a73}
+.track-select-sub{color:#527895}
+.track-option{background:#edf6fc;color:#173b5b;border-color:#91b9d8}
+.track-option.selected{background:#d7eafa;border-color:#237bc0;box-shadow:0 0 0 2px #237bc044,0 4px 10px #173b5b24}
+.track-option-number{background:#174a73;color:#eaf6ff}
+.track-option-thumb{background:#b8d2e6;border-color:#83afd0}
+.track-option small{color:#527895}
+.track-continue{background:linear-gradient(#58b5f5,#1766a8);color:#fff;border-color:#124c7c;box-shadow:0 4px 0 #0e3c64}
+.track-back{background:#c8dfef;color:#214d6e;border-color:#83afd0}
