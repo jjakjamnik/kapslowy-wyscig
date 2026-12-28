@@ -51,7 +51,7 @@ function routeProgress(c){
  }
  return index
 }
-let viewMode='2d',cameraHeading=0;
+let viewMode='3d',cameraHeading=0;
 function headingFor(c){if(Math.hypot(c.vx||0,c.vy||0)>.35)return Math.atan2(c.vy,c.vx);const p=routeProgress(c),i=Math.max(0,Math.min(route.length-2,Math.floor(p))),a=route[i],b=route[i+1];return Math.atan2((b?.y??a.y)-a.y,(b?.x??a.x)-a.x)}
 function camera3D(c){const a=headingFor(c),fx=Math.cos(a),fy=Math.sin(a);return{a,fx,fy,rx:-fy,ry:fx,x:c.x-fx*360,y:c.y-fy*360}}
 function project3D(x,y,camera){const dx=x-camera.x,dy=y-camera.y,forward=dx*camera.fx+dy*camera.fy,lateral=dx*camera.rx+dy*camera.ry,den=forward+360;if(den<28)return null;const scale=700/den;return{x:W/2+lateral*scale,y:130+150000/den,scale,forward}}
