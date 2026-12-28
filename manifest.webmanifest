@@ -1,14 +1,14 @@
 {
-  "name": "KAPSEL RACING",
-  "short_name": "KAPSEL RACING",
+  "name": "Kapsel Racing",
+  "short_name": "Kapsel Racing",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#e8e4d5",
-  "theme_color": "#263a31",
+  "background_color": "#172b45",
+  "theme_color": "#172b45",
   "orientation": "landscape",
   "icons": [
     {
-      "src": "Gemini_Generated_Image_c93159b0f6e11e6c.jpeg",
+      "src": "Gemini_Generated_Image_c93159b0f6e11e6c.jpeg?v=20261228-icon2",
       "sizes": "1024x1024",
       "type": "image/jpeg",
       "purpose": "any"
