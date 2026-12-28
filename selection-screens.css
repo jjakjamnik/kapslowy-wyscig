@@ -146,3 +146,19 @@
 @media(max-width:620px) and (orientation:portrait){
   .setup-screen .player-slots{grid-template-columns:minmax(0,1fr)!important}
 }
+
+
+/* Niebieskie akcenty Kapsel Racing */
+:root{--kw-green:#237bc0;--kw-gold:#69bdff;--kw-line:#75b9eb}
+.setup-screen,.track-select-screen{background:linear-gradient(135deg,rgba(8,28,49,.88),rgba(7,22,39,.94)),url('assets/menu/deska.jpeg') center/cover}
+.setup-screen .setup-card,.track-select-panel{border-color:#287fc1}
+.setup-screen .setup-kicker,.track-select-kicker{color:#236da8}
+.setup-screen .setup-heading h2,.track-select-panel h2{color:#123b67}
+.setup-screen .setup-sub,.track-select-sub{color:#426d91}
+.setup-screen .count-option.selected,.setup-screen .player-card-top{background:#237bc0;border-color:#155b91;color:#fff}
+.setup-screen .player-number{color:#c4e7ff}
+.setup-screen .player-card-status{color:#e4f4ff}
+.setup-screen .start-button{background:linear-gradient(#58b5f5,#1766a8);border-color:#124c7c;box-shadow:0 3px 0 #0e3c64;color:#fff}
+.setup-screen .setup-back{border-color:#75a9d0;color:#17466d}
+.track-option.selected{border-color:#237bc0;box-shadow:0 0 0 2px #237bc044,0 4px 10px #49351b24}
+.track-option-number{background:#123b67;color:#e5f4ff}
