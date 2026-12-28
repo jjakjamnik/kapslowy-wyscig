@@ -442,3 +442,10 @@ button{background:linear-gradient(145deg,#70c4ff,#2678bd);border-color:#b5e1ff;c
 
 @keyframes campaignCapWin{0%{transform:translateY(18px) rotate(0) scale(.8)}35%{transform:translateY(-28px) rotate(180deg) scale(1.12)}70%{transform:translateY(0) rotate(330deg) scale(1)}100%{transform:translateY(-8px) rotate(360deg) scale(1)}}
 @keyframes campaignConfetti{0%{transform:translate3d(0,-25px,0) rotate(0);opacity:0}10%{opacity:1}100%{transform:translate3d(24px,330px,0) rotate(680deg);opacity:0}}
+
+
+/* Sterowanie po lewej stronie, z dala od logo Eurosportu */
+.race-utility-controls{position:absolute;z-index:8;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:flex;align-items:center;gap:7px}
+.race-utility-controls button{position:static;white-space:nowrap;margin:0;border:1px solid #8bcfff;background:#102b47ee;color:#eaf7ff;border-radius:18px;padding:8px 11px;font:700 9px 'DM Mono',monospace;letter-spacing:.25px;box-shadow:0 3px 12px #0007;touch-action:manipulation}
+.race-utility-controls .mode-3d-button{background:#173d5c;color:#a9d8fa;border-color:#548bb7;opacity:.82;cursor:default}
+@media(max-height:520px) and (orientation:landscape){.race-utility-controls{top:8px;left:8px;gap:5px}.race-utility-controls button{padding:6px 9px;font-size:8px}}
