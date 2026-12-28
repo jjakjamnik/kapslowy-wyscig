@@ -1,4 +1,4 @@
-/* KAPSLOWY WYŚCIG — ekrany wyboru, jeden kanoniczny arkusz */
+/* KAPSEL RACING — ekrany wyboru, jeden kanoniczny arkusz */
 :root{--kw-paper:#f2e7c9;--kw-ink:#26352c;--kw-green:#365b43;--kw-gold:#e5b94f;--kw-red:#a74732;--kw-line:#b99b68}
 .setup-screen,.track-select-screen{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;overflow:auto;box-sizing:border-box;padding:clamp(7px,1.8vh,16px);background:linear-gradient(135deg,rgba(25,39,30,.88),rgba(17,26,21,.94)),url('assets/menu/deska.jpeg') center/cover}
 .setup-screen[hidden],.track-select-screen[hidden]{display:none!important}
