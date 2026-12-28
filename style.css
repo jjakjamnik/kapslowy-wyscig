@@ -392,3 +392,13 @@ header{display:none!important}
  .menu-hotspots{inset:26% 0 3%;gap:clamp(3px,.8vh,8px)}
  .menu-hotspot{width:min(76vw,350px);aspect-ratio:4/1}
 }
+
+
+/* Kapsel Racing — alternatywne sterowanie uchwytem */
+.aim-mode-toggle{position:absolute;z-index:8;top:12px;right:12px;border:1px solid #e8d6a5;background:#17231fee;color:#fff0ca;border-radius:20px;padding:8px 12px;font:700 9px 'DM Mono',monospace;letter-spacing:.3px;box-shadow:0 3px 12px #0007;touch-action:manipulation}
+.aim-joystick{position:absolute;z-index:7;left:22px;bottom:78px;width:116px;height:116px;border-radius:50%;border:2px solid #f4e3b4aa;background:radial-gradient(circle,#d5c49b44 0 38%,#14231fc9 40% 100%);box-shadow:0 4px 18px #0008,inset 0 0 0 7px #ffffff12;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+.aim-joystick[hidden]{display:none!important}
+.aim-joystick:before{content:'';position:absolute;width:4px;height:4px;border-radius:50%;background:#fff8}
+.aim-joystick-knob{position:absolute;width:43px;height:43px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff5d5,#e5b95e 48%,#805d2b 100%);border:2px solid #fff0c8;box-shadow:0 3px 9px #0009;pointer-events:none;will-change:transform}
+.aim-joystick.active{border-color:#ffe08a;box-shadow:0 0 0 3px #ffe08a33,0 4px 18px #0009}
+@media(max-height:520px){.aim-joystick{width:98px;height:98px;bottom:64px;left:14px}.aim-joystick-knob{width:37px;height:37px}.aim-mode-toggle{top:8px;right:8px;padding:6px 9px}}
