@@ -481,3 +481,11 @@ button{background:linear-gradient(145deg,#70c4ff,#2678bd);border-color:#b5e1ff;c
 .shot-power{bottom:232px}
 @media(max-height:520px){.shot-power{bottom:196px}}
 @media(max-height:430px) and (orientation:landscape){.shot-power{bottom:196px}}
+
+
+/* Ustawienia joysticka — suwak czułości i wygodne przewijanie na małych ekranach */
+.settings-panel{max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain}
+.settings-group+.settings-group{margin-top:12px}
+.settings-help{display:block;margin-top:7px;color:#426d91;font:8px 'DM Mono',monospace;letter-spacing:0;text-transform:none}
+.settings-volume input[type="range"]{touch-action:pan-y}
+@media(max-height:500px) and (orientation:landscape){.settings-group+.settings-group{margin-top:7px}.settings-help{margin-top:3px;font-size:7px}}
