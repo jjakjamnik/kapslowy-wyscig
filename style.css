@@ -104,18 +104,11 @@ header{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:
 /* HUD: czysty ekran wyścigu pod branding Eurosport */
 header{display:none!important}
 .bar{display:none!important}
-.new-race-button{
- position:absolute;z-index:8;right:max(12px,env(safe-area-inset-right));
- bottom:max(10px,env(safe-area-inset-bottom));top:auto;
- min-width:138px;padding:10px 13px;
- color:#f8f2df;background:#263a31eF;
- border:1px solid #c8ed8c;border-radius:5px;
- box-shadow:0 3px 14px #0008;
- font:700 10px 'DM Mono';letter-spacing:.5px;
-}
-.new-race-button:hover,.new-race-button:focus-visible{
- background:#c8ed8c;color:#17231f;outline:2px solid #fff4d8;outline-offset:2px;
-}
+.game-actions{position:absolute;z-index:8;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:7px;align-items:center}
+.game-actions button{position:static;min-width:0;padding:10px 12px;color:#f8f2df;background:#263a31ef;border:1px solid #c8ed8c;border-radius:5px;box-shadow:0 3px 14px #0008;font:700 10px 'DM Mono';letter-spacing:.4px}
+.game-actions button:hover,.game-actions button:focus-visible{background:#c8ed8c;color:#17231f;outline:2px solid #fff4d8;outline-offset:2px}
+.main-menu-button{border-color:#d8b878!important}
+@media(max-height:430px) and (orientation:landscape){.game-actions{right:max(7px,env(safe-area-inset-right));bottom:max(5px,env(safe-area-inset-bottom));gap:5px}.game-actions button{padding:6px 8px;font-size:8px}}
 .racers{
  left:max(12px,env(safe-area-inset-left));right:165px;
  width:auto;max-width:none;transform:none;
