@@ -260,3 +260,64 @@ header{display:none!important}
 /* PLAYER SELECT — breathable 2-column roster */
 
 /* PLAYER SELECT — final landscape layout, overrides legacy conflicting rules */
+
+
+/* KAPSEL RACING — finalny ekran startowy z nową ikoną 2026-12-28 */
+.main-menu{
+  background:#182c45;
+}
+.main-menu-art{
+  object-fit:cover;
+  object-position:center;
+  filter:brightness(.88) saturate(.92);
+}
+.menu-title-art{
+  top:1.5%;
+  left:50%;
+  width:clamp(145px,19vw,245px);
+  max-height:25%;
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+}
+.menu-title-art img{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:24vh;
+  object-fit:contain;
+  mix-blend-mode:normal;
+  filter:drop-shadow(0 7px 12px #000b);
+  border-radius:18px;
+}
+.menu-hotspots{
+  inset:29% 0 3%;
+  gap:clamp(2px,.8vh,8px);
+  justify-content:center;
+}
+.menu-hotspot{
+  width:clamp(235px,29vw,420px);
+  aspect-ratio:4/1;
+}
+.menu-hotspot img{
+  mix-blend-mode:normal;
+  filter:drop-shadow(0 3px 5px #0007);
+}
+.menu-hotspot:hover{
+  filter:brightness(1.12) drop-shadow(0 5px 8px #0009);
+}
+@media(max-aspect-ratio:1.55/1) and (orientation:landscape){
+  .menu-title-art{top:1%;width:clamp(135px,18vw,205px)}
+  .menu-hotspots{inset:26% 0 2%;gap:1px}
+  .menu-hotspot{width:clamp(190px,28vw,330px)}
+}
+@media(orientation:portrait){
+  .main-menu{display:block}
+  .main-menu-art{object-fit:cover;object-position:center}
+  .menu-title-art{top:5%;width:min(38vw,165px);max-height:19%}
+  .menu-title-art img{max-height:18vh}
+  .menu-hotspots{inset:27% 0 3%;gap:clamp(2px,.7vh,7px)}
+  .menu-hotspot{width:min(76vw,350px);aspect-ratio:4/1}
+}
