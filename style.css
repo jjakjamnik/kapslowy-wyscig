@@ -395,3 +395,47 @@ header{display:none!important}
 .aim-joystick-knob{position:absolute;width:43px;height:43px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff5d5,#e5b95e 48%,#805d2b 100%);border:2px solid #fff0c8;box-shadow:0 3px 9px #0009;pointer-events:none;will-change:transform}
 .aim-joystick.active{border-color:#ffe08a;box-shadow:0 0 0 3px #ffe08a33,0 4px 18px #0009}
 @media(max-height:520px){.aim-joystick{width:98px;height:98px;bottom:64px;left:14px}.aim-joystick-knob{width:37px;height:37px}.aim-mode-toggle{top:8px;right:8px;padding:6px 9px}}
+
+
+/* KAPSEL RACING — niebieska identyfikacja wizualna */
+:root{--ink:#10243a;--lime:#65baff;--muted:#b7cce0;--panel:#10243beF;--line:#72baff66;--kr-blue:#237bc0;--kr-blue-light:#69bdff;--kr-blue-dark:#123b67}
+body{background:#07182b;color:#edf6ff}
+.app{background:radial-gradient(ellipse at center,#254c70 0,#102b47 70%)}
+.logo{background:linear-gradient(145deg,#8bd0ff,#287fca);color:#08213b;box-shadow:2px 2px #15558c}
+button{background:linear-gradient(145deg,#70c4ff,#2678bd);border-color:#b5e1ff;color:#071f36;box-shadow:0 2px 0 #15558c}
+.bar,.help,.racer{background:#10243bef;border-color:#72baff66}
+.bar small,.power,.racer small{color:#b7cce0}
+.racer.active{border-color:#69bdff;box-shadow:0 0 0 1px #69bdff,0 3px 12px #0005}
+.racer.active b{color:#10243a!important}
+.power i span{background:#55b7ff}
+#hint{background:#10243bef;border-color:#72baff88;color:#edf6ff}
+.game-actions button{background:linear-gradient(145deg,#267fc3,#124b7e);border-color:#83caff;color:#fff}
+.game-actions button:hover,.game-actions button:focus-visible{background:#83caff;color:#08213b}
+.main-menu-button{border-color:#d6eaff!important}
+.count-label{color:#69bdff}
+.setup-screen,.track-select-screen,.settings-screen{background:linear-gradient(135deg,rgba(8,28,49,.88),rgba(7,22,39,.94)),url('assets/menu/deska.jpeg') center/cover}
+.track-select-panel,.setup-screen .setup-card{border-color:#287fc1;box-shadow:0 12px 35px #0009,inset 0 0 0 2px #d8efff55}
+.track-select-kicker,.setup-screen .setup-kicker{color:#236da8}
+.track-select-panel h2,.setup-screen .setup-heading h2{color:#123b67}
+.track-select-sub,.setup-screen .setup-sub{color:#426d91}
+.track-option.selected,.setup-screen .count-option.selected{border-color:#237bc0;box-shadow:0 0 0 2px #237bc044,0 4px 10px #49351b24}
+.track-option-number{background:#123b67;color:#e5f4ff}
+.track-continue,.setup-screen .count-option.selected,.setup-screen .player-card-top{background:#237bc0;color:#fff}
+.setup-screen .start-button{background:linear-gradient(#58b5f5,#1766a8);border-color:#124c7c;box-shadow:0 3px 0 #0e3c64;color:#fff}
+.setup-screen .setup-back,.track-back{border-color:#75a9d0;color:#17466d}
+.settings-group h3{color:#236da8}
+.game-actions button:focus-visible,.track-option:focus-visible{outline-color:#a9ddff}
+.race-clock{position:absolute;z-index:7;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:7px 15px;border:1px solid #8bcfff;border-radius:9px;background:#102b47ed;color:#eaf7ff;font:900 clamp(14px,2.1vw,20px) 'DM Mono',monospace;letter-spacing:1px;box-shadow:0 4px 16px #0007;pointer-events:none;font-variant-numeric:tabular-nums}
+.quick-race-result{position:fixed;inset:0;z-index:10020;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at top,#1c5686,#07182b 78%);color:#edf6ff;font-family:inherit}
+#quickRaceResult{position:fixed;inset:0;z-index:10020;display:grid;place-items:center;padding:16px;box-sizing:border-box;background:radial-gradient(ellipse at top,#1c5686,#07182b 78%);color:#edf6ff;font-family:inherit}
+.quick-race-result-card{position:relative;width:min(560px,100%);max-height:100%;overflow:auto;box-sizing:border-box;padding:clamp(18px,4vw,32px);border:2px solid #65baff;border-radius:18px;background:linear-gradient(145deg,#173e62,#0d2742);box-shadow:0 18px 70px #000a;text-align:center}
+.quick-race-kicker{font:700 10px 'DM Mono',monospace;letter-spacing:2px;color:#9bd7ff}
+.quick-race-result-card h2{margin:10px 0;color:#f0f8ff;font-size:clamp(24px,5vw,36px)}
+.quick-race-celebration{position:relative;overflow:hidden;min-height:180px;display:flex;align-items:center;justify-content:center}
+.quick-race-cap{width:88px;height:88px;border-radius:50%;border:8px ridge #d7e9f8;background:radial-gradient(circle at 32% 28%,#fff 0,#e5f1fb 16%,#9fb8ca 34%,#426783 70%,#173b59 100%);box-shadow:0 12px 25px #0008;animation:campaignCapWin 1.15s cubic-bezier(.2,.8,.25,1) both}
+.quick-race-confetti{position:absolute;top:-20px;left:var(--x);width:9px;height:14px;background:hsl(var(--hue),85%,62%);border-radius:2px;animation:campaignConfetti var(--duration) linear var(--delay) infinite}
+.quick-race-result-card h3{margin:8px 0 10px;color:#c5e6ff}
+.quick-race-result-card p{color:#c3d7e8}
+.quick-race-result-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:22px}
+.quick-race-result-actions button{min-height:46px;padding:12px 17px;border:1px solid #9bd7ff;border-radius:9px;background:linear-gradient(#58b5f5,#1766a8);color:#fff;font-weight:900}
+@media(max-height:430px) and (orientation:landscape){.race-clock{top:5px;padding:4px 10px;font-size:13px}}
