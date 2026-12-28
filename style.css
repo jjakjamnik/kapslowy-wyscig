@@ -321,3 +321,74 @@ header{display:none!important}
   .menu-hotspots{inset:27% 0 3%;gap:clamp(2px,.7vh,7px)}
   .menu-hotspot{width:min(76vw,350px);aspect-ratio:4/1}
 }
+
+
+/* Kapsel Racing — czytelny ekran główny i odświeżenie cache ikony */
+.main-menu{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:#172b45;
+}
+.main-menu-art{
+  object-fit:cover;
+  object-position:center;
+  filter:brightness(.92) saturate(.96);
+}
+.menu-title-art{
+  top:2%;
+  left:50%;
+  width:clamp(150px,17vw,215px);
+  max-height:24%;
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+  z-index:2;
+}
+.menu-title-art img{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:23vh;
+  object-fit:contain;
+  border:2px solid #d5c6a0;
+  border-radius:20px;
+  box-shadow:0 7px 18px #24170dbb,0 0 0 4px #402b1d88;
+  filter:none;
+}
+.menu-hotspots{
+  z-index:3;
+  inset:28% 0 3%;
+  gap:clamp(3px,.75vh,8px);
+  justify-content:center;
+}
+.menu-hotspot{
+  width:clamp(230px,28vw,390px);
+  aspect-ratio:4/1;
+}
+.menu-hotspot img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  filter:drop-shadow(0 4px 5px #1c120c99);
+}
+.menu-hotspot:hover{
+  filter:brightness(1.12) drop-shadow(0 5px 8px #0009);
+}
+.menu-notice{z-index:4}
+@media(max-aspect-ratio:1.55/1) and (orientation:landscape){
+ .menu-title-art{top:1%;width:clamp(135px,16vw,190px)}
+ .menu-hotspots{inset:26% 0 2%;gap:1px}
+ .menu-hotspot{width:clamp(190px,27vw,315px)}
+}
+@media(orientation:portrait){
+ .main-menu{display:block}
+ .main-menu-art{object-fit:cover;object-position:center}
+ .menu-title-art{top:4%;width:min(43vw,175px);max-height:20%}
+ .menu-title-art img{max-height:19vh}
+ .menu-hotspots{inset:26% 0 3%;gap:clamp(3px,.8vh,8px)}
+ .menu-hotspot{width:min(76vw,350px);aspect-ratio:4/1}
+}
