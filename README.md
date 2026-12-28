@@ -1,4 +1,4 @@
-# Kapslowy Wyścig
+# KAPSEL RACING
 
 Przeglądarkowa gra wyścigowa 2.5D z kapslami. Projekt działa jako strona GitHub Pages i może być instalowany jako PWA.
 
