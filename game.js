@@ -2,7 +2,7 @@
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const W=1344,H=768,R=8;let finish={x:930,y:405};
 const names=['Gracz 1','Gracz 2','Gracz 3','Gracz 4'],colors=['#d94c3e','#d6a53c','#367fbd','#45966a'],dark=['#7d211e','#805c1e','#17446d','#205b3b'],labels=['BŁYSK','ORZEŁ','METEOR','ŻABA'];
-const trackImg=new Image();trackImg.src='STAGE1_final.webp?v=1';let currentTrackId=1;const stageFiles={1:{background:'STAGE1_final.webp',geometry:'STAGE01_final.json',name:'BOISKO SZKOLNE'},2:{background:'campaign/tracks/02/STAGE02_final.webp',geometry:'campaign/tracks/02/NAJNOWSZY02.json',name:'STÓŁ BILARDOWY'},3:{background:'campaign/tracks/03/STAGE03_nowyfinal.webp',geometry:'campaign/tracks/03/STAGE03_final.json',name:'PLANSZA 3'},4:{background:'campaign/tracks/04/STAGE04_final.webp',geometry:'campaign/tracks/04/STAGE04_final.json',name:'ŁAWKA W KLASIE'},5:{background:'campaign/tracks/05/STAGE05_final.jpeg',geometry:'campaign/tracks/05/STAGE05_final.json',name:'PLAŻA'}};
+const trackImg=new Image();trackImg.src='campaign/tracks/01/STAGE01_final.webp?v=1';let currentTrackId=1;const stageFiles={1:{background:'campaign/tracks/01/STAGE01_final.webp',geometry:'campaign/tracks/01/STAGE01_final.json',name:'BOISKO SZKOLNE'},2:{background:'campaign/tracks/02/STAGE02_final.webp',geometry:'campaign/tracks/02/NAJNOWSZY02.json',name:'STÓŁ BILARDOWY'},3:{background:'campaign/tracks/03/STAGE03_nowyfinal.webp',geometry:'campaign/tracks/03/STAGE03_final.json',name:'PLANSZA 3'},4:{background:'campaign/tracks/04/STAGE04_final.webp',geometry:'campaign/tracks/04/STAGE04_final.json',name:'ŁAWKA W KLASIE'},5:{background:'campaign/tracks/05/STAGE05_final.jpeg',geometry:'campaign/tracks/05/STAGE05_final.json',name:'PLAŻA'}};
 // Geometria Stage 1 jest wczytywana z pliku przygotowanego w edytorze.
 let route=[],routeBranches=[],obstacles=[],surfaceZones=[],tunnels=[],routeHalfWidth=49,stageLoaded=false;
 async function loadStage(trackId=1){
@@ -133,7 +133,7 @@ function drawSetupPreviews(){
 }
 capImg.onload=()=>{draw();drawSetupPreviews()};
 capImg.onerror=()=>console.error('Nie udało się załadować KAPSEL-final.webp');
-capImg.src='KAPSEL-final.webp?v=2';
+capImg.src='skins/KAPSEL-final.webp?v=2';
 function drawCap(c,i){
  ctx.save();ctx.translate(c.x,c.y);ctx.scale(1/3,1/3);ctx.rotate(c.angle);
  ctx.fillStyle='#10191588';ctx.beginPath();ctx.ellipse(5,9,29,21,0,0,Math.PI*2);ctx.fill();
@@ -318,8 +318,8 @@ function stopMenuMusic(){menuMusic.pause();menuMusic.currentTime=0}
 const stageMusic={
  1:new Audio('music/STAGE01_music.mp3'),
  2:new Audio('music/STAGE02-music.mp3'),
- 3:new Audio('campaign/tracks/03/STAGE03_music.mp3'),
- 4:new Audio('campaign/tracks/04/STAGE04_music.mp3'),
+ 3:new Audio('music/STAGE03_music.mp3'),
+ 4:new Audio('music/STAGE04_music.mp3'),
  5:new Audio('music/STAGE05_music.mp3')
 };
 Object.values(stageMusic).forEach(music=>{music.loop=true;music.preload='auto';music.volume=audioSettings.musicVolume});
