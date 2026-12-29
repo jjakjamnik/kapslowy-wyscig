@@ -1,7 +1,5 @@
-# Plansza 05 — PLAŻA
+# Plansza 05 — Plaża
 
-W tym folderze umieść:
-- `STAGE05_final.jpeg` — grafikę planszy plażowej (podgląd w wyborze planszy i kampanii);
-- `STAGE05_final.json` — geometrię trasy wyeksportowaną z edytora.
-
-Plansza jest już zarejestrowana w kampanii jako etap 5. Będzie grywalna po dodaniu pliku JSON.
+- `STAGE05_final.jpeg` — grafika planszy.
+- `STAGE05_final.json` — geometria trasy (wersja robocza do dalszego dopracowania).
+- Muzyka: `music/STAGE05_music.mp3`.
