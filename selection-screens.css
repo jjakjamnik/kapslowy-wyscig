@@ -190,3 +190,9 @@
 .track-option small{color:#527895}
 .track-continue{background:linear-gradient(#58b5f5,#1766a8);color:#fff;border-color:#124c7c;box-shadow:0 4px 0 #0e3c64}
 .track-back{background:#c8dfef;color:#214d6e;border-color:#83afd0}
+
+/* Poziomy wybór plansz: jeden rząd, przewijany gestem na telefonie. */
+.track-options{display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start;gap:10px;margin:0 auto 16px;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:5px 3px 12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:thin;}
+.track-option{flex:0 0 clamp(168px,22vw,220px);width:clamp(168px,22vw,220px);scroll-snap-align:center;}
+.track-options::-webkit-scrollbar{height:6px}.track-options::-webkit-scrollbar-thumb{background:#a98c5d;border-radius:8px}.track-options::-webkit-scrollbar-track{background:#e3d3b1;border-radius:8px}
+@media(max-width:620px){.track-option{flex-basis:min(72vw,230px);width:min(72vw,230px)}.track-options{gap:9px}}
