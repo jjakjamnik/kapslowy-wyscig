@@ -492,7 +492,7 @@ button{background:linear-gradient(145deg,#70c4ff,#2678bd);border-color:#b5e1ff;c
 
 
 /* Dwa sloty zapisu gry */
-.game-actions .save-game-button{width:136px;min-height:42px;padding:7px 10px;font-size:20px;line-height:1;border:1px solid #9bc9ec;background:linear-gradient(145deg,#245b82,#12314d);color:#fff;border-radius:9px;box-shadow:0 3px 10px #0006;cursor:pointer}
+.game-actions .save-game-button{width:38px;height:38px;min-width:38px;min-height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1;border:1px solid #9bc9ec;background:linear-gradient(145deg,#245b82,#12314d);color:#fff;border-radius:6px;box-shadow:0 3px 10px #0006;cursor:pointer;flex:0 0 38px}
 .game-actions .save-game-button:active{transform:translateY(1px);filter:brightness(1.15)}
 #raceSaveOverlay{position:fixed;inset:0;z-index:12000;display:none;align-items:center;justify-content:center;padding:16px;background:#06111bd9;backdrop-filter:blur(5px);box-sizing:border-box}
 #raceSaveOverlay .save-card{width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:linear-gradient(145deg,#173e62,#0d2742);border:2px solid #75b9e8;border-radius:16px;padding:20px;color:#eef7ff;box-shadow:0 18px 60px #000a}
@@ -505,4 +505,6 @@ button{background:linear-gradient(145deg,#70c4ff,#2678bd);border-color:#b5e1ff;c
 #raceSaveOverlay button{border:1px solid #8cc9f2;border-radius:7px;padding:8px 10px;background:#236a9e;color:#fff;font-weight:800;font-size:10px;cursor:pointer}
 #raceSaveOverlay button:disabled{opacity:.35;cursor:not-allowed}
 #raceSaveOverlay .save-close{display:block;margin:16px auto 0;background:#20384d}
-@media(max-width:520px){.game-actions .save-game-button{width:136px;font-size:19px}#raceSaveOverlay .save-slot{grid-template-columns:1fr}#raceSaveOverlay .save-slot-actions{justify-content:flex-start}}
+@media(max-width:520px){.game-actions .save-game-button{width:36px;height:36px;min-width:36px;min-height:36px;flex-basis:36px;font-size:15px}#raceSaveOverlay .save-slot{grid-template-columns:1fr}#raceSaveOverlay .save-slot-actions{justify-content:flex-start}}
+
+@media(max-height:430px) and (orientation:landscape){.game-actions .save-game-button{width:30px;height:30px;min-width:30px;min-height:30px;flex-basis:30px;font-size:13px;padding:0}}
