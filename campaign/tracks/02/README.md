@@ -2,4 +2,4 @@
 
 - `STAGE02_final.webp` — grafika planszy.
 - `STAGE02_final.json` — geometria trasy.
-- Muzyka: `music/STAGE02-music.mp3` (nazwa historyczna).
+- Muzyka: `music/STAGE02_music.mp3` (nazwa historyczna).
