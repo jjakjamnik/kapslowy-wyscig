@@ -489,3 +489,20 @@ button{background:linear-gradient(145deg,#70c4ff,#2678bd);border-color:#b5e1ff;c
 .settings-help{display:block;margin-top:7px;color:#426d91;font:8px 'DM Mono',monospace;letter-spacing:0;text-transform:none}
 .settings-volume input[type="range"]{touch-action:pan-y}
 @media(max-height:500px) and (orientation:landscape){.settings-group+.settings-group{margin-top:7px}.settings-help{margin-top:3px;font-size:7px}}
+
+
+/* Dwa sloty zapisu gry */
+.game-actions .save-game-button{width:136px;min-height:42px;padding:7px 10px;font-size:20px;line-height:1;border:1px solid #9bc9ec;background:linear-gradient(145deg,#245b82,#12314d);color:#fff;border-radius:9px;box-shadow:0 3px 10px #0006;cursor:pointer}
+.game-actions .save-game-button:active{transform:translateY(1px);filter:brightness(1.15)}
+#raceSaveOverlay{position:fixed;inset:0;z-index:12000;display:none;align-items:center;justify-content:center;padding:16px;background:#06111bd9;backdrop-filter:blur(5px);box-sizing:border-box}
+#raceSaveOverlay .save-card{width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:linear-gradient(145deg,#173e62,#0d2742);border:2px solid #75b9e8;border-radius:16px;padding:20px;color:#eef7ff;box-shadow:0 18px 60px #000a}
+#raceSaveOverlay h2{margin:0 0 7px;text-align:center;font-size:22px;letter-spacing:1px}
+#raceSaveOverlay .save-subtitle{text-align:center;color:#b8d9f2;font-size:11px;margin:0 0 18px}
+#raceSaveOverlay .save-slot{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:12px;margin:10px 0;background:#081d31;border:1px solid #4d86b1;border-radius:11px}
+#raceSaveOverlay .save-slot strong{display:block;font-size:12px}
+#raceSaveOverlay .save-slot small{display:block;color:#a9c8df;font-size:10px;margin-top:5px}
+#raceSaveOverlay .save-slot-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+#raceSaveOverlay button{border:1px solid #8cc9f2;border-radius:7px;padding:8px 10px;background:#236a9e;color:#fff;font-weight:800;font-size:10px;cursor:pointer}
+#raceSaveOverlay button:disabled{opacity:.35;cursor:not-allowed}
+#raceSaveOverlay .save-close{display:block;margin:16px auto 0;background:#20384d}
+@media(max-width:520px){.game-actions .save-game-button{width:136px;font-size:19px}#raceSaveOverlay .save-slot{grid-template-columns:1fr}#raceSaveOverlay .save-slot-actions{justify-content:flex-start}}
