@@ -6,7 +6,7 @@ const stages=[
  {id:2,name:'STÓŁ BILARDOWY',image:'campaign/tracks/02/STAGE02_final.webp'},
  {id:3,name:'STÓŁ KUCHENNY',image:'campaign/tracks/03/STAGE03_nowyfinal.webp'},
  {id:4,name:'ŁAWKA W KLASIE',image:'campaign/tracks/04/STAGE04_final.webp'},
- {id:5,name:'PLAŻA',image:'campaign/tracks/05/STAGE05_final.webp'}
+ {id:5,name:'PLAŻA',image:'campaign/tracks/05/STAGE05_final.jpeg'}
 ];
 const skins=[
  ['cocacola','COCA-COLA','NAPOJE'],['fanta','FANTA','NAPOJE'],['pepsi','PEPSI','NAPOJE'],['sprite','SPRITE','NAPOJE'],['tymbark','TYMBARK','NAPOJE'],
