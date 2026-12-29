@@ -1,8 +1,7 @@
-# Trasa 01 — Boisko szkolne
+# Plansza 01 — Boisko szkolne
 
-Komplet aktywnych plików pierwszej planszy:
+- `STAGE01_final.webp` — grafika planszy.
+- `STAGE01_final.json` — geometria trasy, przeszkody i nawierzchnie.
+- Muzyka: `music/STAGE01_music.mp3`.
 
-- Grafika tła: `STAGE1_final.jpeg`
-- Geometria: `STAGE01_final.json`
-
-Oba pliki są przechowywane w tym katalogu. Gra, wybór planszy i edytor korzystają z tych samych ścieżek.
+To komplet zasobów planszy 1. Nie umieszczaj jej plików w katalogu głównym repozytorium.
