@@ -31,6 +31,53 @@ async function loadStage(trackId=1){
 // Powrót następuje dopiero, gdy cały okrąg kapsla minie granicę korytarza.
 let viewMode='2d',cameraHeading=0;let caps=[],active=0,drag=null,pan=null,aimMode='joystick',joystickPointerId=null,joystickVector={x:0,y:0},cameraFree=false,moving=false,finished=false,raf=0,last=0,cam={x:110,y:620},playerCount=1,playerTypes=['human','human','human','human'],playerNames=[...names],playerColors=[...colors],playerSkins=['classic','classic','classic','classic'],playerDifficulties=[38,38,38,38],botTimer=0,raceClockStartedAt=0,raceClockInterval=0,raceClockElapsedMs=0;
 
+
+const RACE_SAVE_PREFIX='kapsel-racing-save-slot-';
+let saveOverlay=null;
+function raceSaveElapsed(){return raceClockStartedAt?Math.max(0,performance.now()-raceClockStartedAt):raceClockElapsedMs}
+function ensureSaveOverlay(){
+ if(saveOverlay)return saveOverlay;
+ saveOverlay=document.createElement('section');saveOverlay.id='raceSaveOverlay';saveOverlay.setAttribute('role','dialog');saveOverlay.setAttribute('aria-modal','true');saveOverlay.setAttribute('aria-label','Zapisy gry');
+ saveOverlay.innerHTML='<div class="save-card"><h2>💾 ZAPIS GRY</h2><p class="save-subtitle">DWA MIEJSCA NA TWOJE WYŚCIGI</p><div id="raceSaveSlots"></div><button type="button" class="save-close" id="raceSaveClose">ZAMKNIJ</button></div>';
+ document.body.appendChild(saveOverlay);saveOverlay.addEventListener('click',e=>{if(e.target===saveOverlay)closeSaveOverlay()});document.getElementById('raceSaveClose').onclick=closeSaveOverlay;return saveOverlay;
+}
+function closeSaveOverlay(){if(saveOverlay)saveOverlay.style.display='none'}
+function getRaceSave(slot){try{return JSON.parse(localStorage.getItem(RACE_SAVE_PREFIX+slot)||'null')}catch(e){return null}}
+function saveRaceToSlot(slot){
+ if(!stageLoaded||!caps.length){document.getElementById('hint').textContent='NIE MA WYŚCIGU DO ZAPISANIA';return false}
+ const campaign=!!window.isCampaignActive?.();
+ const snapshot={version:1,savedAt:new Date().toISOString(),trackId:currentTrackId,playerCount,playerTypes:[...playerTypes],playerNames:[...playerNames],playerColors:[...playerColors],playerSkins:[...playerSkins],playerDifficulties:[...playerDifficulties],caps:caps.map(c=>({...c})),active,moving,finished,viewMode,cameraFree,cam:{...cam},raceElapsedMs:raceSaveElapsed(),raceClockStarted:!!raceClockStartedAt,hint:document.getElementById('hint').textContent,campaign,campaignConfig:campaign?(window.campaignCurrentConfig?.()||{stage:currentTrackId,skin:playerSkins[0],color:playerColors[0],difficulty:playerDifficulties[1]||38}):null,campaignElapsedMs:campaign?(window.campaignRuntimeElapsed?.()||0):0};
+ try{localStorage.setItem(RACE_SAVE_PREFIX+slot,JSON.stringify(snapshot));document.getElementById('hint').textContent='GRA ZAPISANA · SLOT '+slot;renderSaveSlots();return true}catch(error){console.error('Nie udało się zapisać wyścigu:',error);document.getElementById('hint').textContent='BRAK MIEJSCA NA ZAPIS';return false}
+}
+function renderSaveSlots(){
+ const host=document.getElementById('raceSaveSlots');if(!host)return;
+ host.innerHTML=[1,2].map(slot=>{const data=getRaceSave(slot),date=data?.savedAt?new Date(data.savedAt).toLocaleString('pl-PL'):'',stage=data?.trackId?(stageFiles[data.trackId]?.name||('PLANSZA '+data.trackId)):'',players=data?.playerCount||0;return '<div class="save-slot"><div><strong>SLOT '+slot+' · '+(data?'ZAPISANY':'PUSTY')+'</strong><small>'+(data?stage+' · '+players+' gr. · '+date:'Brak zapisu')+'</small></div><div class="save-slot-actions"><button type="button" data-save="'+slot+'">ZAPISZ</button><button type="button" data-load="'+slot+'" '+(data?'':'disabled')+'>WCZYTAJ</button><button type="button" data-delete="'+slot+'" '+(data?'':'disabled')+'>USUŃ</button></div></div>'}).join('');
+ host.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{saveRaceToSlot(Number(b.dataset.save));renderSaveSlots()});
+ host.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>restoreRaceFromSlot(Number(b.dataset.load)));
+ host.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{localStorage.removeItem(RACE_SAVE_PREFIX+Number(b.dataset.delete));renderSaveSlots()});
+}
+function openSaveOverlay(){ensureSaveOverlay();renderSaveSlots();saveOverlay.style.display='flex'}
+async function restoreRaceFromSlot(slot){
+ const snapshot=getRaceSave(slot);if(!snapshot||snapshot.version!==1)return;
+ const loadButton=document.querySelector('[data-load="'+slot+'"]');if(loadButton){loadButton.disabled=true;loadButton.textContent='WCZYTYWANIE…'}
+ try{
+  if(raf)cancelAnimationFrame(raf);raf=0;if(botTimer)clearTimeout(botTimer);botTimer=0;moving=false;stopShotSound();stopStageMusic();hideQuickRaceResult();
+  playerCount=Math.max(1,Math.min(4,Number(snapshot.playerCount)||1));playerTypes=Array.isArray(snapshot.playerTypes)?snapshot.playerTypes:['human'];playerNames=Array.isArray(snapshot.playerNames)?snapshot.playerNames:[...names];playerColors=Array.isArray(snapshot.playerColors)?snapshot.playerColors:[...colors];playerSkins=Array.isArray(snapshot.playerSkins)?snapshot.playerSkins:['classic'];playerDifficulties=Array.isArray(snapshot.playerDifficulties)?snapshot.playerDifficulties:[38];
+  await Promise.all(playerSkins.slice(0,playerCount).map(loadSkin));
+  const ok=await loadStage(Number(snapshot.trackId)||1);if(!ok)throw new Error(window.lastStageLoadError||'Nie udało się wczytać planszy');
+  document.getElementById('mainMenu').hidden=true;document.getElementById('setupScreen').hidden=true;document.getElementById('trackSelectScreen').hidden=true;document.querySelector('.app').classList.add('playing');
+  setup();if(botTimer)clearTimeout(botTimer);botTimer=0;
+  caps=Array.isArray(snapshot.caps)?snapshot.caps.map(c=>({...c})):[];if(!caps.length)throw new Error('Zapis nie zawiera kapsli');
+  active=Math.max(0,Math.min(caps.length-1,Number(snapshot.active)||0));finished=!!snapshot.finished;moving=!!snapshot.moving&&!finished;viewMode=snapshot.viewMode==='3d'?'3d':'2d';cameraFree=!!snapshot.cameraFree;cam=snapshot.cam&&Number.isFinite(snapshot.cam.x)&&Number.isFinite(snapshot.cam.y)?{...snapshot.cam}:{x:caps[active].x,y:caps[active].y};
+  drag=null;pan=null;resetJoystick();const elapsed=Math.max(0,Number(snapshot.raceElapsedMs)||0);raceClockElapsedMs=elapsed;raceClockStartedAt=snapshot.raceClockStarted?performance.now()-elapsed:0;if(raceClockStartedAt){if(raceClockInterval)clearInterval(raceClockInterval);raceClockInterval=setInterval(updateRaceClock,100)}else if(raceClockInterval){clearInterval(raceClockInterval);raceClockInterval=0}updateRaceClock();
+  const v=document.getElementById('view3DToggle');if(v)v.setAttribute('aria-pressed',String(viewMode==='3d'));
+  document.getElementById('hint').textContent=snapshot.hint||'WCZYTANO ZAPIS GRY';update();draw();closeSaveOverlay();
+  if(snapshot.campaign&&window.restoreCampaignRuntime)window.restoreCampaignRuntime(snapshot.campaignConfig,Number(snapshot.campaignElapsedMs)||0);
+  if(moving){last=0;raf=requestAnimationFrame(tick)}else if(!finished&&caps[active]?.type==='bot')startBotTurn();
+ }catch(error){console.error('Nie udało się wczytać zapisu:',error);document.getElementById('hint').textContent='BŁĄD WCZYTYWANIA ZAPISU';if(loadButton){loadButton.disabled=false;loadButton.textContent='WCZYTAJ'}}
+}
+document.getElementById('saveGameButton')?.addEventListener('click',openSaveOverlay);
+
 function updateRaceClock(){const el=document.getElementById('raceTimer');if(!el)return;const ms=raceClockStartedAt?(raceClockInterval?Math.max(0,performance.now()-raceClockStartedAt):raceClockElapsedMs):0,m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60,t=Math.floor(ms/100)%10;el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+'.'+t}
 function startRaceClock(){if(raceClockStartedAt)return;raceClockElapsedMs=0;raceClockStartedAt=performance.now();updateRaceClock();if(raceClockInterval)clearInterval(raceClockInterval);raceClockInterval=setInterval(updateRaceClock,100)}
 function stopRaceClock(){if(raceClockStartedAt&&raceClockInterval)raceClockElapsedMs=Math.max(0,performance.now()-raceClockStartedAt);if(raceClockInterval){clearInterval(raceClockInterval);raceClockInterval=0}updateRaceClock()}
