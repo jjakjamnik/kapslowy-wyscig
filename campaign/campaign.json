@@ -40,10 +40,10 @@
     {
       "id": 5,
       "order": 5,
-      "title": "TRASA 05",
-      "status": "planned",
+      "title": "PLAŻA",
+      "status": "preview",
       "geometry": "campaign/tracks/05/STAGE05_final.json",
-      "background": "campaign/tracks/05/STAGE5_final.jpeg"
+      "background": "campaign/tracks/05/STAGE05_final.webp"
     },
     {
       "id": 6,
