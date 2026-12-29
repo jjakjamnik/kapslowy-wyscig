@@ -196,3 +196,30 @@
 .track-option{flex:0 0 clamp(168px,22vw,220px);width:clamp(168px,22vw,220px);scroll-snap-align:center;}
 .track-options::-webkit-scrollbar{height:6px}.track-options::-webkit-scrollbar-thumb{background:#a98c5d;border-radius:8px}.track-options::-webkit-scrollbar-track{background:#e3d3b1;border-radius:8px}
 @media(max-width:620px){.track-option{flex-basis:min(72vw,230px);width:min(72vw,230px)}.track-options{gap:9px}}
+
+/* Wybór zawodników — spójny granatowo-niebieski akcent strony */
+.setup-screen .count-picker{
+  background:#dcecf8;
+  border-color:#8eb8d8;
+}
+.setup-screen .count-label{
+  color:#123b67;
+}
+.setup-screen .count-option{
+  border-color:#75a9d0;
+  color:#123b67;
+}
+.setup-screen .count-option.selected{
+  background:#123b67;
+  border-color:#0d2f50;
+  color:#f2f8ff;
+  box-shadow:inset 0 -3px #09233c,0 2px 5px #123b6733;
+}
+.setup-screen .player-card-top{
+  background:#123b67;
+  border-bottom-color:#75a9d0;
+}
+.setup-screen .player-number{color:#a9d9fb}
+.setup-screen .player-card-status{color:#e5f4ff}
+.setup-screen .setup-heading h2{color:#123b67}
+.setup-screen .setup-kicker{color:#286b9c}
