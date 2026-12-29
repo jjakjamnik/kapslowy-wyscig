@@ -8,7 +8,7 @@
     {
       "id": 1,
       "order": 1,
-      "title": "TRASA 01",
+      "title": "BOISKO SZKOLNE",
       "status": "ready",
       "geometry": "campaign/tracks/01/STAGE01_final.json",
       "background": "campaign/tracks/01/STAGE01_final.webp"
@@ -24,18 +24,18 @@
     {
       "id": 3,
       "order": 3,
-      "title": "TRASA 03",
-      "status": "planned",
+      "title": "STÓŁ ŚNIADANIOWY",
+      "status": "ready",
       "geometry": "campaign/tracks/03/STAGE03_final.json",
-      "background": "campaign/tracks/03/STAGE3_final.jpeg"
+      "background": "campaign/tracks/03/STAGE03_nowyfinal.webp"
     },
     {
       "id": 4,
       "order": 4,
-      "title": "TRASA 04",
-      "status": "planned",
+      "title": "ŁAWKA W KLASIE",
+      "status": "ready",
       "geometry": "campaign/tracks/04/STAGE04_final.json",
-      "background": "campaign/tracks/04/STAGE4_final.jpeg"
+      "background": "campaign/tracks/04/STAGE04_final.webp"
     },
     {
       "id": 5,
