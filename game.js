@@ -317,7 +317,7 @@ function startMenuMusic(){
 function stopMenuMusic(){menuMusic.pause();menuMusic.currentTime=0}
 const stageMusic={
  1:new Audio('music/STAGE01_music.mp3'),
- 2:new Audio('music/STAGE02-music.mp3'),
+ 2:new Audio('music/STAGE02_music.mp3'),
  3:new Audio('music/STAGE03_music.mp3'),
  4:new Audio('music/STAGE04_music.mp3'),
  5:new Audio('music/STAGE05_music.mp3')
