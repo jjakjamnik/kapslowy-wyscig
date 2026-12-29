@@ -1,44 +1,43 @@
-# KAPSEL RACING
+# Kapsel Racing
 
-Przeglądarkowa gra wyścigowa 2.5D z kapslami. Projekt działa jako strona GitHub Pages i może być instalowany jako PWA.
+Gra wyścigowa kapsli, uruchamiana jako strona/PWA.
 
-## Uruchomienie
+## Struktura projektu
 
-- Gra: https://jjakjamnik.github.io/kapslowy-wyscig/
-- Edytor planszy: https://jjakjamnik.github.io/kapslowy-wyscig/edytor.html
+- `index.html`, `style.css`, `selection-screens.css` — interfejs gry.
+- `game.js` — fizyka, sterowanie, wyścig i audio.
+- `campaign.js`, `campaign/campaign.json` — kampania i jej konfiguracja.
+- `campaign/tracks/NN/` — komplet zasobów każdej planszy: grafika, geometria JSON i README.
+- `skins/` — bazowy kapsel i wszystkie skórki.
+- `music/` — muzyka menu, muzyka plansz i efekty dźwiękowe.
+- `assets/menu/` — elementy graficzne interfejsu.
+- `assets/plansza/` — grafika bazowa używana przez edytor tras.
+- `edytor.html` — edytor geometrii tras.
+- `scripts/` — narzędzia pomocnicze do optymalizacji zasobów.
 
-## Najważniejsze pliki
+## Plansze kampanii
 
-| Plik | Rola |
-|---|---|
-| `index.html` | Menu, ekran gry i ładowanie aplikacji |
-| `game.js` | Rozgrywka, fizyka, kolizje i obsługa planszy |
-| `style.css` | Wygląd gry |
-| `edytor.html` | Niezależny edytor tras i stref |
-| `campaign/tracks/01/STAGE01_final.json` | Dane geometrii planszy nr 1 |
-| `campaign/tracks/01/STAGE1_final.jpeg` | Grafika planszy nr 1 |
-| `skins/KAPSEL-final.png` | Bazowa grafika kapsla |
-| `manifest.webmanifest` | Konfiguracja instalacji PWA |
+| Nr | Plansza | Grafika | Geometria |
+|---:|---|---|---|
+| 01 | Boisko szkolne | `campaign/tracks/01/STAGE01_final.webp` | `campaign/tracks/01/STAGE01_final.json` |
+| 02 | Stół bilardowy | `campaign/tracks/02/STAGE02_final.webp` | `campaign/tracks/02/STAGE02_final.json` |
+| 03 | Stół śniadaniowy | `campaign/tracks/03/STAGE03_nowyfinal.webp` | `campaign/tracks/03/STAGE03_final.json` |
+| 04 | Ławka w klasie | `campaign/tracks/04/STAGE04_final.webp` | `campaign/tracks/04/STAGE04_final.json` |
+| 05 | Plaża | `campaign/tracks/05/STAGE05_final.jpeg` | `campaign/tracks/05/STAGE05_final.json` |
+| 06 | Basen | do przygotowania | do przygotowania |
+| 07 | Warsztat | do przygotowania | do przygotowania |
+| 08 | Głos społeczności | do ustalenia | do ustalenia |
 
-## Zasoby
+## Zasady porządkowania zasobów
 
-- `assets/menu/` — grafika menu i ikona aplikacji.
-- `assets/plansza/` — materiał referencyjny wykorzystywany przez edytor.
-- `campaign/tracks/01/` … `campaign/tracks/08/` — komplet plików każdej planszy w osobnym katalogu.
-- `skins/` — bazowy kapsel i warianty skórek.
-- `assets/edytor/` — dodatkowe zasoby edytora (jeśli będą potrzebne).
-- `music/` — dźwięki i muzyka gry.
+- Nowe zasoby planszy trafiają wyłącznie do jej katalogu `campaign/tracks/NN/`, poza muzyką.
+- Muzyka plansz trafia do `music/STAGENN_music.mp3`.
+- Wszystkie skórki, również bazowa, trafiają do `skins/`.
+- Nie usuwaj plików tylko na podstawie nazwy. Najpierw sprawdź odwołania w HTML/CSS/JS/JSON.
+- Geometrię eksportuj z edytora jako `STAGENN_final.json`.
 
-## Edycja planszy
+## Edycja
 
-Edytuj planszę w [edytorze](https://jjakjamnik.github.io/kapslowy-wyscig/edytor.html), a gotowy eksport planszy 1 zapisuj w `campaign/tracks/01/STAGE01_final.json`. Każda kolejna plansza powinna mieć własny katalog w `campaign/tracks/`.
+Edytor: https://jjakjamnik.github.io/kapslowy-wyscig/edytor.html
 
-Zachowuj kopię działającego JSON przed większymi zmianami.
-
-## Backup
-
-Stabilny stan projektu z 24.12.2026 jest zachowany w gałęzi:
-
-`backup/stabilna-wersja-2026-12-24`
-
-Gałąź `main` pozostaje główną wersją publikowaną przez GitHub Pages.
+Każda plansza ma własny folder. Po zmianie nazwy lub położenia zasobu zaktualizuj wszystkie lokalne odwołania i tę inwentaryzację.
