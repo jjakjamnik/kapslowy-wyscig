@@ -6,7 +6,7 @@ Wszystkie pliki muzyczne i efekty dźwiękowe przechowujemy w tym katalogu.
 
 - `menu-music.mp3` — muzyka menu głównego.
 - `STAGE01_music.mp3` — boisko szkolne.
-- `STAGE02-music.mp3` — stół bilardowy (nazwa historyczna; docelowo ujednolicić do `STAGE02_music.mp3`).
+- `STAGE02_music.mp3` — stół bilardowy (nazwa historyczna; docelowo ujednolicić do `STAGE02_music.mp3`).
 - `STAGE03_music.mp3` — stół śniadaniowy.
 - `STAGE04_music.mp3` — ławka w klasie.
 - `STAGE05_music.mp3` — plaża.
