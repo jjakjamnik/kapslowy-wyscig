@@ -103,7 +103,7 @@ function say(t){document.getElementById('notice').textContent=t}
 function applyZoom(){canvas.style.width=(W*scale)+'px';canvas.style.height=(H*scale)+'px';draw()}
 function resize(){const box=canvas.parentElement;fitScale=Math.min(box.clientWidth/W,box.clientHeight/H);scale=fitScale;applyZoom()}
 function zoom(factor){scale=Math.max(fitScale*.5,Math.min(fitScale*3,scale*factor));applyZoom();say('Powiększenie: '+Math.round(scale/fitScale*100)+'% względem dopasowania.')}
-['trackWidth','branchWidth','tunnelWidth','objectRotation','objectWidth','objectHeight','obstacleRadius','surfaceMultiplier','surfaceType'].forEach(id=>{const el=document.getElementById(id);if(el){el.addEventListener('pointerdown',()=>snap());el.addEventListener('focus',()=>snap())}});
+['trackWidth','branchWidth','tunnelWidth','objectRotation','objectWidth','objectHeight','obstacleRadius','surfaceMultiplier','surfaceType'].forEach(id=>{const el=document.getElementById(id);if(el){el.addEventListener('pointerdown',()=>snap());el.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))snap()})}});
 document.getElementById('zoomIn').onclick=()=>zoom(1.2);
 document.getElementById('zoomOut').onclick=()=>zoom(1/1.2);
 function xy(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
