@@ -32,6 +32,29 @@ input[type=range]{width:100%;accent-color:var(--lime)}input[type=number]{width:7
 #sliderDock .slider-item{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:145px;flex:1;padding:3px 8px;border-right:1px solid #405447}
 #sliderDock label{margin:0;font-size:11px;gap:5px}#sliderDock input[type=range]{width:100%;margin:2px 0 0}
 @media(max-width:650px){#sliderDock .slider-item{min-width:130px;flex:0 0 130px}}
+
+/* Czytelne, zwijane grupy narzędzi */
+main{grid-template-columns:340px minmax(0,1fr)}
+.side{gap:7px;max-height:calc(100vh - 20px)}
+.side .group{padding:0;overflow:hidden}
+.side .group>summary{list-style:none;cursor:pointer;padding:12px 13px;color:#e3edcf;font-size:12px;font-weight:800;letter-spacing:.07em;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.side .group>summary::-webkit-details-marker{display:none}
+.side .group>summary:after{content:'＋';color:var(--lime);font-size:16px}
+.side .group[open]>summary:after{content:'−'}
+.side .group[open]>summary{border-bottom:1px solid #454d53;margin-bottom:10px}
+.side .group>*:not(summary){margin-left:11px;margin-right:11px}
+.side .group>p:last-child{margin-bottom:12px}
+.undo-card{position:sticky;top:0;z-index:4;padding:7px!important}
+.side .toolbar{display:grid;grid-template-columns:1fr 1fr;padding:0 10px 10px}
+.side .toolbar button{min-height:38px;text-align:left}
+.side .actions{padding-bottom:10px}
+.side .group label{margin:9px 11px}
+.side .group select,.side .group input[type=number]{max-width:calc(100% - 22px)}
+#mapLibrary{margin:0 11px 10px;width:calc(100% - 22px);max-width:none}
+#mapLibraryStatus{min-height:18px}
+@media(max-width:850px){main{grid-template-columns:300px minmax(0,1fr)}}
+@media(max-width:560px){main{display:flex;flex-direction:column}.side{order:1;display:flex;max-height:48vh;width:100%;overflow-y:auto}.stage{order:2;position:static;width:100%}}
+
 </style>
 </head>
 <body>
@@ -41,16 +64,77 @@ input[type=range]{width:100%;accent-color:var(--lime)}input[type=number]{width:7
  <div class="canvas-wrap"><canvas id="board" width="1344" height="768" aria-label="Plansza i edytowalne punkty trasy"></canvas></div>
 </section>
 <aside class="side">
- <section class="card" style="padding:8px"><button id="undo" style="width:100%;font-size:14px;padding:11px 12px">↶ Cofnij ostatnią zmianę</button></section>
- <section class="card tool-dock"><h2>PRZYBORNIK · NARZĘDZIA</h2><div class="toolbar">
-  <button id="routeMode" class="active">✥ Trasa</button><button id="obstacleMode">⬟ Przeszkody</button><button id="edgeLeftMode">✎ Pędzel · lewa krawędź</button><button id="edgeRightMode">✎ Pędzel · prawa krawędź</button><button id="clearEdges" class="danger">Wyczyść krawędzie</button>
-  <button id="addPoint">＋ Dodaj punkt</button><button id="newSegment">＋ Nowy odcinek</button><button id="finishSegment">Zakończ odcinek</button><button id="mergeSegments">⇄ Scal odcinki w jedną trasę</button><button id="shortcut">↗ Skrót / mostek</button><button id="finishShortcut">Zapisz skrót</button><button id="toggleRoute">Ukryj trasę</button><button id="deletePoint" class="danger">Usuń zaznaczone</button>
-  <button id="zoomOut" title="Pomniejsz">−</button><button id="zoomIn" title="Powiększ">＋</button><button id="fit">Dopasuj / 100%</button><button id="loadImage">Wczytaj obraz planszy</button><input id="imageInput" type="file" accept="image/*" hidden>
- </div></section>
- <section class="card"><h2>RĘCZNE KRAWĘDZIE TRASY</h2><p class="help">Wybierz lewą lub prawą krawędź i przeciągaj myszką albo palcem po grafice. Narysuj obie strony przejazdu. Gra potraktuje obszar pomiędzy nimi jako dozwoloną trasę.</p><label><span>Odstęp próbek pędzla</span><input id="edgeBrushSize" type="range" min="1" max="18" value="4"></label><p class="help">Niebieska linia = lewa krawędź, różowa = prawa. Krawędzie zapisują się w JSON-ie. Cofanie działa przez Ctrl+Z.</p></section>
- <section class="card"><h2>SZEROKOŚĆ PRZEJAZDU</h2><label><span>Główna trasa · połowa szerokości</span><b><output id="widthValue">24</output> px</b></label><input id="trackWidth" type="range" min="10" max="65" value="24"><label><span>Wybrany odcinek · połowa szerokości</span><b><output id="segmentWidthValue">—</output> px</b></label><input id="segmentWidth" type="range" min="10" max="65" value="24"><label><span>Skrót · połowa szerokości</span><b><output id="branchWidthValue">18</output> px</b></label><input id="branchWidth" type="range" min="6" max="49" value="18"><div style="display:none"><label><span>Tunel · stary format</span><b><output id="tunnelWidthValue">16</output> px</b></label><input id="tunnelWidth" type="range" min="6" max="48" value="16"></div><p>Żółte pole pokazuje szerokość głównej trasy. Skrót ma własną szerokość — wykorzystaj go także do wąskiego mostku. Tunel dodajesz jak zwykły prostokąt: w „Nowy kształt” wybierz „Tunel · zielony prostokąt”, kliknij „＋ Przeszkoda”, a potem kliknij planszę. Przesuwaj go i zmieniaj szerokość, wysokość oraz obrót zwykłymi suwakami. Kapsel przejeżdża przez zielony obszar i znika w środku.</p></section>
- <section class="card"><h2>EDYCJA</h2><div class="mode-row"><button id="insertAfter">Wstaw za punktem</button></div><label><span>Nowy kształt</span></label><select id="shapeType"><option value="circle">Koło</option><option value="rect">Prostokąt</option><option value="triangle">Trójkąt</option><option value="irregular">Nieregularny kamień</option><option value="hole">Dziura · powrót na start</option><option value="water">Woda · wpadnięcie = restart</option><option value="tunnel">Tunel · zielony prostokąt</option></select><div class="mode-row"><button id="newObstacle">＋ Przeszkoda</button><button id="newSurface">＋ Nawierzchnia</button></div><label><span>Rodzaj nawierzchni</span></label><select id="surfaceType"><option value="oil">Plama oleju · przyspiesza</option><option value="sand">Piasek · spowalnia</option><option value="earth">Ziemia · mocniej spowalnia</option><option value="wine">WINO · 0,83×</option></select><label><span>Mnożnik prędkości</span><input id="surfaceMultiplier" type="number" min="0.20" max="2.00" step="0.01" value="1.25"></label><p class="help">1,00× = standardowe toczenie. Powyżej 1,00× kapsel traci prędkość wolniej; poniżej 1,00× szybciej hamuje.</p><label><span>Promień / rozmiar</span><input id="obstacleRadius" type="number" min="5" max="100" value="24"></label><label><span>Obrót</span><input id="objectRotation" type="range" min="0" max="359" value="0"></label><label><span>Szerokość</span><input id="objectWidth" type="range" min="10" max="220" value="60"></label><label><span>Wysokość</span><input id="objectHeight" type="range" min="10" max="180" value="40"></label><p class="help">Zaznacz element na planszy, a następnie ustaw obrót i rozmiar suwakami. Prostokąt i trójkąt można obracać. Nieregularne kształty (kamienie, kałuże, plamy) mają edytowalne wierzchołki: kliknij i przeciągnij biały uchwyt na obrysie. Możesz w ten sposób dopasować każdy fragment krawędzi. Przeszkody i strefy można też przesuwać. Mnożnik nawierzchni: olej 1,25×, piasek 0,65×, ziemia 0,58×, wino 0,83×. Wartości są zapisywane w JSON i używane przez fizykę gry.</p><p class="help">Trasa: przeciągaj punkty. Aby rysować trasę odcinkami, kliknij „Dodaj punkt”, rysuj pierwszy odcinek i w dowolnym miejscu kliknij „Zakończ odcinek”. Następne „Dodaj punkt” rozpocznie zupełnie nowy odcinek, bez łączenia go z poprzednim. Każdy odcinek zakończ osobno. Shift+klik zaznacza kilka punktów, a Shift+przeciągnięcie pustego miejsca zaznacza obszar. „Rysuj skrót”: zaznacz dwa punkty końcowe (Shift+klik), uruchom narzędzie i klikaj po kolei przebieg skrótu; zakończ przyciskiem. Podgląd trasy można ukryć podczas rozmieszczania przeszkód.</p></section>
- <section class="card"><h2>ZAPIS I PLIK</h2><div class="actions"><button id="save">Pobierz JSON</button><button id="load">Wczytaj JSON</button><button id="clearAll" class="danger">Wyczyść całe pole</button><button id="reset">Przywróć bazę</button></div><input id="fileInput" type="file" accept=".json,application/json"><p class="help">Pobierz JSON po poprawkach i zachowaj go. To plik z danymi trasy i przeszkód; oryginalna grafika planszy pozostaje bez zmian.</p></section>
+ <section class="card undo-card"><button id="undo" style="width:100%;font-size:14px;padding:11px 12px">↶ Cofnij ostatnią zmianę</button></section>
+
+ <details class="card group" open>
+  <summary>🗺️ BIBLIOTEKA MAP</summary>
+  <p class="help">Dodaj planszę raz, a zostanie zapamiętana w tej przeglądarce. Przy kolejnej pracy wybierzesz ją z listy.</p>
+  <label for="mapLibrary">Zapisane plansze</label>
+  <select id="mapLibrary"><option value="builtin">Plansza podstawowa</option></select>
+  <div class="actions">
+   <button id="importMap">＋ Dodaj mapę z pliku</button>
+   <button id="deleteMap" class="danger">Usuń z biblioteki</button>
+  </div>
+  <input id="imageInput" type="file" accept="image/*" hidden>
+  <p class="help" id="mapLibraryStatus">Mapy z biblioteki są przechowywane lokalnie w tej przeglądarce.</p>
+ </details>
+
+ <details class="card group" open>
+  <summary>🧰 PRZYBORNIK · TRYB PRACY</summary>
+  <div class="toolbar">
+   <button id="routeMode" class="active">✥ Trasa</button>
+   <button id="obstacleMode">⬟ Przeszkody</button>
+   <button id="edgeLeftMode">✎ Pędzel · lewa krawędź</button>
+   <button id="edgeRightMode">✎ Pędzel · prawa krawędź</button>
+   <button id="clearEdges" class="danger">Wyczyść krawędzie</button>
+   <button id="addPoint">＋ Dodaj punkt</button>
+   <button id="newSegment">＋ Nowy odcinek</button>
+   <button id="finishSegment">Zakończ odcinek</button>
+   <button id="mergeSegments">⇄ Scal odcinki w jedną trasę</button>
+   <button id="shortcut">↗ Skrót / mostek</button>
+   <button id="finishShortcut">Zapisz skrót</button>
+   <button id="toggleRoute">Ukryj trasę</button>
+   <button id="deletePoint" class="danger">Usuń zaznaczone</button>
+  </div>
+ </details>
+
+ <details class="card group">
+  <summary>📏 GEOMETRIA TRASY I KRAWĘDZIE</summary>
+  <p class="help">Pędzlem narysuj osobno lewą i prawą granicę przejazdu. Obszar pomiędzy nimi będzie dozwoloną trasą.</p>
+  <label><span>Odstęp próbek pędzla</span><input id="edgeBrushSize" type="range" min="1" max="18" value="4"></label>
+  <p class="help">Niebieska linia = lewa krawędź, różowa = prawa. Krawędzie zapisują się w JSON-ie. Cofanie: Ctrl+Z.</p>
+  <p class="help">Suwaki szerokości głównej trasy, wybranego odcinka i skrótu są dostępne w górnym pasku.</p>
+  <div class="actions">
+   <button id="insertAfter">Wstaw za punktem</button>
+   <button id="toggleRouteInfo" type="button" disabled>Trasa / podgląd</button>
+  </div>
+  <p class="help">Przeciągaj punkty, aby zmieniać przebieg. Shift+klik zaznacza kilka punktów, Shift+przeciągnięcie pustego miejsca zaznacza obszar. Skrót tworzysz po zaznaczeniu dwóch punktów końcowych.</p>
+ </details>
+
+ <details class="card group">
+  <summary>🪨 OBIEKTY I NAWIERZCHNIE</summary>
+  <label><span>Nowy kształt</span></label>
+  <select id="shapeType"><option value="circle">Koło</option><option value="rect">Prostokąt</option><option value="triangle">Trójkąt</option><option value="irregular">Nieregularny kamień</option><option value="hole">Dziura · powrót na start</option><option value="water">Woda · wpadnięcie = restart</option><option value="tunnel">Tunel · zielony prostokąt</option></select>
+  <div class="mode-row"><button id="newObstacle">＋ Przeszkoda</button><button id="newSurface">＋ Nawierzchnia</button></div>
+  <label><span>Rodzaj nawierzchni</span></label>
+  <select id="surfaceType"><option value="oil">Plama oleju · przyspiesza</option><option value="sand">Piasek · spowalnia</option><option value="earth">Ziemia · mocniej spowalnia</option><option value="wine">WINO · 0,83×</option></select>
+  <label><span>Mnożnik prędkości</span><input id="surfaceMultiplier" type="number" min="0.20" max="2.00" step="0.01" value="1.25"></label>
+  <label><span>Promień / rozmiar</span><input id="obstacleRadius" type="number" min="5" max="100" value="24"></label>
+  <p class="help">Zaznacz element na planszy, a następnie ustaw obrót, szerokość i wysokość suwakami w górnym pasku. Nieregularne kształty mają edytowalne wierzchołki — przeciągaj białe uchwyty na obrysie.</p>
+  <p class="help">Mnożniki: olej 1,25×, piasek 0,65×, ziemia 0,58×, wino 0,83×. Tunel dodajesz jako zielony prostokąt.</p>
+ </details>
+
+ <details class="card group">
+  <summary>📂 PLIKI TRASY · JSON</summary>
+  <div class="actions">
+   <button id="save">Pobierz JSON</button>
+   <button id="load">Wczytaj JSON</button>
+   <button id="clearAll" class="danger">Wyczyść geometrię</button>
+   <button id="reset">Przywróć bazę</button>
+  </div>
+  <input id="fileInput" type="file" accept=".json,application/json">
+  <p class="help">JSON przechowuje punkty, odnogi, ręczne krawędzie, przeszkody i nawierzchnie. Obraz planszy wybierasz osobno z biblioteki map.</p>
+ </details>
 </aside>
 </main>
 <script>
@@ -65,7 +149,7 @@ const sliderDock=document.getElementById('sliderDock');
  item.appendChild(label);item.appendChild(control);sliderDock.appendChild(item);
 });
 
-const image=new Image();const stageParams=new URLSearchParams(location.search),stageParam=stageParams.get('stage'),jsonParam=stageParams.get('json');image.src=stageParam==='5'?'campaign/tracks/05/STAGE05_final.jpeg':'assets/plansza/Gemini_Generated_Image_74e5f39e5bd7ee93.webp';let imageObjectUrl=null;let routeDrawing=false;let routeDrawingNextSegment=false;
+const image=new Image();const stageParams=new URLSearchParams(location.search),stageParam=stageParams.get('stage'),jsonParam=stageParams.get('json');image.src='assets/plansza/Gemini_Generated_Image_74e5f39e5bd7ee93.webp';let imageObjectUrl=null;let routeDrawing=false;let routeDrawingNextSegment=false;
 const base={
  trackWidth:24,
  route:[{x:140,y:675},{x:140,y:610},{x:135,y:535},{x:130,y:455},{x:125,y:380},{x:125,y:325},{x:175,y:292},{x:245,y:278},{x:330,y:278},{x:410,y:278},{x:430,y:300},{x:470,y:310},{x:495,y:285},{x:535,y:305},{x:580,y:300},{x:620,y:270},{x:700,y:265},{x:770,y:238},{x:850,y:230},{x:925,y:178},{x:1010,y:170},{x:1080,y:190},{x:1140,y:235},{x:1170,y:305},{x:1175,y:390},{x:1170,y:475},{x:1145,y:545},{x:1100,y:600},{x:1035,y:642},{x:950,y:665},{x:900,y:625},{x:850,y:620},{x:800,y:625},{x:750,y:630},{x:700,y:645},{x:665,y:680},{x:580,y:668},{x:510,y:648},{x:450,y:615},{x:405,y:570},{x:365,y:545},{x:365,y:495},{x:405,y:465},{x:445,y:465},{x:510,y:445},{x:590,y:425},{x:680,y:412},{x:770,y:405},{x:855,y:405},{x:930,y:405}],
@@ -113,7 +197,75 @@ function drawBoundaryLines(points,width){
 function drawTunnelLines(points,width,selected=false){if(!Array.isArray(points)||points.length<2)return;const half=Number(width)||16;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<.001)continue;const nx=-dy/len,ny=dx/len;for(const sign of [-1,1]){ctx.beginPath();ctx.moveTo(a.x+nx*half*sign,a.y+ny*half*sign);ctx.lineTo(b.x+nx*half*sign,b.y+ny*half*sign);ctx.strokeStyle=selected?'#b8ff65':'#37e477';ctx.lineWidth=selected?4:3;ctx.shadowColor='#09210f';ctx.shadowBlur=4;ctx.stroke()}}ctx.restore()}
 function clone(v){return JSON.parse(JSON.stringify(v))}
 function snap(){history.push({data:clone(data),segmentDrawing:segmentDrawing?clone(segmentDrawing):null,routeDrawing,routeDrawingNextSegment,shortcut:shortcut?clone(shortcut):null,tunnelDrawing:tunnelDrawing?clone(tunnelDrawing):null,addObstacle,pendingKind});if(history.length>100)history.shift();updateUndoButton()}function updateUndoButton(){const b=document.getElementById('undo');if(!b)return;b.disabled=history.length===0;b.style.opacity=history.length===0?'.55':'1';b.title=history.length?'Cofnij ostatnią zmianę ('+history.length+' w historii)':'Brak zmian do cofnięcia'}
-function say(t){document.getElementById('notice').textContent=t}
+function say(t){const el=document.getElementById('notice')||document.getElementById('mapLibraryStatus');if(el)el.textContent=t}
+
+const MAP_DB_NAME='kapsel-racing-map-library',MAP_STORE='maps';let mapDbPromise=null,activeMapId='builtin';
+function openMapDb(){
+ if(mapDbPromise)return mapDbPromise;
+ mapDbPromise=new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(new Error('Ta przeglądarka nie obsługuje trwałej biblioteki map.'));return}
+  const req=indexedDB.open(MAP_DB_NAME,1);
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(MAP_STORE))db.createObjectStore(MAP_STORE,{keyPath:'id'})};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Nie można otworzyć biblioteki map.'));
+ });
+ return mapDbPromise;
+}
+async function mapStore(action,value){
+ const db=await openMapDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(MAP_STORE,action==='getAll'||action==='get'?'readonly':'readwrite'),store=tx.objectStore(MAP_STORE);
+  const req=action==='getAll'?store.getAll():action==='get'?store.get(value):action==='delete'?store.delete(value):store.put(value);
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Operacja biblioteki map nie powiodła się.'));
+ });
+}
+async function refreshMapLibrary(selectId=activeMapId){
+ const select=document.getElementById('mapLibrary');if(!select)return;
+ select.innerHTML='<option value="builtin">Plansza podstawowa</option>';
+ try{
+  const maps=await mapStore('getAll');
+  maps.sort((a,b)=>a.name.localeCompare(b.name,'pl'));
+  for(const item of maps){const option=document.createElement('option');option.value=item.id;option.textContent=item.name;select.appendChild(option)}
+  select.value=[...select.options].some(o=>o.value===selectId)?selectId:'builtin';
+  document.getElementById('mapLibraryStatus').textContent=maps.length+' zapisanych map · biblioteka dostępna w tej przeglądarce.';
+ }catch(error){document.getElementById('mapLibraryStatus').textContent='Biblioteka niedostępna: '+error.message}
+}
+async function activateMap(id){
+ if(id==='builtin'){
+  activeMapId='builtin';if(imageObjectUrl){URL.revokeObjectURL(imageObjectUrl);imageObjectUrl=null}
+  image.src='assets/plansza/Gemini_Generated_Image_74e5f39e5bd7ee93.webp';
+  document.getElementById('mapLibraryStatus').textContent='Aktywna: plansza podstawowa.';return;
+ }
+ try{
+  const item=await mapStore('get',id);if(!item)throw new Error('Nie znaleziono tej mapy.');
+  const url=URL.createObjectURL(item.blob);if(imageObjectUrl)URL.revokeObjectURL(imageObjectUrl);
+  imageObjectUrl=url;activeMapId=id;image.src=url;
+  document.getElementById('mapLibraryStatus').textContent='Aktywna mapa: '+item.name;
+ }catch(error){say('Nie udało się wczytać mapy: '+error.message);refreshMapLibrary('builtin')}
+}
+document.getElementById('mapLibrary').onchange=e=>activateMap(e.target.value);
+document.getElementById('importMap').onclick=()=>document.getElementById('imageInput').click();
+document.getElementById('imageInput').onchange=async e=>{
+ const f=e.target.files?.[0];if(!f)return;
+ if(!f.type.startsWith('image/')){say('Wybierz plik graficzny.');e.target.value='';return}
+ try{
+  const name=prompt('Pod jaką nazwą zapisać tę planszę w bibliotece?',f.name.replace(/\.[^.]+$/,''));
+  if(name===null){e.target.value='';return}
+  const clean=name.trim();if(!clean){say('Nazwa mapy nie może być pusta.');e.target.value='';return}
+  const id='map-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
+  await mapStore('put',{id,name:clean,blob:f,addedAt:new Date().toISOString()});
+  await refreshMapLibrary(id);await activateMap(id);
+  say('Dodano „'+clean+'” do biblioteki map. Będzie dostępna przy następnej wizycie.');
+ }catch(error){say('Nie udało się zapisać mapy: '+error.message)}
+ e.target.value='';
+};
+document.getElementById('deleteMap').onclick=async()=>{
+ const id=document.getElementById('mapLibrary').value;
+ if(id==='builtin')return say('Plansza podstawowa jest wbudowana i nie można jej usunąć.');
+ const item=await mapStore('get',id);if(!item)return;
+ if(!confirm('Usunąć mapę „'+item.name+'” z biblioteki tej przeglądarki?'))return;
+ await mapStore('delete',id);if(activeMapId===id)await activateMap('builtin');await refreshMapLibrary('builtin');say('Usunięto mapę z biblioteki.');
+};
+
 function applyZoom(){canvas.style.width=(W*scale)+'px';canvas.style.height=(H*scale)+'px';draw()}
 function resize(){const box=canvas.parentElement;fitScale=Math.min(box.clientWidth/W,box.clientHeight/H);scale=fitScale;applyZoom()}
 function zoom(factor){scale=Math.max(fitScale*.5,Math.min(fitScale*3,scale*factor));applyZoom();say('Powiększenie: '+Math.round(scale/fitScale*100)+'% względem dopasowania.')}
@@ -154,8 +306,7 @@ document.getElementById('newObstacle').onclick=()=>{setMode('obstacles');addObst
 document.getElementById('trackWidth').oninput=e=>{data.trackWidth=Number(e.target.value);draw()};document.getElementById('segmentWidth').oninput=e=>{const width=Number(e.target.value);document.getElementById('segmentWidthValue').textContent=width;if(selectedSegment>=0&&data.routeSegments[selectedSegment]){data.routeSegments[selectedSegment].width=width;draw()}else say('Najpierw kliknij odcinek, którego szerokość chcesz zmienić.')};document.getElementById('branchWidth').oninput=e=>{if(selectedBranch<0)return say('Najpierw kliknij zieloną odnogę na planszy.');data.routeBranches[selectedBranch].width=Number(e.target.value);document.getElementById('branchWidthValue').textContent=e.target.value;draw()};document.getElementById('tunnelWidth').oninput=e=>{const width=Number(e.target.value);document.getElementById('tunnelWidthValue').textContent=width;if(selectedTunnel>=0&&data.tunnels[selectedTunnel])data.tunnels[selectedTunnel].width=width;if(tunnelDrawing)tunnelDrawing.width=width;draw()};function editSelected(prop,value){if(!selectedObject)return say('Zaznacz najpierw element na planszy.');selectedObject[prop]=Number(value);draw()}document.getElementById('surfaceType').onchange=e=>{const kind=e.target.value,multiplier=kind==='oil'?1.25:kind==='sand'?.65:kind==='wine'?.83:.58;document.getElementById('surfaceMultiplier').value=multiplier.toFixed(2);if(selectedObject&&selectedCollection==='surface'){selectedObject.kind=kind;selectedObject.speedMultiplier=multiplier;draw()}};document.getElementById('surfaceMultiplier').onchange=e=>{const v=Math.max(.2,Math.min(2,Number(e.target.value)||1));e.target.value=v.toFixed(2);if(selectedObject&&selectedCollection==='surface'){selectedObject.speedMultiplier=v;draw()}};document.getElementById('objectRotation').oninput=e=>editSelected('rotation',e.target.value);document.getElementById('objectWidth').oninput=e=>editSelected('w',e.target.value);document.getElementById('objectHeight').oninput=e=>editSelected('h',e.target.value);
 document.getElementById('save').onclick=()=>{if(!Array.isArray(data.route)||data.route.length<2){say('Nie można zapisać pustej lub niekompletnej trasy. Dodaj co najmniej dwa punkty.');alert('Trasa jest pusta lub niekompletna. Dodaj co najmniej dwa punkty trasy przed zapisaniem JSON.');return}let name=prompt('Podaj nazwę zapisywanego pliku JSON:','moja-trasa');if(name===null)return;name=name.trim();if(name.toLowerCase().endsWith('.json'))name=name.slice(0,-5);name=name.replaceAll('/','-').replaceAll('\\','-').replaceAll(':','-').replaceAll('*','-').replaceAll('?','-').replaceAll('"','-').replaceAll('<','-').replaceAll('>','-').replaceAll('|','-');if(!name){say('Nie podano nazwy pliku.');return}const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say('Pobrano '+name+'.json · '+data.route.length+' punktów trasy, '+data.obstacles.length+' przeszkód, '+(data.surfaceZones||[]).length+' stref i '+(data.tunnels||[]).length+' tuneli.')};
 document.getElementById('load').onclick=()=>document.getElementById('fileInput').click();
-document.getElementById('loadImage').onclick=()=>document.getElementById('imageInput').click();
-document.getElementById('imageInput').onchange=e=>{const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){say('Wybierz plik graficzny.');e.target.value='';return}const url=URL.createObjectURL(f);const probe=new Image();probe.onload=()=>{if(imageObjectUrl)URL.revokeObjectURL(imageObjectUrl);imageObjectUrl=url;image.src=url;draw();say('Wczytano obraz planszy: '+f.name+' ('+probe.naturalWidth+' × '+probe.naturalHeight+'). Obraz pozostaje lokalnie w tej sesji edytora.');e.target.value=''};probe.onerror=()=>{URL.revokeObjectURL(url);say('Nie udało się otworzyć tego obrazu.');e.target.value=''};probe.src=url};
+
 document.getElementById('clearAll').onclick=()=>{if(!confirm('Wyczyścić CAŁĄ geometrię edycji? Trasa, skróty, tunele, przeszkody i nawierzchnie zostaną usunięte. Obraz planszy pozostanie.'))return;snap();data={trackWidth:24,route:[],routeBranches:[],routeSegments:[],routeEdges:{left:[],right:[]},obstacles:[],surfaceZones:[],tunnels:[]};routeDrawing=false;routeDrawingNextSegment=false;segmentDrawing=null;selected=-1;selectedPoints.clear();selectedBranch=-1;selectedTunnel=-1;selectedObject=null;shortcut=null;tunnelDrawing=null;routeDrawing=false;addObstacle=false;document.getElementById('trackWidth').value=24;document.getElementById('branchWidth').value=18;document.getElementById('widthValue').textContent='24';document.getElementById('branchWidthValue').textContent='18';draw();say('Wyczyszczono całą geometrię. Obraz planszy pozostał. Wybierz „Dodaj punkt”, aby narysować trasę od początku.')};
 document.getElementById('fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.route)||!Array.isArray(d.obstacles))throw Error('Nieprawidłowy plik');d.surfaceZones=Array.isArray(d.surfaceZones)?d.surfaceZones:[];d.routeEdges=d.routeEdges&&typeof d.routeEdges==='object'?d.routeEdges:{left:[],right:[]};d.routeEdges.left=Array.isArray(d.routeEdges.left)?d.routeEdges.left:[];d.routeEdges.right=Array.isArray(d.routeEdges.right)?d.routeEdges.right:[];d.routeBranches=Array.isArray(d.routeBranches)?d.routeBranches:[];d.routeSegments=Array.isArray(d.routeSegments)?d.routeSegments:[];d.tunnels=Array.isArray(d.tunnels)?d.tunnels:[];snap();data=d;routeDrawing=false;routeDrawingNextSegment=false;segmentDrawing=null;normalizeBranches();selected=-1;selectedBranch=-1;selectedTunnel=-1;selectedObject=null;selectedPoints.clear();shortcut=null;tunnelDrawing=null;document.getElementById('trackWidth').value=data.trackWidth||24;document.getElementById('branchWidth').value=data.routeBranches[0]?.width||18;document.getElementById('branchWidthValue').textContent=document.getElementById('branchWidth').value;draw();say('Wczytano geometrię z pliku.')}catch(err){say('Nie udało się wczytać pliku JSON.')}e.target.value=''};
 window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey){const tag=(e.target?.tagName||'').toLowerCase();if(tag==='input'||tag==='textarea'||tag==='select'||e.target?.isContentEditable)return;e.preventDefault();document.getElementById('undo').click()}});
@@ -164,7 +315,7 @@ document.getElementById('reset').onclick=()=>{if(!confirm('Wczytać ponownie pli
 document.getElementById('fit').onclick=()=>{resize();say('Plansza dopasowana do okna.');};
 canvas.parentElement.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoom(e.deltaY<0?1.1:1/1.1)}},{passive:false});
 async function loadStageData(recordHistory=false){try{const stageJson=stageParam==='5'?(jsonParam?(jsonParam.includes('/')?jsonParam:'campaign/tracks/05/'+jsonParam):'campaign/tracks/05/STAGE05_final.json'):'STAGE01_final.json';const response=await fetch(stageJson,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const loaded=await response.json();if(!Array.isArray(loaded.route)||loaded.route.length<2||!Array.isArray(loaded.obstacles))throw new Error('Nieprawidłowy plik JSON planszy');if(recordHistory)snap();data=loaded;routeDrawing=false;routeDrawingNextSegment=false;segmentDrawing=null;data.surfaceZones=Array.isArray(data.surfaceZones)?data.surfaceZones:[];data.routeEdges=data.routeEdges&&typeof data.routeEdges==='object'?data.routeEdges:{left:[],right:[]};data.routeEdges.left=Array.isArray(data.routeEdges.left)?data.routeEdges.left:[];data.routeEdges.right=Array.isArray(data.routeEdges.right)?data.routeEdges.right:[];data.routeBranches=Array.isArray(data.routeBranches)?data.routeBranches:[];data.routeSegments=Array.isArray(data.routeSegments)?data.routeSegments:[];data.tunnels=Array.isArray(data.tunnels)?data.tunnels:[];normalizeBranches();selected=-1;selectedBranch=-1;selectedTunnel=-1;selectedObject=null;selectedPoints.clear();shortcut=null;tunnelDrawing=null;document.getElementById('trackWidth').value=data.trackWidth||24;document.getElementById('widthValue').textContent=data.trackWidth||24;document.getElementById('branchWidth').value=data.routeBranches[0]?.width||18;document.getElementById('branchWidthValue').textContent=document.getElementById('branchWidth').value;draw();say('Wczytano '+(stageParam==='5'?'Stage 5':'Stage 1')+': '+stageJson+'. Czerwone linie oznaczają granice powrotu.')}catch(error){say('Nie udało się pobrać '+stageJson+': '+error.message)}}
-image.onload=draw;window.addEventListener('resize',resize);document.getElementById('trackWidth').value=data.trackWidth;normalizeBranches();document.getElementById('branchWidth').value=data.routeBranches[0]?.width||18;document.getElementById('branchWidthValue').textContent=document.getElementById('branchWidth').value;document.getElementById('tunnelWidth').value=data.tunnels?.[0]?.width||16;document.getElementById('tunnelWidthValue').textContent=document.getElementById('tunnelWidth').value;resize();updateUndoButton();loadStageData();
+image.onload=()=>{draw();};window.addEventListener('resize',resize);document.getElementById('trackWidth').value=data.trackWidth;normalizeBranches();document.getElementById('branchWidth').value=data.routeBranches[0]?.width||18;document.getElementById('branchWidthValue').textContent=document.getElementById('branchWidth').value;document.getElementById('tunnelWidth').value=data.tunnels?.[0]?.width||16;document.getElementById('tunnelWidthValue').textContent=document.getElementById('tunnelWidth').value;resize();updateUndoButton();refreshMapLibrary();if(stageParam==='5'){data={trackWidth:24,route:[],routeBranches:[],routeSegments:[],routeEdges:{left:[],right:[]},obstacles:[],surfaceZones:[],tunnels:[]};draw();say('Stage 5 · nowa plansza. Wybierz obraz z biblioteki map i rozpocznij trasowanie.')}else loadStageData();
 })();
 </script>
 </body></html>
