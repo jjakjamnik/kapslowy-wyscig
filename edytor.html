@@ -395,12 +395,12 @@ async function refreshRepoJsonLibrary(){
  status.textContent='Pobieram listę finalnych JSON-ów z repozytorium…';
  try{
   const dirs=await fetch(REPO_API,{cache:'no-store'});if(!dirs.ok)throw new Error('GitHub API: HTTP '+dirs.status);
-  const folders=(await dirs.json()).filter(x=>x.type==='dir'&&/^\\d{2}$/.test(x.name)).sort((a,b)=>a.name.localeCompare(b.name));
+  const folders=(await dirs.json()).filter(x=>x.type==='dir'&&/^\d{2}$/.test(x.name)).sort((a,b)=>a.name.localeCompare(b.name));
   const found=[];
   for(const folder of folders){
    const response=await fetch(folder.url,{cache:'no-store'});if(!response.ok)continue;
    const files=await response.json();
-   for(const f of files.filter(x=>x.type==='file'&&/^STAGE\\d{2}_final\\.json$/i.test(x.name))){
+   for(const f of files.filter(x=>x.type==='file'&&/^STAGE\d{2}_final\.json$/i.test(x.name))){
     found.push({name:f.name,path:f.path,stage:folder.name,download_url:f.download_url});
    }
   }
