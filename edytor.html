@@ -95,6 +95,7 @@ main{grid-template-columns:340px minmax(0,1fr)}
    <button id="finishShortcut">Zapisz skrót</button>
    <button id="toggleRoute">Ukryj trasę</button>
    <button id="deletePoint" class="danger">Usuń zaznaczone</button>
+   <button id="zoomOut" title="Pomniejsz">− Pomniejsz</button><button id="zoomIn" title="Powiększ">＋ Powiększ</button><button id="fit">Dopasuj do okna</button>
   </div>
  </details>
 
@@ -104,10 +105,7 @@ main{grid-template-columns:340px minmax(0,1fr)}
   <label><span>Odstęp próbek pędzla</span><input id="edgeBrushSize" type="range" min="1" max="18" value="4"></label>
   <p class="help">Niebieska linia = lewa krawędź, różowa = prawa. Krawędzie zapisują się w JSON-ie. Cofanie: Ctrl+Z.</p>
   <p class="help">Suwaki szerokości głównej trasy, wybranego odcinka i skrótu są dostępne w górnym pasku.</p>
-  <div class="actions">
-   <button id="insertAfter">Wstaw za punktem</button>
-   <button id="toggleRouteInfo" type="button" disabled>Trasa / podgląd</button>
-  </div>
+  <div class="actions"><button id="insertAfter">Wstaw za punktem</button></div>
   <p class="help">Przeciągaj punkty, aby zmieniać przebieg. Shift+klik zaznacza kilka punktów, Shift+przeciągnięcie pustego miejsca zaznacza obszar. Skrót tworzysz po zaznaczeniu dwóch punktów końcowych.</p>
  </details>
 
