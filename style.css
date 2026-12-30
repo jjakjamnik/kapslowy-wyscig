@@ -508,3 +508,11 @@ button{background:linear-gradient(145deg,#70c4ff,#2678bd);border-color:#b5e1ff;c
 @media(max-width:520px){.game-actions .save-game-button{width:36px;height:36px;min-width:36px;min-height:36px;flex-basis:36px;font-size:15px}#raceSaveOverlay .save-slot{grid-template-columns:1fr}#raceSaveOverlay .save-slot-actions{justify-content:flex-start}}
 
 @media(max-height:430px) and (orientation:landscape){.game-actions .save-game-button{width:30px;height:30px;min-width:30px;min-height:30px;flex-basis:30px;font-size:13px;padding:0}}
+
+
+/* KAPSEL RACING — wspólna typografia ekranów menu */
+.main-menu,.setup-screen,.track-select-screen,.settings-screen,#campaignOverlay,#quickRaceResult,#raceSaveOverlay{font-family:'DM Mono',monospace}
+.setup-screen h2,.track-select-screen h2,.settings-screen h2,#campaignOverlay h2,#quickRaceResult h2,#raceSaveOverlay h2{font-family:'DM Mono',monospace;font-weight:900;letter-spacing:1.4px;text-transform:uppercase}
+.setup-screen .setup-kicker,.track-select-screen .track-select-kicker,.settings-screen .track-select-kicker,#campaignOverlay .campaign-kicker,#quickRaceResult .quick-race-kicker{font-family:'DM Mono',monospace;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.setup-screen button,.track-select-screen button,.settings-screen button,#campaignOverlay button,#quickRaceResult button,#raceSaveOverlay button{font-family:'DM Mono',monospace;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+.setup-screen label,.track-select-screen label,.settings-screen label{font-family:'DM Mono',monospace}
