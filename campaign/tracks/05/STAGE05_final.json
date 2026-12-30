@@ -661,5 +661,6 @@
       "speedMultiplier": 0.65
     }
   ],
-  "tunnels": []
+  "tunnels": [],
+  "finishIndex": 51
 }
