@@ -55,6 +55,62 @@ main{grid-template-columns:340px minmax(0,1fr)}
 @media(max-width:850px){main{grid-template-columns:300px minmax(0,1fr)}}
 @media(max-width:560px){main{display:flex;flex-direction:column}.side{order:1;display:flex;max-height:48vh;width:100%;overflow-y:auto}.stage{order:2;position:static;width:100%}}
 
+
+/* Stabilny panel boczny: otwieranie sekcji nie może zmieniać szerokości kolumn. */
+main{
+ display:grid!important;
+ grid-template-columns:360px minmax(0,1fr)!important;
+ align-items:start;
+ min-width:0;
+}
+.side{
+ grid-column:1!important;
+ grid-row:1!important;
+ width:360px!important;
+ min-width:360px!important;
+ max-width:360px!important;
+ min-height:0;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+}
+.stage{
+ grid-column:2!important;
+ grid-row:1!important;
+ min-width:0!important;
+ width:100%;
+}
+.side>.card,
+.side>.group{
+ width:100%;
+ min-width:0;
+ max-width:100%;
+}
+.side .group>*:not(summary){min-width:0;max-width:calc(100% - 22px)}
+.side .group .actions,
+.side .group .toolbar{min-width:0;width:calc(100% - 22px)}
+.side button,
+.side select,
+.side input:not([type=range]){
+ min-width:0;
+ max-width:100%;
+}
+.side .group summary{width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:900px){
+ main{grid-template-columns:320px minmax(0,1fr)!important}
+ .side{width:320px!important;min-width:320px!important;max-width:320px!important}
+}
+@media(max-width:650px){
+ main{display:flex!important;flex-direction:column!important}
+ .side{
+  order:1;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  max-height:48vh;
+ }
+ .stage{order:2;width:100%;position:static}
+}
+
 </style>
 </head>
 <body>
