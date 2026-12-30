@@ -187,6 +187,26 @@ main{
  </section>
 
  <section class="card group">
+  <h2 class="group-title">🗃️ BAZA JSON-ÓW · REPOZYTORIUM</h2>
+  <p class="help">Finalne trasy pobierane bezpośrednio z repozytorium gry. Wersja finalna jest tylko do odczytu — edycję zapisuj jako projekt roboczy.</p>
+  <label for="repoJsonLibrary">Finalne JSON-y z repo</label>
+  <select id="repoJsonLibrary"><option value="">Pobierz listę tras…</option></select>
+  <div class="actions">
+   <button id="refreshRepoJson">↻ Odśwież bazę</button>
+   <button id="loadRepoJson">Wczytaj finalny JSON</button>
+  </div>
+  <p class="help" id="repoJsonStatus">Lista finalnych tras zostanie pobrana z GitHuba.</p>
+  <label for="draftJsonLibrary">Projekty robocze · ta przeglądarka</label>
+  <select id="draftJsonLibrary"><option value="">Brak zapisanych projektów</option></select>
+  <div class="actions">
+   <button id="saveDraftJson">Zapisz projekt roboczy</button>
+   <button id="loadDraftJson">Wczytaj projekt</button>
+   <button id="deleteDraftJson" class="danger">Usuń projekt</button>
+  </div>
+  <p class="help" id="draftJsonStatus">Projekty robocze nie nadpisują plików finalnych w repozytorium.</p>
+ </section>
+
+ <section class="card group">
   <h2 class="group-title">🧰 PRZYBORNIK · TRYB PRACY</h2>
   <div class="tool-subgroup">
    <h3 class="tool-subgroup-title">TRYB EDYCJI</h3>
@@ -344,6 +364,89 @@ async function mapStore(action,value){
   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Operacja biblioteki map nie powiodła się.'));
  });
 }
+const REPO_OWNER='jjakjamnik',REPO_NAME='kapslowy-wyscig',REPO_BRANCH='main';
+const REPO_API='https://api.github.com/repos/'+REPO_OWNER+'/'+REPO_NAME+'/contents/campaign/tracks';
+const REPO_RAW='https://raw.githubusercontent.com/'+REPO_OWNER+'/'+REPO_NAME+'/'+REPO_BRANCH+'/';
+const DRAFT_KEY='kapsel-racing-json-drafts-v1';
+let repoJsonFiles=[];
+function applyJsonToEditor(loaded,label){
+ if(!loaded||!Array.isArray(loaded.route)||loaded.route.length<2||!Array.isArray(loaded.obstacles))throw new Error('Nieprawidłowy JSON trasy.');
+ const d=clone(loaded);
+ d.surfaceZones=Array.isArray(d.surfaceZones)?d.surfaceZones:[];
+ d.routeEdges=d.routeEdges&&typeof d.routeEdges==='object'?d.routeEdges:{left:[],right:[]};
+ d.routeEdges.left=Array.isArray(d.routeEdges.left)?d.routeEdges.left:[];
+ d.routeEdges.right=Array.isArray(d.routeEdges.right)?d.routeEdges.right:[];
+ d.routeBranches=Array.isArray(d.routeBranches)?d.routeBranches:[];
+ d.routeSegments=Array.isArray(d.routeSegments)?d.routeSegments:[];
+ d.tunnels=Array.isArray(d.tunnels)?d.tunnels:[];
+ snap();data=d;routeDrawing=false;routeDrawingNextSegment=false;segmentDrawing=null;
+ selected=-1;selectedBranch=-1;selectedSegment=-1;selectedTunnel=-1;selectedObject=null;selectedPoints.clear();shortcut=null;tunnelDrawing=null;drag=null;
+ normalizeBranches();
+ document.getElementById('trackWidth').value=data.trackWidth||24;
+ document.getElementById('widthValue').textContent=data.trackWidth||24;
+ document.getElementById('branchWidth').value=data.routeBranches[0]?.width||18;
+ document.getElementById('branchWidthValue').textContent=document.getElementById('branchWidth').value;
+ document.getElementById('tunnelWidth').value=data.tunnels[0]?.width||16;
+ document.getElementById('tunnelWidthValue').textContent=document.getElementById('tunnelWidth').value;
+ draw();say('Wczytano '+label+' · '+data.route.length+' punktów głównej trasy, '+data.routeBranches.length+' odnóg.');
+}
+async function refreshRepoJsonLibrary(){
+ const select=document.getElementById('repoJsonLibrary'),status=document.getElementById('repoJsonStatus');
+ status.textContent='Pobieram listę finalnych JSON-ów z repozytorium…';
+ try{
+  const dirs=await fetch(REPO_API,{cache:'no-store'});if(!dirs.ok)throw new Error('GitHub API: HTTP '+dirs.status);
+  const folders=(await dirs.json()).filter(x=>x.type==='dir'&&/^\\d{2}$/.test(x.name)).sort((a,b)=>a.name.localeCompare(b.name));
+  const found=[];
+  for(const folder of folders){
+   const response=await fetch(folder.url,{cache:'no-store'});if(!response.ok)continue;
+   const files=await response.json();
+   for(const f of files.filter(x=>x.type==='file'&&/^STAGE\\d{2}_final\\.json$/i.test(x.name))){
+    found.push({name:f.name,path:f.path,stage:folder.name,download_url:f.download_url});
+   }
+  }
+  repoJsonFiles=found.sort((a,b)=>a.stage.localeCompare(b.stage));
+  select.innerHTML='';
+  if(!repoJsonFiles.length){select.add(new Option('Brak finalnych JSON-ów',''));status.textContent='Nie znaleziono plików STAGExx_final.json.';return}
+  for(const item of repoJsonFiles)select.add(new Option('PLANSZA '+Number(item.stage)+' · '+item.name,item.path));
+  const wanted=stageParam?repoJsonFiles.find(x=>x.stage===stageParam):null;
+  if(wanted)select.value=wanted.path;
+  status.textContent='Z repo pobrano '+repoJsonFiles.length+' finalnych tras. Lista obejmuje wyłącznie pliki *_final.json.';
+ }catch(error){status.textContent='Nie udało się pobrać bazy: '+error.message+' · sprawdź połączenie i spróbuj ponownie.'}
+}
+document.getElementById('refreshRepoJson').onclick=refreshRepoJsonLibrary;
+document.getElementById('loadRepoJson').onclick=async()=>{
+ const path=document.getElementById('repoJsonLibrary').value;
+ const item=repoJsonFiles.find(x=>x.path===path);if(!item)return say('Najpierw wybierz finalny JSON z repozytorium.');
+ const status=document.getElementById('repoJsonStatus');status.textContent='Pobieram '+item.name+'…';
+ try{const response=await fetch(REPO_RAW+item.path,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);applyJsonToEditor(await response.json(),'finalny JSON planszy '+Number(item.stage));status.textContent='Aktywny finalny JSON: '+item.path+' · edycja nie zmienia pliku w repo.'}
+ catch(error){status.textContent='Błąd pobierania JSON: '+error.message}
+};
+function readDrafts(){try{const value=JSON.parse(localStorage.getItem(DRAFT_KEY)||'[]');return Array.isArray(value)?value:[]}catch{return[]}}
+function refreshDraftLibrary(selectId=''){
+ const select=document.getElementById('draftJsonLibrary'),drafts=readDrafts();select.innerHTML='';
+ if(!drafts.length){select.add(new Option('Brak zapisanych projektów',''));document.getElementById('draftJsonStatus').textContent='Nie masz jeszcze projektów roboczych zapisanych w tej przeglądarce.';return}
+ drafts.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+ for(const item of drafts)select.add(new Option(item.name+' · '+new Date(item.updatedAt).toLocaleString('pl-PL'),item.id));
+ if(selectId)select.value=selectId;
+ document.getElementById('draftJsonStatus').textContent=drafts.length+' projektów roboczych zapisanych lokalnie w tej przeglądarce.';
+}
+document.getElementById('saveDraftJson').onclick=()=>{
+ if(!Array.isArray(data.route)||data.route.length<2)return say('Nie można zapisać pustej trasy jako projektu.');
+ const name=prompt('Nazwa projektu roboczego:','Plansza '+(stageParam||'nowa'));if(name===null)return;
+ const clean=name.trim();if(!clean)return say('Nazwa projektu nie może być pusta.');
+ try{const drafts=readDrafts(),id='draft-'+Date.now();drafts.push({id,name:clean,updatedAt:new Date().toISOString(),data:clone(data)});localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts));refreshDraftLibrary(id);say('Zapisano projekt roboczy „'+clean+'”. Finalny JSON w repo nie został zmieniony.')}
+ catch(error){say('Nie udało się zapisać projektu: '+error.message)}
+};
+document.getElementById('loadDraftJson').onclick=()=>{
+ const id=document.getElementById('draftJsonLibrary').value,item=readDrafts().find(x=>x.id===id);if(!item)return say('Wybierz projekt roboczy.');
+ try{applyJsonToEditor(item.data,'projekt roboczy „'+item.name+'”')}catch(error){say('Nie udało się wczytać projektu: '+error.message)}
+};
+document.getElementById('deleteDraftJson').onclick=()=>{
+ const id=document.getElementById('draftJsonLibrary').value;if(!id)return say('Wybierz projekt do usunięcia.');
+ const drafts=readDrafts(),item=drafts.find(x=>x.id===id);if(!item)return;
+ if(!confirm('Usunąć projekt roboczy „'+item.name+'”?'))return;
+ localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts.filter(x=>x.id!==id)));refreshDraftLibrary();say('Usunięto projekt roboczy.');
+};
 async function refreshMapLibrary(selectId=activeMapId){
  const select=document.getElementById('mapLibrary');if(!select)return;
  select.innerHTML='<option value="builtin">Plansza podstawowa</option>';
