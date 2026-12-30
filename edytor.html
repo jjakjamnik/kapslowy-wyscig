@@ -111,6 +111,48 @@ main{
  .stage{order:2;width:100%;position:static}
 }
 
+
+/* Stałe sekcje narzędzi — bez zwijania i rozwijania. */
+.side .group{padding:0!important;overflow:visible!important}
+.side .group-title{
+ margin:0!important;
+ padding:11px 12px 9px!important;
+ color:#e3edcf!important;
+ font-size:12px!important;
+ font-weight:850!important;
+ letter-spacing:.07em!important;
+ border-bottom:1px solid #454d53!important;
+}
+.side .group>*:not(.group-title){margin-left:11px;margin-right:11px}
+.side .group>p:last-child{margin-bottom:12px}
+.side .tool-subgroup{margin:0 11px 10px!important}
+.side .tool-subgroup-title{
+ margin:10px 0 6px;
+ color:#aebfae;
+ font-size:10px;
+ font-weight:800;
+ letter-spacing:.1em;
+}
+.side .tool-subgroup .toolbar{
+ width:100%;
+ padding:0;
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:6px;
+}
+.side .tool-subgroup .toolbar button{
+ min-width:0;
+ min-height:38px;
+ padding:7px 8px;
+ font-size:11px;
+ line-height:1.25;
+ overflow-wrap:anywhere;
+}
+.side .group label{margin:9px 11px}
+.side .group select,.side .group input[type=number]{max-width:calc(100% - 22px)}
+.side .group .actions{width:calc(100% - 22px);margin:0 11px 10px}
+.side .group-title:after{content:none!important}
+
 </style>
 </head>
 <body>
@@ -131,8 +173,8 @@ main{
   <p id="notice" class="notice">Gotowy do edycji.</p>
  </section>
 
- <details class="card group" open>
-  <summary>🗺️ BIBLIOTEKA MAP</summary>
+ <section class="card group">
+  <h2 class="group-title">🗺️ BIBLIOTEKA MAP</h2>
   <p class="help">Dodaj planszę raz, a zostanie zapamiętana w tej przeglądarce. Przy kolejnej pracy wybierzesz ją z listy.</p>
   <label for="mapLibrary">Zapisane plansze</label>
   <select id="mapLibrary"><option value="builtin">Plansza podstawowa</option></select>
@@ -142,30 +184,45 @@ main{
   </div>
   <input id="imageInput" type="file" accept="image/*" hidden>
   <p class="help" id="mapLibraryStatus">Mapy z biblioteki są przechowywane lokalnie w tej przeglądarce.</p>
- </details>
+ </section>
 
- <details class="card group" open>
-  <summary>🧰 PRZYBORNIK · TRYB PRACY</summary>
-  <div class="toolbar">
-   <button id="routeMode" class="active">✥ Trasa</button>
-   <button id="obstacleMode">⬟ Przeszkody</button>
-   <button id="edgeLeftMode">✎ Pędzel · lewa krawędź</button>
-   <button id="edgeRightMode">✎ Pędzel · prawa krawędź</button>
-   <button id="clearEdges" class="danger">Wyczyść krawędzie</button>
-   <button id="addPoint">＋ Dodaj punkt</button>
-   <button id="newSegment">＋ Nowy odcinek</button>
-   <button id="finishSegment">Zakończ odcinek</button>
-   <button id="mergeSegments">⇄ Scal odcinki w jedną trasę</button>
-   <button id="shortcut">↗ Skrót / mostek</button>
-   <button id="finishShortcut">Zapisz skrót</button>
-   <button id="toggleRoute">Ukryj trasę</button>
-   <button id="deletePoint" class="danger">Usuń zaznaczone</button>
-   <button id="zoomOut" title="Pomniejsz">− Pomniejsz</button><button id="zoomIn" title="Powiększ">＋ Powiększ</button><button id="fit">Dopasuj do okna</button>
+ <section class="card group">
+  <h2 class="group-title">🧰 PRZYBORNIK · TRYB PRACY</h2>
+  <div class="tool-subgroup">
+   <h3 class="tool-subgroup-title">TRYB EDYCJI</h3>
+   <div class="toolbar">
+    <button id="routeMode" class="active">✥ Trasa</button>
+    <button id="obstacleMode">⬟ Przeszkody</button>
+    <button id="edgeLeftMode">✎ Pędzel · lewa krawędź</button>
+    <button id="edgeRightMode">✎ Pędzel · prawa krawędź</button>
+    <button id="clearEdges" class="danger">Wyczyść krawędzie</button>
+   </div>
   </div>
- </details>
+  <div class="tool-subgroup">
+   <h3 class="tool-subgroup-title">BUDOWANIE TRASY</h3>
+   <div class="toolbar">
+    <button id="addPoint">＋ Dodaj punkt</button>
+    <button id="newSegment">＋ Nowy odcinek</button>
+    <button id="finishSegment">Zakończ odcinek</button>
+    <button id="mergeSegments">⇄ Scal odcinki w jedną trasę</button>
+    <button id="shortcut">↗ Skrót / mostek</button>
+    <button id="finishShortcut">Zapisz skrót</button>
+    <button id="toggleRoute">Ukryj trasę</button>
+    <button id="deletePoint" class="danger">Usuń zaznaczone</button>
+   </div>
+  </div>
+  <div class="tool-subgroup">
+   <h3 class="tool-subgroup-title">WIDOK PLANSZY</h3>
+   <div class="toolbar">
+    <button id="zoomOut" title="Pomniejsz">− Pomniejsz</button>
+    <button id="zoomIn" title="Powiększ">＋ Powiększ</button>
+    <button id="fit">Dopasuj do okna</button>
+   </div>
+  </div>
+ </section>
 
- <details class="card group">
-  <summary>📏 GEOMETRIA TRASY I KRAWĘDZIE</summary>
+ <section class="card group">
+  <h2 class="group-title">📏 GEOMETRIA TRASY I KRAWĘDZIE</h2>
   <p class="help">Pędzlem narysuj osobno lewą i prawą granicę przejazdu. Obszar pomiędzy nimi będzie dozwoloną trasą.</p>
   <label><span>Odstęp próbek pędzla</span><input id="edgeBrushSize" type="range" min="1" max="18" value="4"></label>
   <p class="help">Niebieska linia = lewa krawędź, różowa = prawa. Krawędzie zapisują się w JSON-ie. Cofanie: Ctrl+Z.</p>
@@ -175,10 +232,10 @@ main{
   <div style="display:none"><label><span>Tunel · stary format</span><b><output id="tunnelWidthValue">16</output> px</b></label><input id="tunnelWidth" type="range" min="6" max="48" value="16"></div>
   <div class="actions"><button id="insertAfter">Wstaw za punktem</button></div>
   <p class="help">Przeciągaj punkty, aby zmieniać przebieg. Shift+klik zaznacza kilka punktów, Shift+przeciągnięcie pustego miejsca zaznacza obszar. Skrót tworzysz po zaznaczeniu dwóch punktów końcowych.</p>
- </details>
+ </section>
 
- <details class="card group">
-  <summary>🪨 OBIEKTY I NAWIERZCHNIE</summary>
+ <section class="card group">
+  <h2 class="group-title">🪨 OBIEKTY I NAWIERZCHNIE</h2>
   <label><span>Nowy kształt</span></label>
   <select id="shapeType"><option value="circle">Koło</option><option value="rect">Prostokąt</option><option value="triangle">Trójkąt</option><option value="irregular">Nieregularny kamień</option><option value="hole">Dziura · powrót na start</option><option value="water">Woda · wpadnięcie = restart</option><option value="tunnel">Tunel · zielony prostokąt</option></select>
   <div class="mode-row"><button id="newObstacle">＋ Przeszkoda</button><button id="newSurface">＋ Nawierzchnia</button></div>
@@ -191,10 +248,10 @@ main{
   <label><span>Wysokość obiektu</span><input id="objectHeight" type="range" min="10" max="180" value="40"></label>
   <p class="help">Zaznacz element na planszy, a następnie ustaw obrót, szerokość i wysokość suwakami w górnym pasku. Nieregularne kształty mają edytowalne wierzchołki — przeciągaj białe uchwyty na obrysie.</p>
   <p class="help">Mnożniki: olej 1,25×, piasek 0,65×, ziemia 0,58×, wino 0,83×. Tunel dodajesz jako zielony prostokąt.</p>
- </details>
+ </section>
 
- <details class="card group">
-  <summary>📂 PLIKI TRASY · JSON</summary>
+ <section class="card group">
+  <h2 class="group-title">📂 PLIKI TRASY · JSON</h2>
   <div class="actions">
    <button id="save">Pobierz JSON</button>
    <button id="load">Wczytaj JSON</button>
@@ -203,7 +260,7 @@ main{
   </div>
   <input id="fileInput" type="file" accept=".json,application/json">
   <p class="help">JSON przechowuje punkty, odnogi, ręczne krawędzie, przeszkody i nawierzchnie. Obraz planszy wybierasz osobno z biblioteki map.</p>
- </details>
+ </section>
 </aside>
 </main>
 <script>
