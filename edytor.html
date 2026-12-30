@@ -65,6 +65,15 @@ main{grid-template-columns:340px minmax(0,1fr)}
 </section>
 <aside class="side">
  <section class="card undo-card"><button id="undo" style="width:100%;font-size:14px;padding:11px 12px">↶ Cofnij ostatnią zmianę</button></section>
+ <section class="card status-card">
+  <div class="stats">
+   <div class="stat"><b id="routeCount">0</b><small>PUNKTY TRASY</small></div>
+   <div class="stat"><b id="obstacleCount">0</b><small>PRZESZKODY / STREFY</small></div>
+   <div class="stat"><b id="tunnelCount">0</b><small>TUNELE</small></div>
+   <div class="stat"><b id="selection">Brak</b><small>ZAZNACZENIE</small></div>
+  </div>
+  <p id="notice" class="notice">Gotowy do edycji.</p>
+ </section>
 
  <details class="card group" open>
   <summary>🗺️ BIBLIOTEKA MAP</summary>
