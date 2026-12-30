@@ -8,15 +8,15 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f3f5ef;font:14px/1.45 system-ui,Segoe UI,sans-serif}
 header{padding:14px 18px;background:#101914;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font-size:18px;margin:0;letter-spacing:.08em}header p{margin:2px 0 0;color:var(--muted);font-size:11px;letter-spacing:.12em}
-main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;padding:12px;max-width:1600px;margin:auto}
-.stage{background:#101914;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
-.toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:9px;border-bottom:1px solid var(--line)}
+main{display:grid;grid-template-columns:310px minmax(0,1fr);gap:12px;padding:10px;max-width:none;margin:0;align-items:start}
+.stage{grid-column:2;grid-row:1;background:#171b1e;border:1px solid #41484d;border-radius:5px;overflow:hidden;min-width:0;position:sticky;top:10px}
+.toolbar{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:0;border:0}.toolbar button{width:100%;text-align:left;border-radius:3px;padding:8px 10px;background:#343a40;border-color:#596168;font-size:12px}.toolbar button:hover{background:#485159}.toolbar button.active{background:#657e43;border-color:var(--lime)}.toolbar button.danger{background:#633b38;border-color:#89534e}
 button,.filebtn{background:#31483a;border:1px solid #506b57;color:#f5f7f1;border-radius:7px;padding:8px 11px;font-weight:650;cursor:pointer}
 button:hover,.filebtn:hover{background:#405b47}button.active{background:#657e43;border-color:var(--lime);color:white}
 button.danger{background:#663a35;border-color:#87514a}
-.canvas-wrap{width:100%;height:min(72vh,760px);min-height:360px;overflow:auto;background:#0b100d}
+.canvas-wrap{width:100%;height:calc(100vh - 88px);min-height:500px;overflow:auto;background:#0b100d}
 canvas{display:block;max-width:none;max-height:none;touch-action:none;cursor:crosshair;margin:0 auto}
-.side{display:flex;flex-direction:column;gap:10px}
+.side{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 20px);overflow-y:auto;padding-right:3px}.side .card{border-radius:4px;background:#292e33;border-color:#454d53;padding:11px}.tool-dock{background:#20252a!important;border-color:#515a61!important}.side h2{color:#d7e5b3;font-size:11px;letter-spacing:.1em;border-bottom:1px solid #454d53;padding-bottom:7px}.side p{font-size:11px}.side .help{font-size:11px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px}
 h2{font-size:13px;margin:0 0 9px;color:var(--lime);letter-spacing:.08em}
 p{margin:6px 0;color:var(--muted)}.mode-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
@@ -25,22 +25,22 @@ input[type=range]{width:100%;accent-color:var(--lime)}input[type=number]{width:7
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:#19261f;border-radius:7px;padding:9px}.stat b{display:block;font-size:20px}.stat small{color:var(--muted)}
 .help{font-size:12px;color:var(--muted)}.help strong{color:#fff}.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 #fileInput{display:none}.notice{font-size:12px;color:var(--lime);min-height:18px}select{width:100%;background:#142019;color:white;border:1px solid var(--line);border-radius:6px;padding:8px}
-@media(max-width:850px){main{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.canvas-wrap{height:58vh;min-height:300px}}
-@media(max-width:560px){.side{display:flex}.canvas-wrap{height:52vh;min-height:260px}}
+@media(max-width:850px){main{grid-template-columns:260px minmax(0,1fr)}.side{max-height:calc(100vh - 20px)}.canvas-wrap{height:calc(100vh - 88px);min-height:360px}}
+@media(max-width:560px){main{display:flex;flex-direction:column}.side{order:1;display:flex;max-height:42vh;width:100%;overflow-y:auto}.stage{order:2;position:static;width:100%}.canvas-wrap{height:55vh;min-height:260px}}
 </style>
 </head>
 <body>
 <header><div><h1>KAPSEL RACING · EDYTOR TRASY</h1><p>WARSZTAT GEOMETRII PLANSZY — NIE ZMIENIA GRAFIKI GRY</p></div><a href="./" style="color:var(--lime)">← Wróć do gry</a></header>
 <main>
 <section class="stage">
- <div class="toolbar">
-  <button id="routeMode" class="active">✥ Trasa</button><button id="obstacleMode">⬟ Przeszkody</button>
-  <button id="addPoint">＋ Dodaj punkt</button><button id="newSegment">＋ Nowy odcinek</button><button id="finishSegment">Zakończ odcinek</button><button id="shortcut">↗ Skrót / mostek</button><button id="finishShortcut">Zapisz skrót</button><button id="tunnelMode">〰 Rysuj tunel</button><button id="finishTunnel">Zapisz tunel</button><button id="toggleRoute">Ukryj trasę</button><button id="deletePoint" class="danger">Usuń zaznaczone</button>
-  <button id="zoomOut" title="Pomniejsz">−</button><button id="zoomIn" title="Powiększ">＋</button><button id="fit">Dopasuj / 100%</button><button id="loadImage">Wczytaj obraz planszy</button><input id="imageInput" type="file" accept="image/*" hidden>
- </div>
  <div class="canvas-wrap"><canvas id="board" width="1344" height="768" aria-label="Plansza i edytowalne punkty trasy"></canvas></div>
 </section>
 <aside class="side">
+ <section class="card tool-dock"><h2>PRZYBORNIK · NARZĘDZIA</h2><div class="toolbar">
+  <button id="routeMode" class="active">✥ Trasa</button><button id="obstacleMode">⬟ Przeszkody</button>
+  <button id="addPoint">＋ Dodaj punkt</button><button id="newSegment">＋ Nowy odcinek</button><button id="finishSegment">Zakończ odcinek</button><button id="shortcut">↗ Skrót / mostek</button><button id="finishShortcut">Zapisz skrót</button><button id="tunnelMode">〰 Rysuj tunel</button><button id="finishTunnel">Zapisz tunel</button><button id="toggleRoute">Ukryj trasę</button><button id="deletePoint" class="danger">Usuń zaznaczone</button>
+  <button id="zoomOut" title="Pomniejsz">−</button><button id="zoomIn" title="Powiększ">＋</button><button id="fit">Dopasuj / 100%</button><button id="loadImage">Wczytaj obraz planszy</button><input id="imageInput" type="file" accept="image/*" hidden>
+ </div></section>
  <section class="card"><h2>AKTUALNY ELEMENT</h2><div class="stats"><div class="stat"><b id="routeCount">0</b><small>Punkty trasy</small></div><div class="stat"><b id="obstacleCount">0</b><small>Przeszkody</small></div><div class="stat"><b id="tunnelCount">0</b><small>Tunele</small></div></div><p id="selection">Nie wybrano punktu.</p><div class="notice" id="notice">Gotowy do edycji.</div></section>
  <section class="card"><h2>SZEROKOŚĆ PRZEJAZDU</h2><label><span>Główna trasa · połowa szerokości</span><b><output id="widthValue">24</output> px</b></label><input id="trackWidth" type="range" min="10" max="65" value="24"><label><span>Skrót · połowa szerokości</span><b><output id="branchWidthValue">18</output> px</b></label><input id="branchWidth" type="range" min="6" max="49" value="18"><label><span>Tunel · połowa szerokości</span><b><output id="tunnelWidthValue">16</output> px</b></label><input id="tunnelWidth" type="range" min="6" max="48" value="16"><p>Żółte pole pokazuje szerokość głównej trasy. Skrót ma własną szerokość — wykorzystaj go także do wąskiego mostku. Kliknij zieloną odnogę, aby ją wybrać i zmienić szerokość. Tunel rysujesz osobno: dwie zielone linie wyznaczają jego ściany, a kapsel może przejechać tylko między nimi. W tunelu kapsel znika z widoku.</p></section>
  <section class="card"><h2>EDYCJA</h2><div class="mode-row"><button id="insertAfter">Wstaw za punktem</button></div><label><span>Nowy kształt</span></label><select id="shapeType"><option value="circle">Koło</option><option value="rect">Prostokąt</option><option value="triangle">Trójkąt</option><option value="irregular">Nieregularny kamień</option><option value="hole">Dziura · powrót na start</option><option value="water">Woda · wpadnięcie = restart</option></select><div class="mode-row"><button id="newObstacle">＋ Przeszkoda</button><button id="newSurface">＋ Nawierzchnia</button></div><label><span>Rodzaj nawierzchni</span></label><select id="surfaceType"><option value="oil">Plama oleju · przyspiesza</option><option value="sand">Piasek · spowalnia</option><option value="earth">Ziemia · mocniej spowalnia</option><option value="wine">WINO · 0,83×</option></select><label><span>Mnożnik prędkości</span><input id="surfaceMultiplier" type="number" min="0.20" max="2.00" step="0.01" value="1.25"></label><p class="help">1,00× = standardowe toczenie. Powyżej 1,00× kapsel traci prędkość wolniej; poniżej 1,00× szybciej hamuje.</p><label><span>Promień / rozmiar</span><input id="obstacleRadius" type="number" min="5" max="100" value="24"></label><label><span>Obrót</span><input id="objectRotation" type="range" min="0" max="359" value="0"></label><label><span>Szerokość</span><input id="objectWidth" type="range" min="10" max="220" value="60"></label><label><span>Wysokość</span><input id="objectHeight" type="range" min="10" max="180" value="40"></label><p class="help">Zaznacz element na planszy, a następnie ustaw obrót i rozmiar suwakami. Prostokąt i trójkąt można obracać. Nieregularne kształty (kamienie, kałuże, plamy) mają edytowalne wierzchołki: kliknij i przeciągnij biały uchwyt na obrysie. Możesz w ten sposób dopasować każdy fragment krawędzi. Przeszkody i strefy można też przesuwać. Mnożnik nawierzchni: olej 1,25×, piasek 0,65×, ziemia 0,58×, wino 0,83×. Wartości są zapisywane w JSON i używane przez fizykę gry.</p><p class="help">Trasa: przeciągaj punkty. Aby rysować trasę odcinkami, kliknij „Dodaj punkt”, rysuj pierwszy odcinek i w dowolnym miejscu kliknij „Zakończ odcinek”. Następne „Dodaj punkt” rozpocznie zupełnie nowy odcinek, bez łączenia go z poprzednim. Każdy odcinek zakończ osobno. Shift+klik zaznacza kilka punktów, a Shift+przeciągnięcie pustego miejsca zaznacza obszar. „Rysuj skrót”: zaznacz dwa punkty końcowe (Shift+klik), uruchom narzędzie i klikaj po kolei przebieg skrótu; zakończ przyciskiem. Podgląd trasy można ukryć podczas rozmieszczania przeszkód.</p></section>
