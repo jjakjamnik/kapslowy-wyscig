@@ -14,6 +14,10 @@ async function loadStage(trackId=1){
   const data=await response.json();
   if(!Array.isArray(data.route)||data.route.length<2||!Array.isArray(data.obstacles))throw new Error('Nieprawidłowy plik trasy');
   route=data.route.map(p=>({x:Number(p.x),y:Number(p.y)}));
+  // Stage 5 ma metę na punkcie 52. Dalsze punkty zostają w JSON-ie,
+  // ale nie należą do aktywnego toru i nie wpływają na indeksy danych edytora.
+  const configuredFinishIndex=Number.isInteger(Number(data.finishIndex))?Number(data.finishIndex):route.length-1;
+  if(trackId===5)route=route.slice(0,Math.max(1,Math.min(route.length,configuredFinishIndex+1)));
   routeTotalLength=0;for(let i=1;i<route.length;i++)routeTotalLength+=Math.hypot(route[i].x-route[i-1].x,route[i].y-route[i-1].y);
   routeHalfWidth=Math.max(1,Number(data.trackWidth)||49);
   routeBranches=(Array.isArray(data.routeBranches)?data.routeBranches:[]).map(b=>({startIndex:Number(b.startIndex),endIndex:Number(b.endIndex),width:Number(b.width)||22,points:(b.points||[]).map(p=>({x:Number(p.x),y:Number(p.y)}))}));
