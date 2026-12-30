@@ -104,7 +104,10 @@ main{grid-template-columns:340px minmax(0,1fr)}
   <p class="help">Pędzlem narysuj osobno lewą i prawą granicę przejazdu. Obszar pomiędzy nimi będzie dozwoloną trasą.</p>
   <label><span>Odstęp próbek pędzla</span><input id="edgeBrushSize" type="range" min="1" max="18" value="4"></label>
   <p class="help">Niebieska linia = lewa krawędź, różowa = prawa. Krawędzie zapisują się w JSON-ie. Cofanie: Ctrl+Z.</p>
-  <p class="help">Suwaki szerokości głównej trasy, wybranego odcinka i skrótu są dostępne w górnym pasku.</p>
+  <label><span>Główna trasa · połowa szerokości</span><b><output id="widthValue">24</output> px</b></label><input id="trackWidth" type="range" min="10" max="65" value="24">
+  <label><span>Wybrany odcinek · połowa szerokości</span><b><output id="segmentWidthValue">—</output> px</b></label><input id="segmentWidth" type="range" min="10" max="65" value="24">
+  <label><span>Skrót · połowa szerokości</span><b><output id="branchWidthValue">18</output> px</b></label><input id="branchWidth" type="range" min="6" max="49" value="18">
+  <div style="display:none"><label><span>Tunel · stary format</span><b><output id="tunnelWidthValue">16</output> px</b></label><input id="tunnelWidth" type="range" min="6" max="48" value="16"></div>
   <div class="actions"><button id="insertAfter">Wstaw za punktem</button></div>
   <p class="help">Przeciągaj punkty, aby zmieniać przebieg. Shift+klik zaznacza kilka punktów, Shift+przeciągnięcie pustego miejsca zaznacza obszar. Skrót tworzysz po zaznaczeniu dwóch punktów końcowych.</p>
  </details>
@@ -118,6 +121,9 @@ main{grid-template-columns:340px minmax(0,1fr)}
   <select id="surfaceType"><option value="oil">Plama oleju · przyspiesza</option><option value="sand">Piasek · spowalnia</option><option value="earth">Ziemia · mocniej spowalnia</option><option value="wine">WINO · 0,83×</option></select>
   <label><span>Mnożnik prędkości</span><input id="surfaceMultiplier" type="number" min="0.20" max="2.00" step="0.01" value="1.25"></label>
   <label><span>Promień / rozmiar</span><input id="obstacleRadius" type="number" min="5" max="100" value="24"></label>
+  <label><span>Obrót</span><input id="objectRotation" type="range" min="0" max="359" value="0"></label>
+  <label><span>Szerokość obiektu</span><input id="objectWidth" type="range" min="10" max="220" value="60"></label>
+  <label><span>Wysokość obiektu</span><input id="objectHeight" type="range" min="10" max="180" value="40"></label>
   <p class="help">Zaznacz element na planszy, a następnie ustaw obrót, szerokość i wysokość suwakami w górnym pasku. Nieregularne kształty mają edytowalne wierzchołki — przeciągaj białe uchwyty na obrysie.</p>
   <p class="help">Mnożniki: olej 1,25×, piasek 0,65×, ziemia 0,58×, wino 0,83×. Tunel dodajesz jako zielony prostokąt.</p>
  </details>
