@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Edytor 2 — KAPSEL RACING</title>
 <style>
-:root{color-scheme:dark;--ui:#3b3b3b;--ui2:#303030;--ui3:#252525;--edge:#181818;--edge2:#555;--text:#e5e5e5;--muted:#aaa;--blue:#6c91b7;--blue2:#3e6389;--gold:#d9b66d}
+:root{color-scheme:dark;--text:#e5e5e5;--muted:#aaa;--gold:#d9b66d}
 *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}body{background:#242424;color:var(--text);font:12px/1.35 "Segoe UI",Tahoma,sans-serif}
 button,select,input{font:inherit;color:inherit}button,select{background:linear-gradient(#555,#393939);border:1px solid #202020;border-radius:3px;padding:5px 8px;box-shadow:inset 0 1px #777;cursor:pointer}button:hover{background:linear-gradient(#686868,#464646);border-color:#777}button.active{background:linear-gradient(#52799e,#345879);border-color:#8eb4d8;box-shadow:inset 0 1px #9bb9d2}button:disabled{opacity:.35;cursor:not-allowed}
 input[type=range]{accent-color:#8eb4d8;width:100%}input[type=file]{font-size:11px;width:100%}select{width:100%;background:#292929}a{color:#b9d6f1}
-.app{height:100%;display:grid;grid-template-rows:34px 28px 42px minmax(0,1fr) 23px;background:#282828}
+.app{height:100%;display:grid;grid-template-rows:38px 48px minmax(0,1fr) 23px;background:#282828}
 .app-title{display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:linear-gradient(#555,#393939);border-bottom:1px solid #151515;font-weight:600;letter-spacing:.04em}
-.app-title .brand{display:flex;gap:12px;align-items:center}.app-title strong{color:#f1d08b}.app-title a{font-weight:400;font-size:11px}
+.app-title .brand{display:flex;gap:12px;align-items:center}.app-title strong{color:#f1d08b}.app-title a{font-weight:400;font-size:11px}.app-title strong{color:#f1d08b}.app-title a{font-weight:400;font-size:11px}
 .menu-bar{display:flex;align-items:center;gap:2px;padding:0 7px;background:#333;border-bottom:1px solid #171717}
 .menu-bar button{border:0;box-shadow:none;background:transparent;padding:4px 10px}.menu-bar button:hover{background:#555}
-.options{display:flex;align-items:center;gap:9px;padding:4px 9px;background:linear-gradient(#454545,#343434);border-bottom:1px solid #171717;min-width:0}
-.opt-group{display:flex;align-items:center;gap:5px;padding-right:10px;border-right:1px solid #666;white-space:nowrap}.opt-group:last-child{border:0}.opt-label{color:#bbb;font-size:11px}.options input[type=range]{width:90px}.options input[type=number]{width:56px;background:#222;border:1px solid #111;padding:4px;color:#eee}.options select{width:auto;max-width:145px}
+.options{display:flex;align-items:center;gap:12px;padding:5px 10px;background:linear-gradient(#454545,#343434);border-bottom:1px solid #171717;min-width:0;overflow-x:auto}
+.opt-group{display:flex;align-items:center;gap:6px;padding-right:12px;border-right:1px solid #666;white-space:nowrap}.opt-group:last-child{border:0}.opt-label{color:#bbb;font-size:11px}.opt-group:last-child{border:0}.opt-label{color:#bbb;font-size:11px}.options input[type=range]{width:105px}.options select{width:auto;max-width:145px}
 .main{min-height:0;display:grid;grid-template-columns:52px minmax(0,1fr) 286px;gap:1px;background:#171717}
 .toolbar{background:linear-gradient(90deg,#414141,#343434);border-right:1px solid #111;padding:7px 5px;display:flex;flex-direction:column;align-items:center;gap:5px}
 .tool{width:39px;height:37px;padding:0;font-size:18px;display:grid;place-items:center;position:relative}.tool[title]:hover:after{content:attr(title);position:absolute;left:45px;top:5px;background:#171717;border:1px solid #777;padding:4px 7px;white-space:nowrap;z-index:50;font-size:11px}
@@ -40,17 +40,15 @@ input[type=range]{accent-color:#8eb4d8;width:100%}input[type=file]{font-size:11p
 .file-list{display:grid;gap:3px;max-height:105px;overflow:auto}.file-item{display:flex;align-items:center;gap:6px;padding:4px 5px;background:#2c2c2c;border:1px solid #202020;color:#ccc}.file-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.file-item small{color:#999}
 #showBoard,#showRoute,#showObstacles{display:none}
 @media(max-width:850px){.main{grid-template-columns:45px minmax(0,1fr) 235px}.dock{padding:4px}.options{gap:4px}.options input[type=range]{width:58px}}
-@media(max-width:620px){.main{grid-template-columns:42px minmax(0,1fr)}.dock{display:none}.app{grid-template-rows:34px 26px auto minmax(0,1fr) 23px}.options{flex-wrap:wrap}.options .opt-group{padding-right:5px}}
+@media(max-width:620px){.main{grid-template-columns:42px minmax(0,1fr)}.dock{display:none}.app{grid-template-rows:38px auto minmax(0,1fr) 23px}.options{flex-wrap:wrap}.options .opt-group{padding-right:5px}}
 </style>
 </head>
 <body>
 <div class="app">
-<header class="app-title"><div class="brand"><strong>Ps</strong><span>KAPSEL · EDYTOR PLANSZ</span><span class="hint">wydanie warsztatowe</span></div><a href="edytor.html">← Edytor 1</a></header>
-<nav class="menu-bar"><button id="menuFile">Plik</button><button id="menuEdit">Edycja</button><button id="menuImage">Obraz</button><button id="menuLayer">Warstwa</button><button id="menuView">Widok</button><button id="menuHelp">Pomoc</button></nav>
+<header class="app-title"><div class="brand"><strong>KW</strong><span>KAPSELOWY WYŚCIG · EDYTOR PLANSZ</span><span class="hint">narzędzie do tras i przeszkód</span></div><a href="edytor.html">← Poprzedni edytor</a></header>
 <div class="options">
- <div class="opt-group"><span class="opt-label" id="toolLabel">PĘDZEL</span><span class="opt-label">Rozmiar</span><input id="brush" type="range" min="4" max="220" value="48"><b id="brushVal">48 px</b></div>
- <div class="opt-group"><span class="opt-label">Przeszkoda</span><select id="obstacleShape"><option value="freehand">Odręcznie</option><option value="star">Gwiazdka</option><option value="circle">Koło</option><option value="triangle">Trójkąt</option><option value="square">Kwadrat</option><option value="diamond">Romb</option><option value="shell">Muszla</option></select><input id="obstacleBrush" type="range" min="6" max="100" value="22"><b id="obstacleBrushVal">22 px</b></div>
- <div class="opt-group"><span class="opt-label">Krycie</span><input id="opacity" type="range" min="5" max="90" value="42"><b id="opacityVal">42%</b></div>
+ <div class="opt-group"><b id="toolLabel">PĘDZEL TRASY</b><span class="opt-label">Rozmiar</span><input id="brush" type="range" min="4" max="220" value="48"><b id="brushVal">48 px</b></div>
+ <div class="opt-group"><span class="opt-label">Kształt przeszkody</span><select id="obstacleShape"><option value="freehand">Odręcznie</option><option value="star">Gwiazdka</option><option value="circle">Koło</option><option value="triangle">Trójkąt</option><option value="square">Kwadrat</option><option value="diamond">Romb</option><option value="shell">Muszla</option></select><span class="opt-label">Rozmiar</span><input id="obstacleBrush" type="range" min="6" max="100" value="22"><b id="obstacleBrushVal">22 px</b></div>
  <div class="opt-group zoom-controls"><button id="zoomOut" title="Pomniejsz">−</button><span id="zoomValue">100%</span><button id="zoomIn" title="Powiększ">+</button><button id="fit">Dopasuj</button></div>
  <div class="opt-group"><button id="undo">↶ Cofnij</button><button id="validate">Sprawdź trasę</button></div>
 </div>
@@ -60,13 +58,9 @@ input[type=range]{accent-color:#8eb4d8;width:100%}input[type=file]{font-size:11p
   <button class="tool" id="erase" title="Gumka (E)">▱</button>
   <button class="tool" id="obstacleTool" title="Pędzel przeszkód">✦</button>
   <div class="tool-sep"></div>
-  <button class="tool" id="selectRouteLayer" title="Warstwa trasy">▧</button>
-  <button class="tool" id="selectObstacleLayer" title="Warstwa przeszkód">◈</button>
-  <div class="tool-sep"></div>
   <button class="tool" id="clear" title="Wyczyść trasę">⌫</button>
   <button class="tool" id="clearObstacles" title="Wyczyść przeszkody">✕</button>
-  <div class="tool-sep"></div>
-  <button class="tool" id="showSafeTool" title="Podgląd marginesu">◎</button>
+  <div class="tool-sep"></div><button class="tool" id="showSafeTool" title="Podgląd marginesu kapsla">◎</button>
  </nav>
  <section class="center">
   <div class="doc-tabs"><button class="doc-tab active" id="boardTab">Brak otwartego dokumentu</button><button class="doc-tab" id="jsonTab">Opis JSON</button></div>
@@ -85,21 +79,21 @@ input[type=range]{accent-color:#8eb4d8;width:100%}input[type=file]{font-size:11p
   <section class="panel stack"><h2>Warstwy</h2>
    <div id="layersPanel"><div id="layersHead"><span>STOS WARSTW</span><button id="collapseLayers" title="Zwiń panel">−</button></div><div id="layersList"></div></div>
    <div class="hint">Przeciągaj warstwy, aby zmienić ich kolejność. Oczko ukrywa bez usuwania.</div>
-   <label for="obstacleOpacity">Krycie przeszkód <b id="obstacleOpacityVal">85%</b></label><input id="obstacleOpacity" type="range" min="10" max="100" value="85">
+   
   </section>
   <section class="panel stack"><h2>Właściwości / podgląd</h2>
    <label for="capRadius">Promień kapsla <b id="radiusVal">14 px</b></label><input id="capRadius" type="range" min="4" max="40" value="14">
    <div class="layer"><input type="checkbox" id="showSafe"><span>Pokaż margines kapsla</span></div>
    <div class="row"><button id="fitOld">Dopasuj planszę</button><button id="showRoute">Pokaż trasę</button></div>
-   <div class="hint">Reset dopiero po całkowitym opuszczeniu trasy.</div>
+   <div class="hint">Kapsel resetuje się dopiero po całkowitym opuszczeniu namalowanej powierzchni.</div>
   </section>
   <section class="panel stack"><h2>Eksport / kopia zapasowa</h2>
    <button id="saveMask">Pobierz maskę trasy PNG</button><button id="saveObstacles">Pobierz maskę przeszkód PNG</button><button id="saveJson">Pobierz opis JSON</button>
-   <div class="hint">Eksport jest prototypem formatu masek i nie jest jeszcze używany przez silnik gry.</div>
+   <div class="hint">Zapisz oba PNG i JSON razem w jednym folderze. Maski są na razie prototypem edytora.</div>
   </section>
  </aside>
 </main>
-<footer class="statusbar"><span>KAPSEL WORKSPACE · RGB / MASKA ALFA</span><span id="footerHint">LPM: maluj · Ctrl+Z: cofnij · Ctrl+kółko: zoom</span></footer>
+<footer class="statusbar"><span>KAPSELOWY WYŚCIG · EDYTOR PLANSZ</span><span id="footerHint">LPM: maluj · Ctrl+Z: cofnij · Ctrl+kółko: zoom</span></footer>
 </div>
 <script>
 (function(){
@@ -153,7 +147,7 @@ function renderLayers(){
   list.append(row);
  }
 }
-function selectLayer(id){if(id==='board')return;selectedLayer=id;mode=id==='route'?'paint':'obstacle';$('paint').classList.toggle('active',mode==='paint');$('erase').classList.toggle('active',mode==='erase');$('obstacleTool').classList.toggle('active',mode==='obstacle');$('selectRouteLayer').classList.toggle('active',id==='route');$('selectObstacleLayer').classList.toggle('active',id==='obstacles');$('toolLabel').textContent=id==='route'?'WARSTWA TRASY':'WARSTWA PRZESZKÓD';renderLayers();}
+function selectLayer(id){if(id==='board')return;selectedLayer=id;mode=id==='route'?'paint':'obstacle';$('paint').classList.toggle('active',mode==='paint');$('erase').classList.toggle('active',mode==='erase');$('obstacleTool').classList.toggle('active',mode==='obstacle'); $('toolLabel').textContent=id==='route'?'WARSTWA TRASY':'WARSTWA PRZESZKÓD';renderLayers();}
 function setImage(img,path,name){image=img;boardPath=path||'';boardName=name||'plansza';resizeCanvases(img.naturalWidth||img.width,img.naturalHeight||img.height);bctx.drawImage(img,0,0,board.width,board.height);drawOverlay();history=[];$('boardInfo').textContent=boardName+' · '+board.width+' × '+board.height+' px';$('boardTab').textContent=boardName;$('boardTab').classList.add('active');$('jsonTab').classList.remove('active');$('jsonPreview').style.display='none';$('boardWrap').style.display='block';addFile(path?path.split('/').pop():boardName,'PLANSZA');say('Wczytano planszę. Warstwa trasy jest pusta — wybierz narzędzie i zacznij malować.','good');fit();}
 function applyZoom(){if(!image)return;[board,overlay].forEach(c=>{c.style.width=(c.width*zoomScale)+'px';c.style.height=(c.height*zoomScale)+'px'});$('zoomValue').textContent=Math.round(zoomScale*100)+'%';}
 function fit(){if(!image)return;const wrap=$('boardWrap'),maxW=Math.max(240,wrap.clientWidth-24),maxH=Math.max(220,wrap.clientHeight-24);zoomScale=Math.max(.1,Math.min(maxW/board.width,maxH/board.height,1));applyZoom();}
@@ -217,23 +211,23 @@ $('obstacleTool').onclick=()=>{selectLayer('obstacles');mode='obstacle';$('obsta
 $('obstacleShape').onchange=e=>{obstacleShape=e.target.value;if(mode==='obstacle')$('toolLabel').textContent='PĘDZEL PRZESZKÓD · '+obstacleShape.toUpperCase();};
 $('obstacleBrush').oninput=e=>{obstacleBrush=+e.target.value;$('obstacleBrushVal').textContent=obstacleBrush+' px';};
 $('brush').oninput=e=>{brush=+e.target.value;$('brushVal').textContent=brush+' px';};
-$('opacity').oninput=e=>{opacity=+e.target.value/100;$('opacityVal').textContent=e.target.value+'%';drawOverlay();};
+
 $('capRadius').oninput=e=>{capRadius=+e.target.value;$('radiusVal').textContent=capRadius+' px';if(showSafe)drawOverlay();};
 $('showSafe').onchange=e=>{showSafe=e.target.checked;drawOverlay();$('showSafeTool').classList.toggle('active',showSafe);};
-$('obstacleOpacity').oninput=e=>{obstacleOpacity=+e.target.value/100;$('obstacleOpacityVal').textContent=e.target.value+'%';drawOverlay();};
+
 $('undo').onclick=undo;$('undo').disabled=true;
 $('clear').onclick=()=>{if(!image)return;if(!confirm('Wyczyścić całą namalowaną powierzchnię trasy?'))return;snapshot();mctx.clearRect(0,0,mask.width,mask.height);drawOverlay();say('Wyczyszczono warstwę trasy.');};
 $('clearObstacles').onclick=()=>{if(!image)return;if(!confirm('Wyczyścić wszystkie namalowane przeszkody?'))return;snapshot();omctx.clearRect(0,0,obstacleMask.width,obstacleMask.height);drawOverlay();say('Wyczyszczono warstwę przeszkód.');};
 $('fit').onclick=fit;$('fitOld').onclick=fit;$('validate').onclick=validate;
 $('zoomIn').onclick=()=>setZoom(zoomScale*1.2);$('zoomOut').onclick=()=>setZoom(zoomScale/1.2);
 $('boardWrap').addEventListener('wheel',e=>{if(!image||!e.ctrlKey)return;e.preventDefault();setZoom(zoomScale*(e.deltaY<0?1.12:1/1.12));},{passive:false});
-$('selectRouteLayer').onclick=()=>selectLayer('route');$('selectObstacleLayer').onclick=()=>selectLayer('obstacles');
+
 $('collapseLayers').onclick=()=>{$('layersPanel').classList.toggle('collapsed');$('collapseLayers').textContent=$('layersPanel').classList.contains('collapsed')?'+':'−';};
 $('showSafeTool').onclick=()=>{$('showSafe').checked=!$('showSafe').checked;showSafe=$('showSafe').checked;drawOverlay();$('showSafeTool').classList.toggle('active',showSafe);};
 $('showRoute').onclick=()=>{layerVisible.route=!layerVisible.route;showRoute=layerVisible.route;drawOverlay();renderLayers();$('showRoute').classList.toggle('active',showRoute);$('showRoute').textContent=showRoute?'Ukryj trasę':'Pokaż trasę';};
 $('boardTab').onclick=()=>{$('boardTab').classList.add('active');$('jsonTab').classList.remove('active');$('jsonPreview').style.display='none';$('boardWrap').style.display='block';};
 $('jsonTab').onclick=()=>{if(!openedJson)return say('Nie otwarto dokumentu JSON.','notice');$('jsonTab').classList.add('active');$('boardTab').classList.remove('active');$('boardWrap').style.display='none';$('jsonPreview').style.display='block';};
-$('menuFile').onclick=()=>$('imageFile').click();$('menuEdit').onclick=undo;$('menuImage').onclick=fit;$('menuLayer').onclick=()=>selectLayer(selectedLayer==='route'?'obstacles':'route');$('menuView').onclick=fit;$('menuHelp').onclick=()=>say('Edytor warstwowy Kapslowego Wyścigu — format masek jest prototypowy.','notice');
+
 
 renderLayers();
 $('saveMask').onclick=async()=>{if(!image)return say('Najpierw wczytaj planszę.','bad');const blob=await maskBlob();if(!blob)return say('Nie udało się przygotować PNG.','bad');download(blob,safeName(boardName)+'_route-mask.png');say('Pobrano maskę PNG. Zachowaj ją razem z opisem JSON.','good');};
