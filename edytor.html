@@ -368,7 +368,7 @@ const REPO_OWNER='jjakjamnik',REPO_NAME='kapslowy-wyscig',REPO_BRANCH='main';
 const REPO_API='https://api.github.com/repos/'+REPO_OWNER+'/'+REPO_NAME+'/contents/campaign/tracks';
 const REPO_RAW='https://raw.githubusercontent.com/'+REPO_OWNER+'/'+REPO_NAME+'/'+REPO_BRANCH+'/';
 const DRAFT_KEY='kapsel-racing-json-drafts-v1';
-let repoJsonFiles=[];
+let repoJsonFiles=[],repoMapFiles=[];
 function applyJsonToEditor(loaded,label){
  if(!loaded||!Array.isArray(loaded.route)||loaded.route.length<2||!Array.isArray(loaded.obstacles))throw new Error('Nieprawidłowy JSON trasy.');
  const d=clone(loaded);
@@ -450,13 +450,35 @@ document.getElementById('deleteDraftJson').onclick=()=>{
 async function refreshMapLibrary(selectId=activeMapId){
  const select=document.getElementById('mapLibrary');if(!select)return;
  select.innerHTML='<option value="builtin">Plansza podstawowa</option>';
+ let localMaps=[];
  try{
-  const maps=await mapStore('getAll');
-  maps.sort((a,b)=>a.name.localeCompare(b.name,'pl'));
-  for(const item of maps){const option=document.createElement('option');option.value=item.id;option.textContent=item.name;select.appendChild(option)}
+  localMaps=await mapStore('getAll');
+  localMaps.sort((a,b)=>a.name.localeCompare(b.name,'pl'));
+  for(const item of localMaps){const option=document.createElement('option');option.value=item.id;option.textContent='LOKALNA · '+item.name;select.appendChild(option)}
+ }catch(error){document.getElementById('mapLibraryStatus').textContent='Lokalna biblioteka niedostępna: '+error.message}
+ try{
+  const response=await fetch(REPO_API,{cache:'no-store'});if(!response.ok)throw new Error('GitHub API: HTTP '+response.status);
+  const folders=(await response.json()).filter(x=>x.type==='dir'&&/^\d{2}$/.test(x.name)).sort((a,b)=>a.name.localeCompare(b.name));
+  const found=[];
+  for(const folder of folders){
+   const res=await fetch(folder.url,{cache:'no-store'});if(!res.ok)continue;
+   const files=await res.json();
+   for(const file of files.filter(x=>x.type==='file'&&/^STAGE\d{2}_final\.(webp|png|jpe?g)$/i.test(x.name))){
+    found.push({name:file.name,path:file.path,stage:folder.name});
+   }
+  }
+  repoMapFiles=found.sort((a,b)=>a.stage.localeCompare(b.stage));
+  if(repoMapFiles.length){
+   const group=document.createElement('optgroup');group.label='GRAFIKI Z REPOZYTORIUM';
+   for(const item of repoMapFiles){const option=document.createElement('option');option.value='repo:'+item.path;option.textContent='PLANSZA '+Number(item.stage)+' · '+item.name;group.appendChild(option)}
+   select.appendChild(group);
+  }
   select.value=[...select.options].some(o=>o.value===selectId)?selectId:'builtin';
-  document.getElementById('mapLibraryStatus').textContent=maps.length+' zapisanych map · biblioteka dostępna w tej przeglądarce.';
- }catch(error){document.getElementById('mapLibraryStatus').textContent='Biblioteka niedostępna: '+error.message}
+  document.getElementById('mapLibraryStatus').textContent=repoMapFiles.length+' grafik plansz z repozytorium · '+localMaps.length+' map lokalnych. Wybierz planszę, aby ją wczytać.';
+ }catch(error){
+  select.value=[...select.options].some(o=>o.value===selectId)?selectId:'builtin';
+  document.getElementById('mapLibraryStatus').textContent='Nie udało się pobrać grafik z repo: '+error.message+' · mapy lokalne nadal dostępne.';
+ }
 }
 async function activateMap(id){
  try{localStorage.setItem('kapsel-racing-active-map',id)}catch{}
@@ -465,11 +487,19 @@ async function activateMap(id){
   image.src='assets/plansza/Gemini_Generated_Image_74e5f39e5bd7ee93.webp';
   document.getElementById('mapLibraryStatus').textContent='Aktywna: plansza podstawowa.';return;
  }
+ if(id.startsWith('repo:')){
+  const path=id.slice(5),item=repoMapFiles.find(x=>x.path===path);
+  if(!item)return say('Nie znaleziono grafiki w repozytorium. Odśwież bibliotekę map.');
+  if(imageObjectUrl){URL.revokeObjectURL(imageObjectUrl);imageObjectUrl=null}
+  activeMapId=id;image.src=REPO_RAW+path;
+  document.getElementById('mapLibraryStatus').textContent='Wczytuję grafikę z repozytorium: plansza '+Number(item.stage)+' · '+item.name;
+  return;
+ }
  try{
   const item=await mapStore('get',id);if(!item)throw new Error('Nie znaleziono tej mapy.');
   const url=URL.createObjectURL(item.blob);if(imageObjectUrl)URL.revokeObjectURL(imageObjectUrl);
   imageObjectUrl=url;activeMapId=id;image.src=url;
-  document.getElementById('mapLibraryStatus').textContent='Aktywna mapa: '+item.name;
+  document.getElementById('mapLibraryStatus').textContent='Aktywna mapa lokalna: '+item.name;
  }catch(error){say('Nie udało się wczytać mapy: '+error.message);refreshMapLibrary('builtin')}
 }
 document.getElementById('mapLibrary').onchange=e=>activateMap(e.target.value);
