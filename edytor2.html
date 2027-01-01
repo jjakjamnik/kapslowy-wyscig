@@ -35,14 +35,14 @@ aside{display:grid;gap:10px}.panel{background:var(--panel);border:1px solid var(
 <h2>WARSTWY</h2>
 <div class="layer"><input type="checkbox" id="showBoard" checked><span>Grafika planszy</span><span class="pill">TŁO</span></div>
 <div class="layer"><input type="checkbox" id="showRoute" checked><span>Powierzchnia przejazdu</span><span class="pill">MASKA</span></div>
-<label for="opacity">Krycie warstwy trasy <b id="opacityVal">42%</b></label><input id="opacity" type="range" min="5" max="90" value="42">
+<label for="opacity">Krycie warstwy trasy <b id="opacityVal">42%</b></label><input id="opacity" type="range" min="5" max="90" value="42"><div class="layer"><input type="checkbox" id="showObstacles" checked><span>Warstwa przeszkód</span><span class="pill">KSZTAŁTY</span></div><label for="obstacleOpacity">Krycie przeszkód <b id="obstacleOpacityVal">85%</b></label><input id="obstacleOpacity" type="range" min="10" max="100" value="85">
 <div class="hint">Malujesz na przezroczystej warstwie. Grafika planszy pozostaje nietknięta.</div>
 </section>
 <section class="panel stack">
 <h2>NARZĘDZIA</h2>
-<div class="row"><button id="paint" class="active">Pędzel</button><button id="erase">Gumka</button></div>
+<div class="row"><button id="paint" class="active">Pędzel trasy</button><button id="erase">Gumka</button></div><div class="row"><button id="obstacleTool">Pędzel przeszkód</button></div><label for="obstacleShape">Kształt przeszkody</label><select id="obstacleShape"><option value="freehand">Pędzel odręczny</option><option value="star">Gwiazdka</option><option value="circle">Koło</option><option value="triangle">Trójkąt</option><option value="square">Kwadrat</option><option value="diamond">Romb</option><option value="shell">Muszla</option></select><label for="obstacleBrush">Rozmiar pędzla przeszkód: <b id="obstacleBrushVal">22 px</b></label><input id="obstacleBrush" type="range" min="6" max="100" value="22"><div class="hint">Możesz malować dowolny kształt odręcznie albo stawiać stemple. Gwiazdka pozostaje gwiazdką — nie jest zamieniana na prostokąt.</div>
 <label for="brush">Grubość pędzla: <b id="brushVal">48 px</b></label><input id="brush" type="range" min="4" max="220" value="48">
-<div class="row"><button id="undo">↶ Cofnij</button><button id="clear">Wyczyść trasę</button></div>
+<div class="row"><button id="undo">↶ Cofnij</button><button id="clear">Wyczyść trasę</button><button id="clearObstacles">Wyczyść przeszkody</button></div>
 <div class="row"><button id="fit">Dopasuj planszę</button><button id="validate">Sprawdź połączenia</button></div>
 <div class="hint">Rysuj ciągłe pasy. Rozgałęzienia maluj tak, aby powierzchnie faktycznie się stykały.</div>
 </section>
@@ -54,7 +54,7 @@ aside{display:grid;gap:10px}.panel{background:var(--panel);border:1px solid var(
 </section>
 <section class="panel stack">
 <h2>EKSPORT / KOPIA ZAPASOWA</h2>
-<button id="saveMask">Pobierz maskę trasy PNG</button>
+<button id="saveMask">Pobierz maskę trasy PNG</button><button id="saveObstacles">Pobierz maskę przeszkód PNG</button>
 <button id="saveJson">Pobierz opis trasy JSON</button>
 <div class="hint">Eksportowane pliki są prototypem nowego formatu. Nie podmieniają jeszcze tras używanych przez grę. Zachowaj oba pliki razem.</div>
 </section>
