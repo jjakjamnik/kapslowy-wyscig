@@ -458,12 +458,12 @@ async function refreshMapLibrary(selectId=activeMapId){
  }catch(error){document.getElementById('mapLibraryStatus').textContent='Lokalna biblioteka niedostępna: '+error.message}
  try{
   const response=await fetch(REPO_API,{cache:'no-store'});if(!response.ok)throw new Error('GitHub API: HTTP '+response.status);
-  const folders=(await response.json()).filter(x=>x.type==='dir'&&/^\\d{2}$/.test(x.name)).sort((a,b)=>a.name.localeCompare(b.name));
+  const folders=(await response.json()).filter(x=>x.type==='dir'&&/^\d{2}$/.test(x.name)).sort((a,b)=>a.name.localeCompare(b.name));
   const found=[];
   for(const folder of folders){
    const res=await fetch(folder.url,{cache:'no-store'});if(!res.ok)continue;
    const files=await res.json();
-   for(const file of files.filter(x=>x.type==='file'&&/^STAGE\\d{2}_final\\.(webp|png|jpe?g)$/i.test(x.name))){
+   for(const file of files.filter(x=>x.type==='file'&&/^STAGE\d{2}_final\.(webp|png|jpe?g)$/i.test(x.name))){
     found.push({name:file.name,path:file.path,stage:folder.name});
    }
   }
