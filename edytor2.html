@@ -102,7 +102,7 @@ function resizeCanvases(w,h){[board,overlay,mask,tint,obstacleMask,obstacleTint]
 function drawBoard(){bctx.clearRect(0,0,board.width,board.height);if(image&&showBoard&&layerVisible.board)bctx.drawImage(image,0,0,board.width,board.height);board.style.display=(showBoard&&layerVisible.board)?'block':'none';}
 function drawOverlay(){
  octx.clearRect(0,0,overlay.width,overlay.height);
- for(const id of layerOrder){
+ for(const id of [...layerOrder].reverse()){
   if(id==='route'&&layerVisible.route){
    tctx.clearRect(0,0,tint.width,tint.height);tctx.drawImage(mask,0,0);tctx.globalCompositeOperation='source-in';tctx.fillStyle='#39d66b';tctx.fillRect(0,0,tint.width,tint.height);tctx.globalCompositeOperation='source-over';
    octx.globalAlpha=opacity;octx.drawImage(tint,0,0);octx.globalAlpha=1;
