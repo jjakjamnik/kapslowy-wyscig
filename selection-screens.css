@@ -223,3 +223,12 @@
 .setup-screen .player-card-status{color:#e5f4ff}
 .setup-screen .setup-heading h2{color:#123b67}
 .setup-screen .setup-kicker{color:#286b9c}
+
+
+/* PLAŻA — plansza w przygotowaniu */
+.track-option-coming-soon{cursor:not-allowed!important;opacity:.88}
+.track-option-coming-soon .track-option-thumb{position:relative}
+.track-option-coming-soon .track-option-thumb img{filter:grayscale(1)!important;opacity:.72}
+.track-option-coming-soon .track-option-thumb:after{content:"WKRÓTCE";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(12,18,22,.48);color:#fff;font:900 clamp(14px,2vw,22px) 'Barlow Condensed',sans-serif;letter-spacing:2px;text-shadow:0 2px 5px #000;pointer-events:none}
+.track-option-coming-soon:hover{transform:none!important;box-shadow:none!important;border-color:#c4aa78!important}
+.track-option-coming-soon.selected{border-color:#c4aa78!important;box-shadow:none!important;background:#fff9e9!important}
