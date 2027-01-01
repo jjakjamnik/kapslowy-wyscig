@@ -17,6 +17,23 @@ aside{display:grid;gap:10px}.panel{background:var(--panel);border:1px solid var(
 .status{padding:9px 12px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);min-height:38px}
 .layer{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #3b5043}.layer:last-child{border:0}.layer input{accent-color:#c8ed8c}.layer span{flex:1}.pill{font-size:11px;color:#c8ed8c;border:1px solid #536e5c;padding:2px 6px;border-radius:20px}
 .notice{color:#ffe0a6}.good{color:#b8eea0}.bad{color:#ffb1a8}
+#layersPanel{position:fixed;z-index:20;right:24px;top:118px;width:258px;max-height:65vh;overflow:auto;background:#202d25;border:1px solid #78917d;border-radius:8px;box-shadow:0 12px 35px #0009;padding:0}
+#layersHead{padding:9px 11px;background:#314638;border-bottom:1px solid #587362;display:flex;align-items:center;justify-content:space-between;cursor:move;user-select:none;font-weight:700;color:var(--lime)}
+#layersHead button{padding:2px 7px}
+#layersList{padding:6px 10px}
+.layer-row{display:flex;align-items:center;gap:7px;padding:7px 5px;border:1px solid transparent;border-bottom-color:#405447;border-radius:4px;cursor:grab;user-select:none}
+.layer-row.selected{background:#405b47;border-color:#a6cf7c}
+.layer-row.dragging{opacity:.35}
+.layer-row.drop-target{border-top:2px solid var(--lime)}
+.layer-eye{width:24px;flex:none;padding:2px 0;background:transparent;border:0;color:#d9e7d8}
+.layer-thumb{width:34px;height:26px;flex:none;border:1px solid #718477;border-radius:3px;background:linear-gradient(135deg,#45564b,#1a241e);display:grid;place-items:center;font-size:13px}
+.layer-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.layer-lock{font-size:10px;color:#aab8ad}
+.layer-row input[type=text]{min-width:0;width:100%;padding:3px 5px}
+#layersPanel.collapsed #layersList{display:none}
+.zoom-controls{display:flex;align-items:center;gap:5px}
+.zoom-controls button{min-width:34px;padding:6px}
+#zoomValue{min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
 @media(max-width:850px){main{grid-template-columns:1fr}.workspace{grid-row:1}.board-wrap{max-height:65vh;min-height:250px}aside{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
 </style>
 </head>
@@ -32,18 +49,19 @@ aside{display:grid;gap:10px}.panel{background:var(--panel);border:1px solid var(
 <button id="reloadBoards">Odśwież listę plansz</button>
 </section>
 <section class="panel stack">
-<h2>WARSTWY</h2>
-<div class="layer"><input type="checkbox" id="showBoard" checked><span>Grafika planszy</span><span class="pill">TŁO</span></div>
-<div class="layer"><input type="checkbox" id="showRoute" checked><span>Powierzchnia przejazdu</span><span class="pill">MASKA</span></div>
-<label for="opacity">Krycie warstwy trasy <b id="opacityVal">42%</b></label><input id="opacity" type="range" min="5" max="90" value="42"><div class="layer"><input type="checkbox" id="showObstacles" checked><span>Warstwa przeszkód</span><span class="pill">KSZTAŁTY</span></div><label for="obstacleOpacity">Krycie przeszkód <b id="obstacleOpacityVal">85%</b></label><input id="obstacleOpacity" type="range" min="10" max="100" value="85">
-<div class="hint">Malujesz na przezroczystej warstwie. Grafika planszy pozostaje nietknięta.</div>
+<h2>WARSTWY · PHOTOSHOP</h2>
+<div class="hint">Kliknij warstwę, aby ją edytować. Przeciągaj w górę lub w dół, aby zmienić kolejność.</div>
+<div class="row"><button id="selectRouteLayer" class="active">Edytuj trasę</button><button id="selectObstacleLayer">Edytuj przeszkody</button></div>
+<label for="opacity">Krycie trasy <b id="opacityVal">42%</b></label><input id="opacity" type="range" min="5" max="90" value="42">
+<label for="obstacleOpacity">Krycie przeszkód <b id="obstacleOpacityVal">85%</b></label><input id="obstacleOpacity" type="range" min="10" max="100" value="85">
+<div class="hint">Pełna lista warstw znajduje się w pływającym panelu po prawej stronie planszy. Oczko ukrywa warstwę bez kasowania jej zawartości.</div>
 </section>
 <section class="panel stack">
 <h2>NARZĘDZIA</h2>
 <div class="row"><button id="paint" class="active">Pędzel trasy</button><button id="erase">Gumka</button></div><div class="row"><button id="obstacleTool">Pędzel przeszkód</button></div><label for="obstacleShape">Kształt przeszkody</label><select id="obstacleShape"><option value="freehand">Pędzel odręczny</option><option value="star">Gwiazdka</option><option value="circle">Koło</option><option value="triangle">Trójkąt</option><option value="square">Kwadrat</option><option value="diamond">Romb</option><option value="shell">Muszla</option></select><label for="obstacleBrush">Rozmiar pędzla przeszkód: <b id="obstacleBrushVal">22 px</b></label><input id="obstacleBrush" type="range" min="6" max="100" value="22"><div class="hint">Możesz malować dowolny kształt odręcznie albo stawiać stemple. Gwiazdka pozostaje gwiazdką — nie jest zamieniana na prostokąt.</div>
 <label for="brush">Grubość pędzla: <b id="brushVal">48 px</b></label><input id="brush" type="range" min="4" max="220" value="48">
 <div class="row"><button id="undo">↶ Cofnij</button><button id="clear">Wyczyść trasę</button><button id="clearObstacles">Wyczyść przeszkody</button></div>
-<div class="row"><button id="fit">Dopasuj planszę</button><button id="validate">Sprawdź połączenia</button></div>
+<div class="row"><button id="fitOld">Dopasuj planszę</button><button id="validate">Sprawdź połączenia</button></div>
 <div class="hint">Rysuj ciągłe pasy. Rozgałęzienia maluj tak, aby powierzchnie faktycznie się stykały.</div>
 </section>
 <section class="panel stack">
@@ -60,9 +78,10 @@ aside{display:grid;gap:10px}.panel{background:var(--panel);border:1px solid var(
 </section>
 </aside>
 <section class="workspace">
-<div class="workbar"><span class="pill" id="toolLabel">PĘDZEL</span><span class="hint" id="dimensions">Brak planszy</span><span class="hint">LPM: maluj · Ctrl+Z: cofnij</span></div>
+<div class="workbar"><span class="pill" id="toolLabel">PĘDZEL</span><span class="hint" id="dimensions">Brak planszy</span><span class="hint">LPM: maluj · Ctrl+Z: cofnij</span><div class="zoom-controls"><button id="zoomOut" title="Pomniejsz">−</button><span id="zoomValue">100%</span><button id="zoomIn" title="Powiększ">+</button><button id="fit">Dopasuj</button></div></div>
 <div class="board-wrap" id="boardWrap"><div class="canvas-stack" id="canvasStack"><canvas id="board"></canvas><canvas id="overlay"></canvas></div></div>
 <div class="status" id="status">Wczytaj planszę z listy albo z dysku. Edytor 2 nie zmienia oryginalnego edytora ani JSON-ów kampanii.</div>
+<div id="layersPanel"><div id="layersHead"><span>WARSTWY</span><button id="collapseLayers" title="Zwiń panel">−</button></div><div id="layersList"></div></div>
 </section>
 </main>
 <script>
@@ -72,25 +91,54 @@ const $=id=>document.getElementById(id);
 const board=$('board'),overlay=$('overlay'),bctx=board.getContext('2d'),octx=overlay.getContext('2d');
 const mask=document.createElement('canvas'),mctx=mask.getContext('2d');
 const tint=document.createElement('canvas'),tctx=tint.getContext('2d');
-let image=null,boardPath='',boardName='plansza',mode='paint',painting=false,last=null,history=[],opacity=.42,brush=48,capRadius=14,showSafe=false,showBoard=true,showRoute=true,zoomScale=1;
+const obstacleMask=document.createElement('canvas'),omctx=obstacleMask.getContext('2d');
+const obstacleTint=document.createElement('canvas'),otctx=obstacleTint.getContext('2d');
+let image=null,boardPath='',boardName='plansza',mode='paint',painting=false,last=null,history=[],opacity=.42,brush=48,capRadius=14,showSafe=false,showBoard=true,showRoute=true,showObstacles=true,obstacleOpacity=.85,obstacleBrush=22,obstacleShape='freehand',zoomScale=1;
+let layerOrder=['obstacles','route'],selectedLayer='route';
+const layerMeta={route:{name:'Powierzchnia przejazdu',icon:'🟩'},obstacles:{name:'Przeszkody',icon:'⭐'},board:{name:'Grafika planszy',icon:'🖼️'}};
+const layerVisible={route:true,obstacles:true,board:true};
 function say(s,cls=''){ $('status').textContent=s;$('status').className='status '+cls; }
-function resizeCanvases(w,h){[board,overlay,mask,tint].forEach(c=>{c.width=w;c.height=h});$('dimensions').textContent=w+' × '+h+' px';}
-function drawBoard(){bctx.clearRect(0,0,board.width,board.height);if(image&&showBoard)bctx.drawImage(image,0,0,board.width,board.height);board.style.display=showBoard?'block':'none';}
+function resizeCanvases(w,h){[board,overlay,mask,tint,obstacleMask,obstacleTint].forEach(c=>{c.width=w;c.height=h});$('dimensions').textContent=w+' × '+h+' px';}
+function drawBoard(){bctx.clearRect(0,0,board.width,board.height);if(image&&showBoard&&layerVisible.board)bctx.drawImage(image,0,0,board.width,board.height);board.style.display=(showBoard&&layerVisible.board)?'block':'none';}
 function drawOverlay(){
  octx.clearRect(0,0,overlay.width,overlay.height);
- if(showRoute){
-  tctx.clearRect(0,0,tint.width,tint.height);tctx.drawImage(mask,0,0);tctx.globalCompositeOperation='source-in';tctx.fillStyle='#39d66b';tctx.fillRect(0,0,tint.width,tint.height);tctx.globalCompositeOperation='source-over';
-  octx.globalAlpha=opacity;octx.drawImage(tint,0,0);octx.globalAlpha=1;
+ for(const id of [...layerOrder].reverse()){
+  if(id==='route'&&layerVisible.route){
+   tctx.clearRect(0,0,tint.width,tint.height);tctx.drawImage(mask,0,0);tctx.globalCompositeOperation='source-in';tctx.fillStyle='#39d66b';tctx.fillRect(0,0,tint.width,tint.height);tctx.globalCompositeOperation='source-over';
+   octx.globalAlpha=opacity;octx.drawImage(tint,0,0);octx.globalAlpha=1;
+  }
+  if(id==='obstacles'&&layerVisible.obstacles){
+   otctx.clearRect(0,0,obstacleTint.width,obstacleTint.height);otctx.drawImage(obstacleMask,0,0);otctx.globalCompositeOperation='source-in';otctx.fillStyle='#ff594f';otctx.fillRect(0,0,obstacleTint.width,obstacleTint.height);otctx.globalCompositeOperation='source-over';
+   octx.globalAlpha=obstacleOpacity;octx.drawImage(obstacleTint,0,0);octx.globalAlpha=1;
+  }
  }
- if(showObstacles){otctx.clearRect(0,0,obstacleTint.width,obstacleTint.height);otctx.drawImage(obstacleMask,0,0);otctx.globalCompositeOperation='source-in';otctx.fillStyle='#ff594f';otctx.fillRect(0,0,obstacleTint.width,obstacleTint.height);otctx.globalCompositeOperation='source-over';octx.globalAlpha=obstacleOpacity;octx.drawImage(obstacleTint,0,0);octx.globalAlpha=1;}
- if(showSafe&&showRoute&&capRadius>0){
-  // Visual guide only: draw a dashed centerline-like inset by using a translucent magenta outline around the painted mask.
+ if(showSafe&&layerVisible.route&&capRadius>0){
   octx.save();octx.globalAlpha=.35;octx.shadowColor='#ffcf70';octx.shadowBlur=capRadius*2;octx.drawImage(tint,0,0);octx.restore();
  }
 }
-function redraw(){drawBoard();drawOverlay();}
+function renderLayers(){
+ const list=$('layersList');list.innerHTML='';
+ const all=[...layerOrder,'board'];
+ for(const id of all){
+  const row=document.createElement('div');row.className='layer-row'+(selectedLayer===id?' selected':'');row.draggable=id!=='board';row.dataset.layer=id;
+  const eye=document.createElement('button');eye.className='layer-eye';eye.title='Pokaż / ukryj';eye.textContent=layerVisible[id]?'◉':'○';eye.onclick=e=>{e.stopPropagation();layerVisible[id]=!layerVisible[id];if(id==='board'){showBoard=layerVisible.board;drawBoard();}if(id==='route'){showRoute=layerVisible.route;}if(id==='obstacles'){showObstacles=layerVisible.obstacles;}drawOverlay();renderLayers();};
+  const thumb=document.createElement('div');thumb.className='layer-thumb';thumb.textContent=layerMeta[id].icon;
+  const name=document.createElement('span');name.className='layer-name';name.textContent=layerMeta[id].name;
+  const lock=document.createElement('span');lock.className='layer-lock';lock.textContent=id==='board'?'🔒':'';
+  row.append(eye,thumb,name,lock);row.onclick=()=>selectLayer(id);
+  row.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',id);row.classList.add('dragging');});
+  row.addEventListener('dragend',()=>{row.classList.remove('dragging');document.querySelectorAll('.drop-target').forEach(x=>x.classList.remove('drop-target'));});
+  row.addEventListener('dragover',e=>{if(id==='board')return;e.preventDefault();row.classList.add('drop-target');});
+  row.addEventListener('dragleave',()=>row.classList.remove('drop-target'));
+  row.addEventListener('drop',e=>{e.preventDefault();row.classList.remove('drop-target');const from=e.dataTransfer.getData('text/plain');if(!from||from===id||from==='board'||id==='board')return;const a=layerOrder.indexOf(from),b=layerOrder.indexOf(id);if(a<0||b<0)return;layerOrder.splice(a,1);layerOrder.splice(b,0,from);drawOverlay();renderLayers();});
+  list.append(row);
+ }
+}
+function selectLayer(id){if(id==='board')return;selectedLayer=id;mode=id==='route'?'paint':'obstacle';$('paint').classList.toggle('active',mode==='paint');$('erase').classList.toggle('active',mode==='erase');$('obstacleTool').classList.toggle('active',mode==='obstacle');$('selectRouteLayer').classList.toggle('active',id==='route');$('selectObstacleLayer').classList.toggle('active',id==='obstacles');$('toolLabel').textContent=id==='route'?'WARSTWA TRASY':'WARSTWA PRZESZKÓD';renderLayers();}
 function setImage(img,path,name){image=img;boardPath=path||'';boardName=name||'plansza';resizeCanvases(img.naturalWidth||img.width,img.naturalHeight||img.height);bctx.drawImage(img,0,0,board.width,board.height);drawOverlay();history=[];$('boardInfo').textContent=boardName+' · '+board.width+' × '+board.height+' px';say('Wczytano planszę. Warstwa trasy jest pusta — wybierz pędzel i zacznij malować.','good');fit();}
-function fit(){if(!image)return;const wrap=$('boardWrap'),maxW=Math.max(240,wrap.clientWidth-24),maxH=Math.max(220,wrap.clientHeight-24);zoomScale=Math.min(maxW/board.width,maxH/board.height,1);[board,overlay].forEach(c=>{c.style.width=(c.width*zoomScale)+'px';c.style.height=(c.height*zoomScale)+'px'});}
+function applyZoom(){if(!image)return;[board,overlay].forEach(c=>{c.style.width=(c.width*zoomScale)+'px';c.style.height=(c.height*zoomScale)+'px'});$('zoomValue').textContent=Math.round(zoomScale*100)+'%';}
+function fit(){if(!image)return;const wrap=$('boardWrap'),maxW=Math.max(240,wrap.clientWidth-24),maxH=Math.max(220,wrap.clientHeight-24);zoomScale=Math.max(.1,Math.min(maxW/board.width,maxH/board.height,1));applyZoom();}
+function setZoom(next){zoomScale=Math.max(.15,Math.min(4,next));applyZoom();}
 function snapshot(){if(!mask.width)return;history.push({route:mctx.getImageData(0,0,mask.width,mask.height),obstacles:omctx.getImageData(0,0,obstacleMask.width,obstacleMask.height)});if(history.length>25)history.shift();$('undo').disabled=false;}
 function undo(){if(!history.length)return say('Nie ma już zmian do cofnięcia.');const h=history.pop();mctx.putImageData(h.route,0,0);omctx.putImageData(h.obstacles,0,0);drawOverlay();$('undo').disabled=!history.length;say('Cofnięto ostatni ruch.');}
 function coords(e){const r=overlay.getBoundingClientRect();return{x:(e.clientX-r.left)*overlay.width/r.width,y:(e.clientY-r.top)*overlay.height/r.height};}
@@ -141,23 +189,26 @@ function loadImageUrl(url,path,name){const img=new Image();img.crossOrigin='anon
 $('stageSelect').addEventListener('change',e=>{const p=e.target.value;if(!p)return;loadImageUrl('https://raw.githubusercontent.com/jjakjamnik/kapslowy-wyscig/main/'+p,p,p.split('/').pop().replace(/\.[^.]+$/,''));});
 $('reloadBoards').onclick=loadRepoBoards;
 $('imageFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);loadImageUrl(u,'',f.name.replace(/\.[^.]+$/,''));e.target.value='';};
-$('paint').onclick=()=>{mode='paint';$('paint').classList.add('active');$('erase').classList.remove('active');$('obstacleTool').classList.remove('active');$('toolLabel').textContent='PĘDZEL TRASY';overlay.style.cursor='crosshair';};
+$('paint').onclick=()=>{selectLayer('route');mode='paint';$('paint').classList.add('active');$('erase').classList.remove('active');$('obstacleTool').classList.remove('active');$('toolLabel').textContent='PĘDZEL TRASY';overlay.style.cursor='crosshair';};
 $('erase').onclick=()=>{mode='erase';$('erase').classList.add('active');$('paint').classList.remove('active');$('obstacleTool').classList.remove('active');$('toolLabel').textContent='GUMKA TRASY';overlay.style.cursor='cell';};
-$('obstacleTool').onclick=()=>{mode='obstacle';$('obstacleTool').classList.add('active');$('paint').classList.remove('active');$('erase').classList.remove('active');$('toolLabel').textContent='PĘDZEL PRZESZKÓD · '+obstacleShape.toUpperCase();overlay.style.cursor='crosshair';};
+$('obstacleTool').onclick=()=>{selectLayer('obstacles');mode='obstacle';$('obstacleTool').classList.add('active');$('paint').classList.remove('active');$('erase').classList.remove('active');$('toolLabel').textContent='PĘDZEL PRZESZKÓD · '+obstacleShape.toUpperCase();overlay.style.cursor='crosshair';};
 $('obstacleShape').onchange=e=>{obstacleShape=e.target.value;if(mode==='obstacle')$('toolLabel').textContent='PĘDZEL PRZESZKÓD · '+obstacleShape.toUpperCase();};
 $('obstacleBrush').oninput=e=>{obstacleBrush=+e.target.value;$('obstacleBrushVal').textContent=obstacleBrush+' px';};
 $('brush').oninput=e=>{brush=+e.target.value;$('brushVal').textContent=brush+' px';};
 $('opacity').oninput=e=>{opacity=+e.target.value/100;$('opacityVal').textContent=e.target.value+'%';drawOverlay();};
 $('capRadius').oninput=e=>{capRadius=+e.target.value;$('radiusVal').textContent=capRadius+' px';if(showSafe)drawOverlay();};
 $('showSafe').onchange=e=>{showSafe=e.target.checked;drawOverlay();};
-$('showBoard').onchange=e=>{showBoard=e.target.checked;drawBoard();};
-$('showRoute').onchange=e=>{showRoute=e.target.checked;drawOverlay();};
-$('showObstacles').onchange=e=>{showObstacles=e.target.checked;drawOverlay();};
 $('obstacleOpacity').oninput=e=>{obstacleOpacity=+e.target.value/100;$('obstacleOpacityVal').textContent=e.target.value+'%';drawOverlay();};
 $('undo').onclick=undo;$('undo').disabled=true;
 $('clear').onclick=()=>{if(!image)return;if(!confirm('Wyczyścić całą namalowaną powierzchnię trasy?'))return;snapshot();mctx.clearRect(0,0,mask.width,mask.height);drawOverlay();say('Wyczyszczono warstwę trasy.');};
 $('clearObstacles').onclick=()=>{if(!image)return;if(!confirm('Wyczyścić wszystkie namalowane przeszkody?'))return;snapshot();omctx.clearRect(0,0,obstacleMask.width,obstacleMask.height);drawOverlay();say('Wyczyszczono warstwę przeszkód.');};
-$('fit').onclick=fit;$('validate').onclick=validate;
+$('fit').onclick=fit;$('fitOld').onclick=fit;$('validate').onclick=validate;
+$('zoomIn').onclick=()=>setZoom(zoomScale*1.2);$('zoomOut').onclick=()=>setZoom(zoomScale/1.2);
+$('boardWrap').addEventListener('wheel',e=>{if(!image||!e.ctrlKey)return;e.preventDefault();setZoom(zoomScale*(e.deltaY<0?1.12:1/1.12));},{passive:false});
+$('selectRouteLayer').onclick=()=>selectLayer('route');$('selectObstacleLayer').onclick=()=>selectLayer('obstacles');
+$('collapseLayers').onclick=()=>{$('layersPanel').classList.toggle('collapsed');$('collapseLayers').textContent=$('layersPanel').classList.contains('collapsed')?'+':'−';};
+(function dragPanel(){const panel=$('layersPanel'),head=$('layersHead');let drag=false,dx=0,dy=0;head.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag=true;const r=panel.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;head.setPointerCapture(e.pointerId);});head.addEventListener('pointermove',e=>{if(!drag)return;panel.style.left=Math.max(0,e.clientX-dx)+'px';panel.style.top=Math.max(0,e.clientY-dy)+'px';panel.style.right='auto';});head.addEventListener('pointerup',()=>drag=false);head.addEventListener('pointercancel',()=>drag=false);})();
+renderLayers();
 $('saveMask').onclick=async()=>{if(!image)return say('Najpierw wczytaj planszę.','bad');const blob=await maskBlob();if(!blob)return say('Nie udało się przygotować PNG.','bad');download(blob,safeName(boardName)+'_route-mask.png');say('Pobrano maskę PNG. Zachowaj ją razem z opisem JSON.','good');};
 $('saveObstacles').onclick=()=>{if(!image)return say('Najpierw wczytaj planszę.','bad');obstacleMask.toBlob(blob=>{if(blob)download(blob,safeName(boardName)+'_obstacles-mask.png');say('Pobrano maskę przeszkód PNG.','good');},'image/png');};
 $('saveJson').onclick=()=>{if(!image)return say('Najpierw wczytaj planszę.','bad');const out={format:'kapsel-racing-painted-route-v1',board:{name:boardName,source:boardPath||'local-upload',width:board.width,height:board.height},mask:{file:safeName(boardName)+'_route-mask.png',meaning:'alpha>0 means capsule-traversable surface'},obstacles:{file:safeName(boardName)+'_obstacles-mask.png',meaning:'alpha>0 means painted obstacle silhouette'},rules:{reset:'only_when_entire_capsule_is_outside_traversable_surface',capsuleRadiusPx:capRadius},notes:['This is an editor prototype export. It is not yet consumed by the game engine.','Keep the PNG mask next to this JSON file.']};download(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}),safeName(boardName)+'_route.json');say('Pobrano opis JSON. Pamiętaj też pobrać PNG maski.','good');};
