@@ -104,11 +104,11 @@ function stampObstacle(p){
  else {for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2===0?r:r*.44,x=Math.cos(a)*rr,y=Math.sin(a)*rr;i?omctx.lineTo(x,y):omctx.moveTo(x,y);}omctx.closePath();}
  omctx.fill();omctx.restore();
 }
-function dab(p){if(mode==='obstacle'){stampObstacle(p);return;}mctx.save();mctx.globalCompositeOperation=mode==='erase'?'destination-out':'source-over';mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(p.x,p.y,brush/2,0,Math.PI*2);mctx.fill();mctx.restore();}
-function line(a,b){const dist=Math.hypot(b.x-a.x,b.y-a.y),steps=Math.max(1,Math.ceil(dist/Math.max(1,brush*.18)));for(let i=1;i<=steps;i++){const t=i/steps;dab({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});}}
+function dab(p){if(mode==='obstacle'){if(obstacleShape==='freehand'){omctx.save();omctx.fillStyle='#fff';omctx.beginPath();omctx.arc(p.x,p.y,obstacleBrush/2,0,Math.PI*2);omctx.fill();omctx.restore();}else stampObstacle(p);return;}mctx.save();mctx.globalCompositeOperation=mode==='erase'?'destination-out':'source-over';mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(p.x,p.y,brush/2,0,Math.PI*2);mctx.fill();mctx.restore();}
+function line(a,b){const dist=Math.hypot(b.x-a.x,b.y-a.y),spacing=mode==='obstacle'?Math.max(1,obstacleBrush*.18):Math.max(1,brush*.18),steps=Math.max(1,Math.ceil(dist/spacing));for(let i=1;i<=steps;i++){const t=i/steps;dab({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});}}
 overlay.addEventListener('pointerdown',e=>{if(!image)return;if(e.button!==0)return;e.preventDefault();snapshot();painting=true;last=coords(e);dab(last);overlay.setPointerCapture(e.pointerId);drawOverlay();});
 overlay.addEventListener('pointermove',e=>{if(!painting)return;const p=coords(e);line(last,p);last=p;drawOverlay();});
-function stopPaint(){if(!painting)return;painting=false;last=null;drawOverlay();say(mode==='obstacle'?'Dodano przeszkodę w kształcie: '+obstacleShape+'.':mode==='paint'?'Dodano fragment powierzchni przejazdu.':'Wymazano fragment powierzchni przejazdu.');}
+function stopPaint(){if(!painting)return;painting=false;last=null;drawOverlay();say(mode==='obstacle'?'Dodano przeszkodę / kształt: '+(obstacleShape==='freehand'?'rysowanie odręczne':obstacleShape)+'.':mode==='paint'?'Dodano fragment powierzchni przejazdu.':'Wymazano fragment powierzchni przejazdu.');}
 overlay.addEventListener('pointerup',stopPaint);overlay.addEventListener('pointercancel',stopPaint);overlay.addEventListener('lostpointercapture',stopPaint);
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200);}
 function maskBlob(){return new Promise(resolve=>mask.toBlob(resolve,'image/png'));}
