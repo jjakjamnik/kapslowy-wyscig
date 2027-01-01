@@ -82,6 +82,7 @@ function drawOverlay(){
   tctx.clearRect(0,0,tint.width,tint.height);tctx.drawImage(mask,0,0);tctx.globalCompositeOperation='source-in';tctx.fillStyle='#39d66b';tctx.fillRect(0,0,tint.width,tint.height);tctx.globalCompositeOperation='source-over';
   octx.globalAlpha=opacity;octx.drawImage(tint,0,0);octx.globalAlpha=1;
  }
+ if(showObstacles){otctx.clearRect(0,0,obstacleTint.width,obstacleTint.height);otctx.drawImage(obstacleMask,0,0);otctx.globalCompositeOperation='source-in';otctx.fillStyle='#ff594f';otctx.fillRect(0,0,obstacleTint.width,obstacleTint.height);otctx.globalCompositeOperation='source-over';octx.globalAlpha=obstacleOpacity;octx.drawImage(obstacleTint,0,0);octx.globalAlpha=1;}
  if(showSafe&&showRoute&&capRadius>0){
   // Visual guide only: draw a dashed centerline-like inset by using a translucent magenta outline around the painted mask.
   octx.save();octx.globalAlpha=.35;octx.shadowColor='#ffcf70';octx.shadowBlur=capRadius*2;octx.drawImage(tint,0,0);octx.restore();
@@ -90,14 +91,24 @@ function drawOverlay(){
 function redraw(){drawBoard();drawOverlay();}
 function setImage(img,path,name){image=img;boardPath=path||'';boardName=name||'plansza';resizeCanvases(img.naturalWidth||img.width,img.naturalHeight||img.height);bctx.drawImage(img,0,0,board.width,board.height);drawOverlay();history=[];$('boardInfo').textContent=boardName+' · '+board.width+' × '+board.height+' px';say('Wczytano planszę. Warstwa trasy jest pusta — wybierz pędzel i zacznij malować.','good');fit();}
 function fit(){if(!image)return;const wrap=$('boardWrap'),maxW=Math.max(240,wrap.clientWidth-24),maxH=Math.max(220,wrap.clientHeight-24);zoomScale=Math.min(maxW/board.width,maxH/board.height,1);[board,overlay].forEach(c=>{c.style.width=(c.width*zoomScale)+'px';c.style.height=(c.height*zoomScale)+'px'});}
-function snapshot(){if(!mask.width)return;history.push(mctx.getImageData(0,0,mask.width,mask.height));if(history.length>25)history.shift();$('undo').disabled=false;}
-function undo(){if(!history.length)return say('Nie ma już zmian do cofnięcia.');mctx.putImageData(history.pop(),0,0);drawOverlay();$('undo').disabled=!history.length;say('Cofnięto ostatni ruch.');}
+function snapshot(){if(!mask.width)return;history.push({route:mctx.getImageData(0,0,mask.width,mask.height),obstacles:omctx.getImageData(0,0,obstacleMask.width,obstacleMask.height)});if(history.length>25)history.shift();$('undo').disabled=false;}
+function undo(){if(!history.length)return say('Nie ma już zmian do cofnięcia.');const h=history.pop();mctx.putImageData(h.route,0,0);omctx.putImageData(h.obstacles,0,0);drawOverlay();$('undo').disabled=!history.length;say('Cofnięto ostatni ruch.');}
 function coords(e){const r=overlay.getBoundingClientRect();return{x:(e.clientX-r.left)*overlay.width/r.width,y:(e.clientY-r.top)*overlay.height/r.height};}
-function dab(p){mctx.save();mctx.globalCompositeOperation=mode==='erase'?'destination-out':'source-over';mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(p.x,p.y,brush/2,0,Math.PI*2);mctx.fill();mctx.restore();}
+function stampObstacle(p){
+ const r=obstacleBrush/2;omctx.save();omctx.translate(p.x,p.y);omctx.fillStyle='#fff';omctx.beginPath();
+ if(obstacleShape==='circle'){omctx.arc(0,0,r,0,Math.PI*2);}
+ else if(obstacleShape==='square'){omctx.rect(-r*.78,-r*.78,r*1.56,r*1.56);}
+ else if(obstacleShape==='triangle'){for(let i=0;i<3;i++){const a=-Math.PI/2+i*Math.PI*2/3,x=Math.cos(a)*r,y=Math.sin(a)*r;i?omctx.lineTo(x,y):omctx.moveTo(x,y);}omctx.closePath();}
+ else if(obstacleShape==='diamond'){omctx.moveTo(0,-r);omctx.lineTo(r*.72,0);omctx.lineTo(0,r);omctx.lineTo(-r*.72,0);omctx.closePath();}
+ else if(obstacleShape==='shell'){omctx.arc(0,0,r*.82,Math.PI,0);omctx.lineTo(r*.82,r*.5);for(let i=0;i<=6;i++){const x=-r*.7+i*r*1.4/6;omctx.moveTo(0,-r*.8);omctx.lineTo(x,r*.45);}omctx.closePath();}
+ else {for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2===0?r:r*.44,x=Math.cos(a)*rr,y=Math.sin(a)*rr;i?omctx.lineTo(x,y):omctx.moveTo(x,y);}omctx.closePath();}
+ omctx.fill();omctx.restore();
+}
+function dab(p){if(mode==='obstacle'){stampObstacle(p);return;}mctx.save();mctx.globalCompositeOperation=mode==='erase'?'destination-out':'source-over';mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(p.x,p.y,brush/2,0,Math.PI*2);mctx.fill();mctx.restore();}
 function line(a,b){const dist=Math.hypot(b.x-a.x,b.y-a.y),steps=Math.max(1,Math.ceil(dist/Math.max(1,brush*.18)));for(let i=1;i<=steps;i++){const t=i/steps;dab({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});}}
 overlay.addEventListener('pointerdown',e=>{if(!image)return;if(e.button!==0)return;e.preventDefault();snapshot();painting=true;last=coords(e);dab(last);overlay.setPointerCapture(e.pointerId);drawOverlay();});
 overlay.addEventListener('pointermove',e=>{if(!painting)return;const p=coords(e);line(last,p);last=p;drawOverlay();});
-function stopPaint(){if(!painting)return;painting=false;last=null;drawOverlay();say(mode==='paint'?'Dodano fragment powierzchni przejazdu.':'Wymazano fragment powierzchni przejazdu.');}
+function stopPaint(){if(!painting)return;painting=false;last=null;drawOverlay();say(mode==='obstacle'?'Dodano przeszkodę w kształcie: '+obstacleShape+'.':mode==='paint'?'Dodano fragment powierzchni przejazdu.':'Wymazano fragment powierzchni przejazdu.');}
 overlay.addEventListener('pointerup',stopPaint);overlay.addEventListener('pointercancel',stopPaint);overlay.addEventListener('lostpointercapture',stopPaint);
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200);}
 function maskBlob(){return new Promise(resolve=>mask.toBlob(resolve,'image/png'));}
@@ -130,19 +141,26 @@ function loadImageUrl(url,path,name){const img=new Image();img.crossOrigin='anon
 $('stageSelect').addEventListener('change',e=>{const p=e.target.value;if(!p)return;loadImageUrl('https://raw.githubusercontent.com/jjakjamnik/kapslowy-wyscig/main/'+p,p,p.split('/').pop().replace(/\.[^.]+$/,''));});
 $('reloadBoards').onclick=loadRepoBoards;
 $('imageFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);loadImageUrl(u,'',f.name.replace(/\.[^.]+$/,''));e.target.value='';};
-$('paint').onclick=()=>{mode='paint';$('paint').classList.add('active');$('erase').classList.remove('active');$('toolLabel').textContent='PĘDZEL';overlay.style.cursor='crosshair';};
-$('erase').onclick=()=>{mode='erase';$('erase').classList.add('active');$('paint').classList.remove('active');$('toolLabel').textContent='GUMKA';overlay.style.cursor='cell';};
+$('paint').onclick=()=>{mode='paint';$('paint').classList.add('active');$('erase').classList.remove('active');$('obstacleTool').classList.remove('active');$('toolLabel').textContent='PĘDZEL TRASY';overlay.style.cursor='crosshair';};
+$('erase').onclick=()=>{mode='erase';$('erase').classList.add('active');$('paint').classList.remove('active');$('obstacleTool').classList.remove('active');$('toolLabel').textContent='GUMKA TRASY';overlay.style.cursor='cell';};
+$('obstacleTool').onclick=()=>{mode='obstacle';$('obstacleTool').classList.add('active');$('paint').classList.remove('active');$('erase').classList.remove('active');$('toolLabel').textContent='PĘDZEL PRZESZKÓD · '+obstacleShape.toUpperCase();overlay.style.cursor='crosshair';};
+$('obstacleShape').onchange=e=>{obstacleShape=e.target.value;if(mode==='obstacle')$('toolLabel').textContent='PĘDZEL PRZESZKÓD · '+obstacleShape.toUpperCase();};
+$('obstacleBrush').oninput=e=>{obstacleBrush=+e.target.value;$('obstacleBrushVal').textContent=obstacleBrush+' px';};
 $('brush').oninput=e=>{brush=+e.target.value;$('brushVal').textContent=brush+' px';};
 $('opacity').oninput=e=>{opacity=+e.target.value/100;$('opacityVal').textContent=e.target.value+'%';drawOverlay();};
 $('capRadius').oninput=e=>{capRadius=+e.target.value;$('radiusVal').textContent=capRadius+' px';if(showSafe)drawOverlay();};
 $('showSafe').onchange=e=>{showSafe=e.target.checked;drawOverlay();};
 $('showBoard').onchange=e=>{showBoard=e.target.checked;drawBoard();};
 $('showRoute').onchange=e=>{showRoute=e.target.checked;drawOverlay();};
+$('showObstacles').onchange=e=>{showObstacles=e.target.checked;drawOverlay();};
+$('obstacleOpacity').oninput=e=>{obstacleOpacity=+e.target.value/100;$('obstacleOpacityVal').textContent=e.target.value+'%';drawOverlay();};
 $('undo').onclick=undo;$('undo').disabled=true;
 $('clear').onclick=()=>{if(!image)return;if(!confirm('Wyczyścić całą namalowaną powierzchnię trasy?'))return;snapshot();mctx.clearRect(0,0,mask.width,mask.height);drawOverlay();say('Wyczyszczono warstwę trasy.');};
+$('clearObstacles').onclick=()=>{if(!image)return;if(!confirm('Wyczyścić wszystkie namalowane przeszkody?'))return;snapshot();omctx.clearRect(0,0,obstacleMask.width,obstacleMask.height);drawOverlay();say('Wyczyszczono warstwę przeszkód.');};
 $('fit').onclick=fit;$('validate').onclick=validate;
 $('saveMask').onclick=async()=>{if(!image)return say('Najpierw wczytaj planszę.','bad');const blob=await maskBlob();if(!blob)return say('Nie udało się przygotować PNG.','bad');download(blob,safeName(boardName)+'_route-mask.png');say('Pobrano maskę PNG. Zachowaj ją razem z opisem JSON.','good');};
-$('saveJson').onclick=()=>{if(!image)return say('Najpierw wczytaj planszę.','bad');const out={format:'kapsel-racing-painted-route-v1',board:{name:boardName,source:boardPath||'local-upload',width:board.width,height:board.height},mask:{file:safeName(boardName)+'_route-mask.png',meaning:'alpha>0 means capsule-traversable surface'},rules:{reset:'only_when_entire_capsule_is_outside_traversable_surface',capsuleRadiusPx:capRadius},notes:['This is an editor prototype export. It is not yet consumed by the game engine.','Keep the PNG mask next to this JSON file.']};download(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}),safeName(boardName)+'_route.json');say('Pobrano opis JSON. Pamiętaj też pobrać PNG maski.','good');};
+$('saveObstacles').onclick=()=>{if(!image)return say('Najpierw wczytaj planszę.','bad');obstacleMask.toBlob(blob=>{if(blob)download(blob,safeName(boardName)+'_obstacles-mask.png');say('Pobrano maskę przeszkód PNG.','good');},'image/png');};
+$('saveJson').onclick=()=>{if(!image)return say('Najpierw wczytaj planszę.','bad');const out={format:'kapsel-racing-painted-route-v1',board:{name:boardName,source:boardPath||'local-upload',width:board.width,height:board.height},mask:{file:safeName(boardName)+'_route-mask.png',meaning:'alpha>0 means capsule-traversable surface'},obstacles:{file:safeName(boardName)+'_obstacles-mask.png',meaning:'alpha>0 means painted obstacle silhouette'},rules:{reset:'only_when_entire_capsule_is_outside_traversable_surface',capsuleRadiusPx:capRadius},notes:['This is an editor prototype export. It is not yet consumed by the game engine.','Keep the PNG mask next to this JSON file.']};download(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}),safeName(boardName)+'_route.json');say('Pobrano opis JSON. Pamiętaj też pobrać PNG maski.','good');};
 window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();}});
 window.addEventListener('resize',fit);
 loadRepoBoards();
