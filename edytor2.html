@@ -154,7 +154,7 @@ function renderLayers(){
  }
 }
 function selectLayer(id){if(id==='board')return;selectedLayer=id;mode=id==='route'?'paint':'obstacle';$('paint').classList.toggle('active',mode==='paint');$('erase').classList.toggle('active',mode==='erase');$('obstacleTool').classList.toggle('active',mode==='obstacle');$('selectRouteLayer').classList.toggle('active',id==='route');$('selectObstacleLayer').classList.toggle('active',id==='obstacles');$('toolLabel').textContent=id==='route'?'WARSTWA TRASY':'WARSTWA PRZESZKÓD';renderLayers();}
-function setImage(img,path,name){image=img;boardPath=path||'';boardName=name||'plansza';resizeCanvases(img.naturalWidth||img.width,img.naturalHeight||img.height);bctx.drawImage(img,0,0,board.width,board.height);drawOverlay();history=[];$('boardInfo').textContent=boardName+' · '+board.width+' × '+board.height+' px';$('boardTab').textContent=boardName;$('boardTab').classList.add('active');$('jsonTab').classList.remove('active');$('jsonPreview').style.display='none';$('boardWrap').style.display='block';addFile(boardName+(path?'.webp':''),'PLANSZA');say('Wczytano planszę. Warstwa trasy jest pusta — wybierz narzędzie i zacznij malować.','good');fit();}
+function setImage(img,path,name){image=img;boardPath=path||'';boardName=name||'plansza';resizeCanvases(img.naturalWidth||img.width,img.naturalHeight||img.height);bctx.drawImage(img,0,0,board.width,board.height);drawOverlay();history=[];$('boardInfo').textContent=boardName+' · '+board.width+' × '+board.height+' px';$('boardTab').textContent=boardName;$('boardTab').classList.add('active');$('jsonTab').classList.remove('active');$('jsonPreview').style.display='none';$('boardWrap').style.display='block';addFile(path?path.split('/').pop():boardName,'PLANSZA');say('Wczytano planszę. Warstwa trasy jest pusta — wybierz narzędzie i zacznij malować.','good');fit();}
 function applyZoom(){if(!image)return;[board,overlay].forEach(c=>{c.style.width=(c.width*zoomScale)+'px';c.style.height=(c.height*zoomScale)+'px'});$('zoomValue').textContent=Math.round(zoomScale*100)+'%';}
 function fit(){if(!image)return;const wrap=$('boardWrap'),maxW=Math.max(240,wrap.clientWidth-24),maxH=Math.max(220,wrap.clientHeight-24);zoomScale=Math.max(.1,Math.min(maxW/board.width,maxH/board.height,1));applyZoom();}
 function setZoom(next){zoomScale=Math.max(.15,Math.min(4,next));applyZoom();}
@@ -201,7 +201,7 @@ async function loadRepoBoards(){
    for(const f of found)options.push({label:'Etap '+d.name+' · '+f.name,path:f.path});
   }
   sel.innerHTML='<option value="">Wybierz planszę z repozytorium…</option>'+options.map(o=>'<option value="'+o.path+'">'+o.label+'</option>').join('');
-  say('Znaleziono '+options.length+' plansz w repozytorium.');
+  say('Znaleziono '+options.length+' dokumentów w repozytorium.');
  }catch(e){sel.innerHTML='<option value="">Nie udało się pobrać listy</option>';say('Nie udało się pobrać listy plansz: '+e.message,'bad');}
 }
 function loadImageUrl(url,path,name){const img=new Image();img.crossOrigin='anonymous';img.onload=()=>setImage(img,path,name);img.onerror=()=>say('Nie udało się wczytać obrazu: '+url,'bad');img.src=url;}
@@ -230,7 +230,7 @@ $('boardWrap').addEventListener('wheel',e=>{if(!image||!e.ctrlKey)return;e.preve
 $('selectRouteLayer').onclick=()=>selectLayer('route');$('selectObstacleLayer').onclick=()=>selectLayer('obstacles');
 $('collapseLayers').onclick=()=>{$('layersPanel').classList.toggle('collapsed');$('collapseLayers').textContent=$('layersPanel').classList.contains('collapsed')?'+':'−';};
 $('showSafeTool').onclick=()=>{$('showSafe').checked=!$('showSafe').checked;showSafe=$('showSafe').checked;drawOverlay();$('showSafeTool').classList.toggle('active',showSafe);};
-$('showRoute').onclick=()=>{layerVisible.route=!layerVisible.route;showRoute=layerVisible.route;drawOverlay();renderLayers();$('showRoute').classList.toggle('active',showRoute);};
+$('showRoute').onclick=()=>{layerVisible.route=!layerVisible.route;showRoute=layerVisible.route;drawOverlay();renderLayers();$('showRoute').classList.toggle('active',showRoute);$('showRoute').textContent=showRoute?'Ukryj trasę':'Pokaż trasę';};
 $('boardTab').onclick=()=>{$('boardTab').classList.add('active');$('jsonTab').classList.remove('active');$('jsonPreview').style.display='none';$('boardWrap').style.display='block';};
 $('jsonTab').onclick=()=>{if(!openedJson)return say('Nie otwarto dokumentu JSON.','notice');$('jsonTab').classList.add('active');$('boardTab').classList.remove('active');$('boardWrap').style.display='none';$('jsonPreview').style.display='block';};
 $('menuFile').onclick=()=>$('imageFile').click();$('menuEdit').onclick=undo;$('menuImage').onclick=fit;$('menuLayer').onclick=()=>selectLayer(selectedLayer==='route'?'obstacles':'route');$('menuView').onclick=fit;$('menuHelp').onclick=()=>say('Edytor warstwowy Kapslowego Wyścigu — format masek jest prototypowy.','notice');
@@ -239,7 +239,7 @@ renderLayers();
 $('saveMask').onclick=async()=>{if(!image)return say('Najpierw wczytaj planszę.','bad');const blob=await maskBlob();if(!blob)return say('Nie udało się przygotować PNG.','bad');download(blob,safeName(boardName)+'_route-mask.png');say('Pobrano maskę PNG. Zachowaj ją razem z opisem JSON.','good');};
 $('saveObstacles').onclick=()=>{if(!image)return say('Najpierw wczytaj planszę.','bad');obstacleMask.toBlob(blob=>{if(blob)download(blob,safeName(boardName)+'_obstacles-mask.png');say('Pobrano maskę przeszkód PNG.','good');},'image/png');};
 $('saveJson').onclick=()=>{if(!image)return say('Najpierw wczytaj planszę.','bad');const out={format:'kapsel-racing-painted-route-v1',board:{name:boardName,source:boardPath||'local-upload',width:board.width,height:board.height},mask:{file:safeName(boardName)+'_route-mask.png',meaning:'alpha>0 means capsule-traversable surface'},obstacles:{file:safeName(boardName)+'_obstacles-mask.png',meaning:'alpha>0 means painted obstacle silhouette'},rules:{reset:'only_when_entire_capsule_is_outside_traversable_surface',capsuleRadiusPx:capRadius},notes:['This is an editor prototype export. It is not yet consumed by the game engine.','Keep the PNG mask next to this JSON file.']};download(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}),safeName(boardName)+'_route.json');say('Pobrano opis JSON. Pamiętaj też pobrać PNG maski.','good');};
-window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();}});
+window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return;}if(e.target.matches('input,textarea,select'))return;if(e.key.toLowerCase()==='b')$('paint').click();if(e.key.toLowerCase()==='e')$('erase').click();});
 window.addEventListener('resize',fit);
 loadRepoBoards();
 })();
