@@ -38,7 +38,7 @@ input[type=range]{accent-color:#8eb4d8;width:100%}input[type=file]{font-size:11p
 .statusbar{display:flex;align-items:center;justify-content:space-between;padding:0 9px;background:#343434;border-top:1px solid #111;color:#aaa;font-size:10px}
 .zoom-controls{display:flex;align-items:center;gap:4px}.zoom-controls button{min-width:28px;padding:3px 6px}#zoomValue{min-width:43px;text-align:center;font-variant-numeric:tabular-nums}
 .file-list{display:grid;gap:3px;max-height:105px;overflow:auto}.file-item{display:flex;align-items:center;gap:6px;padding:4px 5px;background:#2c2c2c;border:1px solid #202020;color:#ccc}.file-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.file-item small{color:#999}
-#showBoard,#showRoute,#showObstacles{display:none}
+#showBoard,#showObstacles{display:none}
 @media(max-width:850px){.main{grid-template-columns:45px minmax(0,1fr) 235px}.dock{padding:4px}.options{gap:4px}.options input[type=range]{width:58px}}
 @media(max-width:620px){.main{grid-template-columns:42px minmax(0,1fr)}.dock{display:none}.app{grid-template-rows:38px auto minmax(0,1fr) 23px}.options{flex-wrap:wrap}.options .opt-group{padding-right:5px}}
 </style>
@@ -148,7 +148,7 @@ function renderLayers(){
  }
 }
 function selectLayer(id){if(id==='board')return;selectedLayer=id;mode=id==='route'?'paint':'obstacle';$('paint').classList.toggle('active',mode==='paint');$('erase').classList.toggle('active',mode==='erase');$('obstacleTool').classList.toggle('active',mode==='obstacle'); $('toolLabel').textContent=id==='route'?'WARSTWA TRASY':'WARSTWA PRZESZKÓD';renderLayers();}
-function setImage(img,path,name){image=img;boardPath=path||'';boardName=name||'plansza';resizeCanvases(img.naturalWidth||img.width,img.naturalHeight||img.height);bctx.drawImage(img,0,0,board.width,board.height);drawOverlay();history=[];$('boardInfo').textContent=boardName+' · '+board.width+' × '+board.height+' px';$('boardTab').textContent=boardName;$('boardTab').classList.add('active');$('jsonTab').classList.remove('active');$('jsonPreview').style.display='none';$('boardWrap').style.display='block';addFile(path?path.split('/').pop():boardName,'PLANSZA');say('Wczytano planszę. Warstwa trasy jest pusta — wybierz narzędzie i zacznij malować.','good');fit();}
+function setImage(img,path,name){image=img;boardPath=path||'';boardName=name||'plansza';resizeCanvases(img.naturalWidth||img.width,img.naturalHeight||img.height);mctx.clearRect(0,0,mask.width,mask.height);omctx.clearRect(0,0,obstacleMask.width,obstacleMask.height);bctx.drawImage(img,0,0,board.width,board.height);drawOverlay();history=[];$('undo').disabled=true;$('boardInfo').textContent=boardName+' · '+board.width+' × '+board.height+' px';$('boardTab').textContent=boardName;$('boardTab').classList.add('active');$('jsonTab').classList.remove('active');$('jsonPreview').style.display='none';$('boardWrap').style.display='block';addFile(path?path.split('/').pop():boardName,'PLANSZA');say('Wczytano planszę. Warstwa trasy jest pusta — wybierz narzędzie i zacznij malować.','good');fit();}
 function applyZoom(){if(!image)return;[board,overlay].forEach(c=>{c.style.width=(c.width*zoomScale)+'px';c.style.height=(c.height*zoomScale)+'px'});$('zoomValue').textContent=Math.round(zoomScale*100)+'%';}
 function fit(){if(!image)return;const wrap=$('boardWrap'),maxW=Math.max(240,wrap.clientWidth-24),maxH=Math.max(220,wrap.clientHeight-24);zoomScale=Math.max(.1,Math.min(maxW/board.width,maxH/board.height,1));applyZoom();}
 function setZoom(next){zoomScale=Math.max(.15,Math.min(4,next));applyZoom();}
