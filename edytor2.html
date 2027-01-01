@@ -84,10 +84,7 @@ function drawOverlay(){
  }
  if(showSafe&&showRoute&&capRadius>0){
   // Visual guide only: draw a dashed centerline-like inset by using a translucent magenta outline around the painted mask.
-  octx.save();octx.globalAlpha=.7;octx.strokeStyle='#ffcf70';octx.lineWidth=1.5;octx.setLineDash([5,5]);
-  const step=Math.max(2,Math.floor(capRadius/3));
-  for(let y=step;y<mask.height-step;y+=step*2){for(let x=step;x<mask.width-step;x+=step*2){if(mctx.getImageData(x,y,1,1).data[3]>0){octx.beginPath();octx.arc(x,y,capRadius,0,Math.PI*2);octx.stroke();}}}
-  octx.restore();
+  octx.save();octx.globalAlpha=.35;octx.shadowColor='#ffcf70';octx.shadowBlur=capRadius*2;octx.drawImage(tint,0,0);octx.restore();
  }
 }
 function redraw(){drawBoard();drawOverlay();}
@@ -105,13 +102,13 @@ overlay.addEventListener('pointerup',stopPaint);overlay.addEventListener('pointe
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200);}
 function maskBlob(){return new Promise(resolve=>mask.toBlob(resolve,'image/png'));}
 function safeName(s){return(s||'trasa').replace(/[^a-z0-9_-]+/gi,'_').replace(/^_+|_+$/g,'')||'trasa';}
-function alphaAt(x,y){if(x<0||y<0||x>=mask.width||y>=mask.height)return false;return mctx.getImageData(x,y,1,1).data[3]>0;}
+function alphaAt(x,y,pix){if(x<0||y<0||x>=mask.width||y>=mask.height)return false;return pix[(y*mask.width+x)*4+3]>0;}
 function validate(){
  if(!image)return say('Najpierw wczytaj planszę.','bad');
  const w=mask.width,h=mask.height,step=Math.max(1,Math.floor(Math.min(w,h)/700)),seen=new Uint8Array(Math.ceil(w/step)*Math.ceil(h/step)),gw=Math.ceil(w/step),gh=Math.ceil(h/step);
  const pix=mctx.getImageData(0,0,w,h).data;let painted=0,components=0;const idx=(x,y)=>(Math.floor(y/step)*gw+Math.floor(x/step));
  for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){if(pix[(y*w+x)*4+3]>0)painted++;}
- for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){const k=gy*gw+gx;if(seen[k])continue;const x=gx*step,y=gy*step;if(!alphaAt(x,y))continue;components++;const q=[k];seen[k]=1;while(q.length){const n=q.pop(),cx=n%gw,cy=Math.floor(n/gw);for(const [nx,ny] of [[cx-1,cy],[cx+1,cy],[cx,cy-1],[cx,cy+1]]){if(nx<0||ny<0||nx>=gw||ny>=gh)continue;const ni=ny*gw+nx;if(seen[ni])continue;seen[ni]=1;if(alphaAt(nx*step,ny*step))q.push(ni);}}}
+ for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){const k=gy*gw+gx;if(seen[k])continue;const x=gx*step,y=gy*step;if(!alphaAt(x,y,pix))continue;components++;const q=[k];seen[k]=1;while(q.length){const n=q.pop(),cx=n%gw,cy=Math.floor(n/gw);for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){if(!ox&&!oy)continue;const nx=cx+ox,ny=cy+oy;if(nx<0||ny<0||nx>=gw||ny>=gh)continue;const ni=ny*gw+nx;if(seen[ni])continue;seen[ni]=1;if(alphaAt(nx*step,ny*step,pix))q.push(ni);}}}
  if(!painted)return say('Maska jest pusta — najpierw namaluj powierzchnię przejazdu.','bad');
  if(components===1)say('Wykryto jedną połączoną powierzchnię przejazdu. To dobry znak, ale nie potwierdza jeszcze poprawności wszystkich odnóg.','good');
  else say('Uwaga: wykryto '+components+' oddzielne fragmenty powierzchni. Jeśli nie są celowe, połącz je pędzlem.','notice');
