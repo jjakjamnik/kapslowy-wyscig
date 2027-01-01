@@ -70,7 +70,7 @@ input[type=range]{accent-color:#8eb4d8;width:100%}input[type=file]{font-size:11p
  </nav>
  <section class="center">
   <div class="doc-tabs"><button class="doc-tab active" id="boardTab">Brak otwartego dokumentu</button><button class="doc-tab" id="jsonTab">Opis JSON</button></div>
-  <div class="workspace"><div class="board-wrap" id="boardWrap"><div class="canvas-stack" id="canvasStack"><canvas id="board"></canvas><canvas id="overlay"></canvas></div></div></div>
+  <div class="workspace"><pre id="jsonPreview" style="display:none;position:absolute;inset:0;margin:0;padding:18px;overflow:auto;white-space:pre-wrap;background:#202020;color:#d7dfd7;font:12px/1.5 Consolas,monospace"></pre><div class="board-wrap" id="boardWrap"><div class="canvas-stack" id="canvasStack"><canvas id="board"></canvas><canvas id="overlay"></canvas></div></div></div>
   <div class="canvas-status"><span id="dimensions">Brak planszy</span><span id="status">Otwórz planszę WEBP/JPEG lub dokument JSON.</span></div>
  </section>
  <aside class="dock">
@@ -114,6 +114,8 @@ let image=null,boardPath='',boardName='plansza',mode='paint',painting=false,last
 let layerOrder=['obstacles','route'],selectedLayer='route';
 const layerMeta={route:{name:'Powierzchnia przejazdu',icon:'🟩'},obstacles:{name:'Przeszkody',icon:'⭐'},board:{name:'Grafika planszy',icon:'🖼️'}};
 const layerVisible={route:true,obstacles:true,board:true};
+let openedJson=null,pendingJson=null;
+function addFile(name,type){const list=$('fileList');if(list.querySelector('.file-item span')?.textContent==='Brak otwartych plików')list.innerHTML='';const row=document.createElement('div');row.className='file-item';const icon=document.createElement('small');icon.textContent=type;const label=document.createElement('span');label.textContent=name;row.append(icon,label);list.append(row);}
 function say(s,cls=''){ $('status').textContent=s;$('status').className='status '+cls; }
 function resizeCanvases(w,h){[board,overlay,mask,tint,obstacleMask,obstacleTint].forEach(c=>{c.width=w;c.height=h});$('dimensions').textContent=w+' × '+h+' px';}
 function drawBoard(){bctx.clearRect(0,0,board.width,board.height);if(image&&showBoard&&layerVisible.board)bctx.drawImage(image,0,0,board.width,board.height);board.style.display=(showBoard&&layerVisible.board)?'block':'none';}
@@ -152,7 +154,7 @@ function renderLayers(){
  }
 }
 function selectLayer(id){if(id==='board')return;selectedLayer=id;mode=id==='route'?'paint':'obstacle';$('paint').classList.toggle('active',mode==='paint');$('erase').classList.toggle('active',mode==='erase');$('obstacleTool').classList.toggle('active',mode==='obstacle');$('selectRouteLayer').classList.toggle('active',id==='route');$('selectObstacleLayer').classList.toggle('active',id==='obstacles');$('toolLabel').textContent=id==='route'?'WARSTWA TRASY':'WARSTWA PRZESZKÓD';renderLayers();}
-function setImage(img,path,name){image=img;boardPath=path||'';boardName=name||'plansza';resizeCanvases(img.naturalWidth||img.width,img.naturalHeight||img.height);bctx.drawImage(img,0,0,board.width,board.height);drawOverlay();history=[];$('boardInfo').textContent=boardName+' · '+board.width+' × '+board.height+' px';say('Wczytano planszę. Warstwa trasy jest pusta — wybierz pędzel i zacznij malować.','good');fit();}
+function setImage(img,path,name){image=img;boardPath=path||'';boardName=name||'plansza';resizeCanvases(img.naturalWidth||img.width,img.naturalHeight||img.height);bctx.drawImage(img,0,0,board.width,board.height);drawOverlay();history=[];$('boardInfo').textContent=boardName+' · '+board.width+' × '+board.height+' px';$('boardTab').textContent=boardName;$('boardTab').classList.add('active');$('jsonTab').classList.remove('active');$('jsonPreview').style.display='none';$('boardWrap').style.display='block';addFile(boardName+(path?'.webp':''),'PLANSZA');say('Wczytano planszę. Warstwa trasy jest pusta — wybierz narzędzie i zacznij malować.','good');fit();}
 function applyZoom(){if(!image)return;[board,overlay].forEach(c=>{c.style.width=(c.width*zoomScale)+'px';c.style.height=(c.height*zoomScale)+'px'});$('zoomValue').textContent=Math.round(zoomScale*100)+'%';}
 function fit(){if(!image)return;const wrap=$('boardWrap'),maxW=Math.max(240,wrap.clientWidth-24),maxH=Math.max(220,wrap.clientHeight-24);zoomScale=Math.max(.1,Math.min(maxW/board.width,maxH/board.height,1));applyZoom();}
 function setZoom(next){zoomScale=Math.max(.15,Math.min(4,next));applyZoom();}
@@ -195,7 +197,7 @@ async function loadRepoBoards(){
   const root=await fetch('https://api.github.com/repos/jjakjamnik/kapslowy-wyscig/contents/campaign/tracks',{cache:'no-store'});if(!root.ok)throw Error('GitHub API '+root.status);const dirs=await root.json();const options=[];
   for(const d of dirs.filter(x=>x.type==='dir'&&/^\d\d$/.test(x.name))){
    const rr=await fetch(d.url,{cache:'no-store'});if(!rr.ok)continue;const files=await rr.json();
-   const found=files.filter(f=>f.type==='file'&&/^STAGE\d+_final\.(webp|jpe?g|png)$/i.test(f.name));
+   const found=files.filter(f=>f.type==='file'&&(/^STAGE\d+_final\.(webp|jpe?g|png)$/i.test(f.name)||/^STAGE\d+_final\.json$/i.test(f.name)));
    for(const f of found)options.push({label:'Etap '+d.name+' · '+f.name,path:f.path});
   }
   sel.innerHTML='<option value="">Wybierz planszę z repozytorium…</option>'+options.map(o=>'<option value="'+o.path+'">'+o.label+'</option>').join('');
@@ -203,9 +205,12 @@ async function loadRepoBoards(){
  }catch(e){sel.innerHTML='<option value="">Nie udało się pobrać listy</option>';say('Nie udało się pobrać listy plansz: '+e.message,'bad');}
 }
 function loadImageUrl(url,path,name){const img=new Image();img.crossOrigin='anonymous';img.onload=()=>setImage(img,path,name);img.onerror=()=>say('Nie udało się wczytać obrazu: '+url,'bad');img.src=url;}
-$('stageSelect').addEventListener('change',e=>{const p=e.target.value;if(!p)return;loadImageUrl('https://raw.githubusercontent.com/jjakjamnik/kapslowy-wyscig/main/'+p,p,p.split('/').pop().replace(/\.[^.]+$/,''));});
+$('stageSelect').addEventListener('change',async e=>{const p=e.target.value;if(!p)return;const url='https://raw.githubusercontent.com/jjakjamnik/kapslowy-wyscig/main/'+p;if(/\.json$/i.test(p)){try{const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);pendingJson=await r.json();openedJson=pendingJson;$('jsonPreview').textContent=JSON.stringify(openedJson,null,2);$('jsonTab').textContent=p.split('/').pop();$('jsonTab').classList.add('active');$('boardTab').classList.remove('active');$('boardWrap').style.display='none';$('jsonPreview').style.display='block';addFile(p.split('/').pop(),'JSON');say('Wczytano dokument JSON. Jeśli zawiera nazwy masek PNG, wybierz je w polu „Maski PNG z JSON”.','good');}catch(err){say('Nie udało się wczytać JSON: '+err.message,'bad');}}else loadImageUrl(url,p,p.split('/').pop().replace(/\.[^.]+$/,''));});
 $('reloadBoards').onclick=loadRepoBoards;
 $('imageFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);loadImageUrl(u,'',f.name.replace(/\.[^.]+$/,''));e.target.value='';};
+$('jsonFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{pendingJson=JSON.parse(reader.result);openedJson=pendingJson;$('jsonPreview').textContent=JSON.stringify(openedJson,null,2);$('jsonTab').textContent=f.name;$('jsonTab').classList.add('active');$('boardTab').classList.remove('active');$('boardWrap').style.display='none';$('jsonPreview').style.display='block';addFile(f.name,'JSON');say('Otworzono JSON. Aby odtworzyć namalowane maski, wybierz również pliki PNG wymienione w dokumencie.','good');}catch(err){say('Błędny plik JSON: '+err.message,'bad');}};reader.readAsText(f);e.target.value='';};
+$('openJson').onclick=()=>$('jsonFile').click();
+$('maskFiles').onchange=e=>{if(!pendingJson)return say('Najpierw otwórz plik JSON.','notice');const files=[...e.target.files];const routeName=pendingJson.mask?.file,obstacleName=pendingJson.obstacles?.file;let pending=files.length;for(const f of files){const target=f.name===routeName?mask:f.name===obstacleName?obstacleMask:null;if(!target) {if(--pending===0)say('Maski PNG nie pasowały do nazw zapisanych w JSON.','notice');continue;}const img=new Image();img.onload=()=>{if(target.width!==img.width||target.height!==img.height){say('Wymiary maski '+f.name+' nie pasują do planszy.','bad');}else{const ctx=target===mask?mctx:omctx;ctx.clearRect(0,0,target.width,target.height);ctx.drawImage(img,0,0);drawOverlay();addFile(f.name,'MASKA');say('Załadowano maskę: '+f.name,'good');}if(--pending===0&&files.length>0)drawOverlay();};img.onerror=()=>{if(--pending===0)say('Nie udało się odczytać jednej z masek.','bad');};img.src=URL.createObjectURL(f);}e.target.value='';};
 $('paint').onclick=()=>{selectLayer('route');mode='paint';$('paint').classList.add('active');$('erase').classList.remove('active');$('obstacleTool').classList.remove('active');$('toolLabel').textContent='PĘDZEL TRASY';overlay.style.cursor='crosshair';};
 $('erase').onclick=()=>{mode='erase';$('erase').classList.add('active');$('paint').classList.remove('active');$('obstacleTool').classList.remove('active');$('toolLabel').textContent='GUMKA TRASY';overlay.style.cursor='cell';};
 $('obstacleTool').onclick=()=>{selectLayer('obstacles');mode='obstacle';$('obstacleTool').classList.add('active');$('paint').classList.remove('active');$('erase').classList.remove('active');$('toolLabel').textContent='PĘDZEL PRZESZKÓD · '+obstacleShape.toUpperCase();overlay.style.cursor='crosshair';};
@@ -214,7 +219,7 @@ $('obstacleBrush').oninput=e=>{obstacleBrush=+e.target.value;$('obstacleBrushVal
 $('brush').oninput=e=>{brush=+e.target.value;$('brushVal').textContent=brush+' px';};
 $('opacity').oninput=e=>{opacity=+e.target.value/100;$('opacityVal').textContent=e.target.value+'%';drawOverlay();};
 $('capRadius').oninput=e=>{capRadius=+e.target.value;$('radiusVal').textContent=capRadius+' px';if(showSafe)drawOverlay();};
-$('showSafe').onchange=e=>{showSafe=e.target.checked;drawOverlay();};
+$('showSafe').onchange=e=>{showSafe=e.target.checked;drawOverlay();$('showSafeTool').classList.toggle('active',showSafe);};
 $('obstacleOpacity').oninput=e=>{obstacleOpacity=+e.target.value/100;$('obstacleOpacityVal').textContent=e.target.value+'%';drawOverlay();};
 $('undo').onclick=undo;$('undo').disabled=true;
 $('clear').onclick=()=>{if(!image)return;if(!confirm('Wyczyścić całą namalowaną powierzchnię trasy?'))return;snapshot();mctx.clearRect(0,0,mask.width,mask.height);drawOverlay();say('Wyczyszczono warstwę trasy.');};
@@ -224,7 +229,12 @@ $('zoomIn').onclick=()=>setZoom(zoomScale*1.2);$('zoomOut').onclick=()=>setZoom(
 $('boardWrap').addEventListener('wheel',e=>{if(!image||!e.ctrlKey)return;e.preventDefault();setZoom(zoomScale*(e.deltaY<0?1.12:1/1.12));},{passive:false});
 $('selectRouteLayer').onclick=()=>selectLayer('route');$('selectObstacleLayer').onclick=()=>selectLayer('obstacles');
 $('collapseLayers').onclick=()=>{$('layersPanel').classList.toggle('collapsed');$('collapseLayers').textContent=$('layersPanel').classList.contains('collapsed')?'+':'−';};
-(function dragPanel(){const panel=$('layersPanel'),head=$('layersHead');let drag=false,dx=0,dy=0;head.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag=true;const r=panel.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;head.setPointerCapture(e.pointerId);});head.addEventListener('pointermove',e=>{if(!drag)return;panel.style.left=Math.max(0,e.clientX-dx)+'px';panel.style.top=Math.max(0,e.clientY-dy)+'px';panel.style.right='auto';});head.addEventListener('pointerup',()=>drag=false);head.addEventListener('pointercancel',()=>drag=false);})();
+$('showSafeTool').onclick=()=>{$('showSafe').checked=!$('showSafe').checked;showSafe=$('showSafe').checked;drawOverlay();$('showSafeTool').classList.toggle('active',showSafe);};
+$('showRoute').onclick=()=>{layerVisible.route=!layerVisible.route;showRoute=layerVisible.route;drawOverlay();renderLayers();$('showRoute').classList.toggle('active',showRoute);};
+$('boardTab').onclick=()=>{$('boardTab').classList.add('active');$('jsonTab').classList.remove('active');$('jsonPreview').style.display='none';$('boardWrap').style.display='block';};
+$('jsonTab').onclick=()=>{if(!openedJson)return say('Nie otwarto dokumentu JSON.','notice');$('jsonTab').classList.add('active');$('boardTab').classList.remove('active');$('boardWrap').style.display='none';$('jsonPreview').style.display='block';};
+$('menuFile').onclick=()=>$('imageFile').click();$('menuEdit').onclick=undo;$('menuImage').onclick=fit;$('menuLayer').onclick=()=>selectLayer(selectedLayer==='route'?'obstacles':'route');$('menuView').onclick=fit;$('menuHelp').onclick=()=>say('Edytor warstwowy Kapslowego Wyścigu — format masek jest prototypowy.','notice');
+
 renderLayers();
 $('saveMask').onclick=async()=>{if(!image)return say('Najpierw wczytaj planszę.','bad');const blob=await maskBlob();if(!blob)return say('Nie udało się przygotować PNG.','bad');download(blob,safeName(boardName)+'_route-mask.png');say('Pobrano maskę PNG. Zachowaj ją razem z opisem JSON.','good');};
 $('saveObstacles').onclick=()=>{if(!image)return say('Najpierw wczytaj planszę.','bad');obstacleMask.toBlob(blob=>{if(blob)download(blob,safeName(boardName)+'_obstacles-mask.png');say('Pobrano maskę przeszkód PNG.','good');},'image/png');};
