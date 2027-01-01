@@ -104,7 +104,7 @@ const mask=document.createElement('canvas'),mctx=mask.getContext('2d');
 const tint=document.createElement('canvas'),tctx=tint.getContext('2d');
 const obstacleMask=document.createElement('canvas'),omctx=obstacleMask.getContext('2d');
 const obstacleTint=document.createElement('canvas'),otctx=obstacleTint.getContext('2d');
-let image=null,boardPath='',boardName='plansza',mode='paint',painting=false,last=null,history=[],opacity=.42,brush=48,capRadius=14,showSafe=false,showBoard=true,showRoute=true,showObstacles=true,obstacleOpacity=.85,obstacleBrush=22,obstacleShape='freehand',zoomScale=1;
+let image=null,boardPath='',boardName='plansza',mode='paint',painting=false,last=null,cursorPos=null,cursorVisible=false,history=[],opacity=.42,brush=48,capRadius=14,showSafe=false,showBoard=true,showRoute=true,showObstacles=true,obstacleOpacity=.85,obstacleBrush=22,obstacleShape='freehand',zoomScale=1;
 let layerOrder=['obstacles','route'],selectedLayer='route';
 const layerMeta={route:{name:'Powierzchnia przejazdu',icon:'🟩'},obstacles:{name:'Przeszkody',icon:'⭐'},board:{name:'Grafika planszy',icon:'🖼️'}};
 const layerVisible={route:true,obstacles:true,board:true};
@@ -127,6 +127,24 @@ function drawOverlay(){
  }
  if(showSafe&&layerVisible.route&&capRadius>0){
   octx.save();octx.globalAlpha=.35;octx.shadowColor='#ffcf70';octx.shadowBlur=capRadius*2;octx.drawImage(tint,0,0);octx.restore();
+ }
+ // Podgląd obrysu narzędzia pod kursorem — nie zapisuje niczego na masce.
+ if(cursorVisible&&cursorPos&&image&&!painting){
+  const isObstacle=mode==='obstacle',r=(isObstacle?obstacleBrush:brush)/2;
+  octx.save();octx.translate(cursorPos.x,cursorPos.y);octx.lineWidth=Math.max(1.5,2/zoomScale);
+  octx.setLineDash([5/zoomScale,3/zoomScale]);octx.strokeStyle='rgba(0,0,0,.95)';
+  octx.fillStyle='rgba(255,255,255,.10)';octx.beginPath();
+  if(isObstacle&&obstacleShape!=='freehand'){
+   if(obstacleShape==='circle')octx.arc(0,0,r,0,Math.PI*2);
+   else if(obstacleShape==='square')octx.rect(-r*.78,-r*.78,r*1.56,r*1.56);
+   else if(obstacleShape==='triangle'||obstacleShape==='diamond'||obstacleShape==='shell'||obstacleShape==='star'){
+    if(obstacleShape==='triangle'){for(let i=0;i<3;i++){const a=-Math.PI/2+i*Math.PI*2/3,x=Math.cos(a)*r,y=Math.sin(a)*r;i?octx.lineTo(x,y):octx.moveTo(x,y);}octx.closePath();}
+    else if(obstacleShape==='diamond'){octx.moveTo(0,-r);octx.lineTo(r*.72,0);octx.lineTo(0,r);octx.lineTo(-r*.72,0);octx.closePath();}
+    else if(obstacleShape==='shell'){octx.arc(0,0,r*.82,Math.PI,0);octx.lineTo(r*.82,r*.5);octx.closePath();}
+    else {for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2===0?r:r*.44,x=Math.cos(a)*rr,y=Math.sin(a)*rr;i?octx.lineTo(x,y):octx.moveTo(x,y);}octx.closePath();}
+   }
+  }else octx.arc(0,0,r,0,Math.PI*2);
+  octx.fill();octx.strokeStyle='#fff';octx.stroke();octx.restore();
  }
 }
 function renderLayers(){
@@ -168,7 +186,9 @@ function stampObstacle(p){
 function dab(p){if(mode==='obstacle'){if(obstacleShape==='freehand'){omctx.save();omctx.fillStyle='#fff';omctx.beginPath();omctx.arc(p.x,p.y,obstacleBrush/2,0,Math.PI*2);omctx.fill();omctx.restore();}else stampObstacle(p);return;}mctx.save();mctx.globalCompositeOperation=mode==='erase'?'destination-out':'source-over';mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(p.x,p.y,brush/2,0,Math.PI*2);mctx.fill();mctx.restore();}
 function line(a,b){const dist=Math.hypot(b.x-a.x,b.y-a.y),spacing=mode==='obstacle'?Math.max(1,obstacleBrush*.18):Math.max(1,brush*.18),steps=Math.max(1,Math.ceil(dist/spacing));for(let i=1;i<=steps;i++){const t=i/steps;dab({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});}}
 overlay.addEventListener('pointerdown',e=>{if(!image)return;if(e.button!==0)return;e.preventDefault();snapshot();painting=true;last=coords(e);dab(last);overlay.setPointerCapture(e.pointerId);drawOverlay();});
-overlay.addEventListener('pointermove',e=>{if(!painting)return;const p=coords(e);line(last,p);last=p;drawOverlay();});
+overlay.addEventListener('pointermove',e=>{const p=coords(e);cursorPos=p;cursorVisible=true;if(!painting){drawOverlay();return;}line(last,p);last=p;drawOverlay();});
+overlay.addEventListener('pointerleave',()=>{if(!painting){cursorVisible=false;drawOverlay();}});
+overlay.addEventListener('pointerenter',e=>{if(!painting){cursorPos=coords(e);cursorVisible=true;drawOverlay();}});
 function stopPaint(){if(!painting)return;painting=false;last=null;drawOverlay();say(mode==='obstacle'?'Dodano przeszkodę / kształt: '+(obstacleShape==='freehand'?'rysowanie odręczne':obstacleShape)+'.':mode==='paint'?'Dodano fragment powierzchni przejazdu.':'Wymazano fragment powierzchni przejazdu.');}
 overlay.addEventListener('pointerup',stopPaint);overlay.addEventListener('pointercancel',stopPaint);overlay.addEventListener('lostpointercapture',stopPaint);
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200);}
