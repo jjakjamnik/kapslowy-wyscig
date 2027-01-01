@@ -1,0 +1,25 @@
+{
+  "format": "kapsel-racing-painted-route-v1",
+  "board": {
+    "name": "STAGE05_final",
+    "source": "campaign/tracks/05/STAGE05_final.jpeg",
+    "width": 1344,
+    "height": 756
+  },
+  "mask": {
+    "file": "STAGE05_final_route-mask.png",
+    "meaning": "alpha>0 means capsule-traversable surface"
+  },
+  "obstacles": {
+    "file": "STAGE05_final_obstacles-mask.png",
+    "meaning": "alpha>0 means painted obstacle silhouette"
+  },
+  "rules": {
+    "reset": "only_when_entire_capsule_is_outside_traversable_surface",
+    "capsuleRadiusPx": 14
+  },
+  "notes": [
+    "This is an editor prototype export. It is not yet consumed by the game engine.",
+    "Keep the PNG mask next to this JSON file."
+  ]
+}
